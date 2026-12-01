@@ -11,12 +11,12 @@ AI-DLC Discovery 用の架空のサンプルです。航空会社のウェブサ
 
 ## 実行方法
 
-1. アプリにこのフォルダ（`samples/anycompany-air`）へのアクセスを許可する。AWS Quick ではローカルフォルダとして追加し、Claude Cowork では新しいタスクに接続する。
+1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-air`）へのアクセスを許可する。AWS Quick ではローカルフォルダとして追加し、Claude Cowork では新しいタスクに接続する。
 2. Discovery を開始する。
    ```text
    AI-DLC Discovery を開始してください。プロジェクト: anycompany-air。
    ```
-   アシスタントは `discovery/kickoff.md` からセットアップを下書きし、確認を求めます。
+   AI アシスタントは `discovery/kickoff.md` からセットアップを下書きし、確認を求めます。
 3. チームを演じる。`discovery/kickoff.md` を読み、そこに書かれた役として答え、分析を見る前に自分たちの予想を書く。
 
 仕込んだ正解は、解答集 [facilitator/ja/anycompany-air.md](../../anycompany-air.md) にあります。実行の前ではなく、実行のあとに読んでください。

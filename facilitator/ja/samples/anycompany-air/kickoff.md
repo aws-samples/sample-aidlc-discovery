@@ -69,7 +69,7 @@ AnyCompany Air のデジタルチームが、Discovery ワークショップの�
 - **入力:** production
 - **場所:** `discovery/data/`。テレメトリーは `discovery/data/telemetry/`
 - **期間:** 2026 年 5 月 1 日から 10 月 15 日まで
-- **Sample data:** Yes: 架空のデータなので、この実行はデモンストレーションで、Discovery brief は開発のエビデンスにならない
+- **サンプルデータ:** Yes: 架空のデータなので、この実行はデモンストレーションで、Discovery brief は開発のエビデンスにならない
 
 | ファイル | 出所 | レコード数 |
 |----------|------|------------|
