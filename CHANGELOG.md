@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [3.1.0] — 2026-12-03
+
 ### Added
 
 - **Cowork build.** `python3 scripts/build.py --target cowork` builds the same skills for Claude Cowork as one `.skill` file: Cowork tool names, `${CLAUDE_SKILL_DIR}` paths, and a "Running in Cowork" section. The AWS Quick build is unchanged.
@@ -56,6 +60,20 @@ Gaps that the first Cowork end-to-end run had to guess at, in both builds:
 - **No placeholders** such as `[City]` or `[Name]` in a finished artifact: the press release uses the title alone, or the date without a city, and the gap goes to the open items.
 - **Step order.** The readiness check drafts from what exists before the PRD; `draft` mode includes the feature description; Prototype logs a version before it opens it.
 - **`PROJECT.md`** has one template in the entry skill, which the journey app reads.
+
+### What's Changed
+* feat(i18n): Add project language, format score evidence by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/7
+* docs(facilitator): add Japanese facilitator guides and sync them with v3.0.0 by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/8
+* feat(handoff): Merge the AI-DLC routes into one by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/9
+* feat(working-backwards): Ask how to write the PR/FAQ by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/10
+* feat!: Add Claude Cowork support, the journey page, and the kickoff page by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/12
+* feat!: Replay each persona's walk in the prototype, and remove the go-to-market skill by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/14
+* docs(ja): Improve Japanese translations and add translation guidelines by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/16
+
+### New Contributors
+* @Yukinobu-Mine made their first contribution in https://github.com/aws-samples/sample-aidlc-discovery/pull/7
+
+**Full Changelog**: https://github.com/aws-samples/sample-aidlc-discovery/compare/v3.0.0...v3.1.0
 
 ---
 
