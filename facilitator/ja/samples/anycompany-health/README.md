@@ -11,12 +11,12 @@ AI-DLC Discovery 用の架空のサンプルです。医療保険会社の加入
 
 ## 実行方法
 
-1. アプリにこのフォルダ（`samples/anycompany-health`）へのアクセスを許可する。AWS Quick Desktop では、**設定**（Settings）、**マイコンピュータ**（My computer）、**ローカルフォルダ**（Local folders）の順に開いて追加し、Claude Cowork では新しいタスクに接続する。
+1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-health`）へのアクセスを許可する。AWS Quick Desktop では、**設定**（Settings）、**マイコンピュータ**（My computer）、**ローカルフォルダ**（Local folders）の順に開いて追加し、Claude Cowork では新しいタスクに接続する。
 2. Discovery を開始する。
    ```text
    AI-DLC Discovery を開始してください。プロジェクト: member-portal。
    ```
-   アシスタントは `discovery/kickoff.md` からセットアップを下書きし、確認を求めます。
+   AI アシスタントは `discovery/kickoff.md` からセットアップを下書きし、確認を求めます。
 3. チームを演じる。`discovery/kickoff.md` を読み、そこに書かれた役として答え、分析の前にチームの予想を書く。
 
 仕込んだ正解は、解答集 [facilitator/ja/anycompany-health.md](../../anycompany-health.md) にあります。実行の前ではなく、実行のあとに読んでください。
