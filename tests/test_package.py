@@ -17,7 +17,7 @@ REQUIRED_JOBS = [
     "discovery-working-backwards", "discovery-prototype",
     "discovery-validate", "discovery-handoff",
 ]
-OPTIONAL = ["discovery-signal-brief", "discovery-survey"]
+OPTIONAL = ["discovery-signal-brief", "discovery-survey", "discovery-competitors"]
 SECTIONS = ["## Overview", "## Workflow", "## Output", "## Lessons Learned"]
 
 
@@ -37,7 +37,7 @@ def skill_dirs() -> list[Path]:
 
 
 class SkillShapeTests(unittest.TestCase):
-    def test_the_twelve_skills_exist(self) -> None:
+    def test_the_eleven_skills_exist(self) -> None:
         self.assertEqual(sorted([ENTRY, *REQUIRED_JOBS, *OPTIONAL]), [p.name for p in skill_dirs()])
 
     def test_frontmatter_and_sections(self) -> None:

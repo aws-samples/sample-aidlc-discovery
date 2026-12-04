@@ -52,6 +52,7 @@ MODULES = {
     "discovery-handoff": ("Handoff", "write the Discovery brief and next steps"),
     "discovery-signal-brief": ("Before Discovery", "write anonymized Signal Briefs"),
     "discovery-survey": ("After Discovery", "survey real users on open hypotheses"),
+    "discovery-competitors": ("Before Discovery (experimental)", "check the team's beliefs about competitors and alternatives against public evidence"),
 }
 
 
@@ -296,6 +297,7 @@ COWORK_TOOLS = {
     "`file_write`": "`Write`",
     "`run_python`": "`python3` in the shell",
     "`open_in_session_tab`": "`present_files`",
+    "`web_search`": "`WebSearch`",
 }
 
 
