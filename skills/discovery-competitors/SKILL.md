@@ -94,16 +94,6 @@ Search with the team's expectations in mind: look for evidence that would confir
 
 Give each expectation one verdict: **Supported**, **Challenged**, or **No evidence**, with one line of reasoning and its sources. Then write two to four points on what this means for Discovery, each labelled **Known** (backed by a source), **Assumed**, or **Needs evidence**. Write them as customer problems and outcomes: what customers use today, what it costs them, and where it fails them. Save the file, then summarize it in the chat in at most five lines, leading with any challenged expectation.
 
-### Step 5: Feedback
-- **Mode**: `agentic`
-- **Tool**: `file_write`
-- **Input**: The team
-- **Output**: The team's answer in the report's Feedback section
-- **Validate**: The answer is recorded as given
-- **On failure**: If the team does not answer, write "No answer."
-
-Ask one question: "Did this change your view of your competitors, and was anything missing?" Record the answer as given.
-
 ## Output
 
 `discovery/{{project}}/signals/competitor-research-YYYY-MM-DD.md`:
@@ -129,9 +119,6 @@ Ask one question: "Did this change your view of your competitors, and was anythi
 
 ## Sources
 1. [title](url), accessed [date]
-
-## Feedback
-[the team's answer]
 ```
 
 ## Lessons Learned
