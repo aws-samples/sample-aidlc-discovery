@@ -2,7 +2,7 @@
 name: discovery-competitors
 display_name: "AI-DLC Discovery: Competitors"
 icon: "🔭"
-description: "Competitor research for AI-DLC Discovery: the team names up to three competitors and says what it believes about them, then the skill gathers public evidence on who each serves, how it is positioned, its pricing, and what its customers praise and complain about, compared with the team's own product. Each belief gets a verdict with sources. Use when the team wants to check its view of competitors or alternatives before or alongside the Signals phase."
+description: "Competitor research for AI-DLC Discovery, experimental: the team names up to three competitors and says what it believes about them, then the skill gathers public evidence on who each serves, how it is positioned, its pricing, and what its customers praise and complain about, compared with the team's own product. Each belief gets a verdict with sources. Use when the team wants to check its view of competitors or alternatives before or alongside the Signals phase."
 trigger: "competitors competitor-research alternatives"
 patterns:
   - pattern: '(?i)\b(?:competitor|competitive)\b.{0,20}?\b(?:research|analysis|landscape|review)\b'
@@ -15,7 +15,7 @@ inputs:
     type: string
     required: true
 tools: [web_search, file_read, file_write]
-version: "3.0.0"
+version: "3.1.0"
 license: MIT-0
 ---
 
