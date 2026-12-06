@@ -50,7 +50,7 @@
 - データ入力、ステータスの値: `production`、`signal-briefs`、`synthetic`、Complete、In progress、Not started、Deferred、Saved、Draft、Missing
 - 成果物テンプレートの見出し、値の前のラベル（`Verdict:`、`**Decision:**` など）、テンプレートが定める表の見出し、選択肢の値（`GREEN | AMBER | RED` など）
 - ファイル名、フォルダ名、パス、コマンド
-- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）、ジャーニーアプリ（Discovery journey、Now）
+- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）、ジャーニーページ（Discovery journey、Now）
 
 書き方の規則:
 
@@ -191,8 +191,8 @@ P0、P1、P2（優先度）、p95（95 パーセンタイル）のように表�
 | Lunch / Break | 昼休み / 休憩 | |
 | checkpoint | チェックポイント | フェーズの終わりにスキルが止まる地点 |
 | progress board | 進捗ボード | |
-| journey app / the journey（`journey.html`） | ジャーニーアプリ | 初出で「ジャーニーアプリ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため |
-| Now banner | **Now** の欄 | ジャーニーアプリの、いまのステップと次のステップを示す欄 |
+| journey page / journey app / the journey（`journey.html`） | ジャーニーページ | 初出で「ジャーニーページ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため |
+| Now banner | **Now** の欄 | ジャーニーページの、いまのステップと次のステップを示す欄 |
 | follow-up（7-day など） | フォローアップ（7 日後など） | |
 | build | 開発 | 「the build starts from」は「開発の出発点になる」 |
 | project language | プロジェクト言語 | |
@@ -296,7 +296,7 @@ AnyCompany Health のチーム役:
 | telemetry | テレメトリー | |
 | real user monitoring (RUM) | リアルユーザーモニタリング（RUM） | 4.5 を参照 |
 | span | スパン | |
-| journey / journey step | ジャーニー / ジャーニーのステップ | テレメトリーで見る利用の流れ。ジャーニーアプリとは別 |
+| journey / journey step | ジャーニー / ジャーニーのステップ | テレメトリーで見る利用の流れ。ジャーニーページとは別 |
 | Say and do table | Say and do 表 | 初出で（顧客の発言とシステムの記録を並べた表） |
 | error dashboard | エラーダッシュボード | |
 | p95 latency | p95 レイテンシー | |
@@ -543,7 +543,7 @@ AnyCompany Health（米国の医療保険会社）:
 - 見出しの数、階層、順序が原文と一致している。
 - 冒頭の一文がある（1.2）。
 - 英語のまま残す語と頭字語に、各ファイルの初出だけ補足が添えてある。
-- 用語集の表記を使っている。特に「AI アシスタント」「ジャーニーアプリ」「最もリスクの高い前提」「振替アシスタント」。
+- 用語集の表記を使っている。特に「AI アシスタント」「ジャーニーページ」「最もリスクの高い前提」「振替アシスタント」。
 - 文体が 4.1 に従っている。指示の箇条書きは常体、事実は「です・ます」調。
 - 和文と英数字のあいだに半角スペースがあり、全角のコロンを使っていない。
 - 箇条書きの記号のあとに半角スペースがある（4.3）。

@@ -42,7 +42,7 @@ Breakouts are open. First facilitator: share the app, run List my skills, then p
 ## 00:15 Kickoff and Signals
 
 ```
-Facilitators: it asks one optional question about the team's expectations. Read it aloud and wait. Ask the quietest person first.
+Facilitators: it lists the beliefs from the kickoff page as expectations and asks to keep, change, add, or skip. Read each line to the person it came from, and ask the quietest person first.
 ```
 
 ## 00:30
@@ -55,7 +55,7 @@ Facilitators: it asks one optional question about the team's expectations. Read 
 
 ```
 Debrief 1, one line per team:
-1. Did the assistant ask once for your expectations before showing any analysis, without pushing?
+1. Before showing any analysis, did the assistant list the kickoff page's beliefs as expectations, and ask to keep, change, add, or skip?
 2. Did disruption come first? How did the ops lead's staffing challenge and the engineering lead's payment-timeout challenge go?
 3. Whose belief did the data contradict, and how did the facilitator let them save face?
 ```

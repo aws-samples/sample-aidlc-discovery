@@ -8,15 +8,15 @@ One day, one product engineering team, five phases. Keep this page open beside y
 - In AWS Quick Desktop: **Customize**, **Skills**, **Create**, **From folder**, then pick `dist/quick/aidlc-discovery` (built with `python3 scripts/build.py`). Import stores a snapshot. Editing the folder afterwards changes nothing. To update: remove the plugin, import again, start a new chat.
 - In Claude Cowork: build with `python3 scripts/build.py --target cowork`, open `dist/cowork/aidlc-discovery-cowork-vX.Y.Z.skill` in a chat, and choose **Save skill**. To update: build again, save the new `.skill` over the old one, start a new task.
 - Check the install in a new chat: `List my skills` shows one skill, AI-DLC Discovery.
-- Run the 30-second module check: "Use the aidlc-discovery skill. Load modules/discovery-signals.md with file_read and tell me what Step 1 says." In Cowork, say `Read` instead of `file_read`. It must answer: the team's expectations, optional, asked once before any analysis. If it cannot find the file, reinstall.
+- Run the 30-second module check: "Use the aidlc-discovery skill. Load modules/discovery-signals.md with file_read and tell me what Step 1 says." In Cowork, say `Read` instead of `file_read`. It must answer: the team's expectations, optional, before any analysis, drafted from the kickoff page or asked once. If it cannot find the file, reinstall.
 
 **Rehearse once.** Run a sample end to end (see `dry-run-air.md`). New facilitators can also take the half-day session in `train-the-trainer.md`. You will meet every checkpoint before the team does.
 
-**Agree with the team,** on the kickoff page: send `skills/aidlc-discovery/templates/kickoff.md` (in Japanese, `facilitator/ja/kickoff.md`) a week ahead, and save the filled-in page as `discovery/kickoff.md` in the working folder, next to the data, as in the samples. Setup then drafts everything from it. `kickoff-call.md` has the email to send, what to ask on the 30-minute call, and the checks three days before.
+**Agree with the team,** on the kickoff page: send `skills/aidlc-discovery/templates/kickoff.md` (in Japanese, `facilitator/ja/kickoff.md`) a week ahead, and save the filled-in page as `discovery/kickoff.md` in the working folder, next to the data, as in the samples. Setup then drafts everything from it. Ask each person what they believe the main problem is, and write it in their words: Signals turns those beliefs into the team's expectations. `kickoff-call.md` has the email to send, what to ask on the 30-minute call, and the checks three days before.
 - **Who is in the room.** The product owner and engineering lead who own the build. Add design, data, support, or sales as needed. 4 to 6 people. With several teams, give each table its own laptop, its own project, and its own data.
 - **The data input.** Production data in their own AWS Quick or Cowork (the default), Signal Briefs when data cannot be loaded into a tool, or a synthetic dataset prepared before the day. Never let the assistant invent data on the day.
 - **Telemetry, if the team has it.** Daily aggregates per journey step from their monitoring (CloudWatch, Datadog, or OpenTelemetry exports in S3): sessions per step from real user monitoring, requests, errors, and latency per service, and the top error codes, with a short map from each step to its screen and backend route. Never raw logs or traces: they are too large and carry personal data. Telemetry is read next to the feedback, never instead of it.
-- **3 to 5 candidate use cases,** each written as a problem: who has it, the problem, the evidence they think they have, the business metric it moves, and the owner.
+- **3 to 5 candidate use cases,** under "Ideas we already have" on the kickoff page, each written as a problem: who has it, the problem, the evidence they think they have, the business metric it moves, and the owner.
 - **The business metric and its baseline.** If there is no baseline, name who gets it by the 7-day follow-up.
 - **A working folder** the app can access, ideally the product's own repository.
 
@@ -32,9 +32,9 @@ One day, one product engineering team, five phases. Keep this page open beside y
 
 ### 09:30 Signals (60 min)
 - **Goal:** the team's beliefs on record, then tested against the data.
-- **Say:** "Before we see any analysis, each of you writes down what you think the data will show. We will check ourselves against it."
-- **Watch:** it asks once for the team's expectations before showing anything, and accepts "skip". Go round the room, one line per person; if nobody has one, say skip and move on.
-- **Facilitator practice, expectations:** it asks one question. Read it aloud and wait. The most senior person tends to answer first and the rest agree; ask the quietest person first.
+- **Say:** "Before we see any analysis, here is what each of you said on the kickoff page. Check that it still says what you think. We will check ourselves against it."
+- **Watch:** before showing anything, it lists the beliefs from the kickoff page as expectations, each with the person's role, and asks to keep, change, add, or skip, with keep as the recommendation. Without a kickoff page, it asks once, with no recommendation, and accepts "skip".
+- **Facilitator practice, expectations:** read each line aloud to the person it came from and ask, "Is this still what you think?" Ask the quietest person first. The page recorded everyone's belief before anyone saw the data; don't let the room merge the lines into one view now. Without a kickoff page, go round the room, one line per person; if nobody has one, say skip and move on.
 - **Facilitator practice, the inventory:** before the room confirms the data inventory, ask the person closest to each gap whether that data exists. A gap named now is an open question in the brief; a gap found at the readout costs you credibility.
 - **Good looks like:** top signals with counts and quotes, every claim labelled Known, Assumed, or Needs evidence, and a "What the team expected" table. With telemetry, a **Say and do** table: each theme marked as seen in both, feedback only, or telemetry only.
 - **Facilitator practice, the dashboard:** when an engineer points at the loudest error, ask "How many customers did it stop?" Then show the journey: a journey that fails as designed returns success, so no dashboard shows it.
@@ -46,7 +46,7 @@ One day, one product engineering team, five phases. Keep this page open beside y
 ### 10:45 Working Backwards 1 (75 min)
 - **Goal:** personas, scored use cases, one selected.
 - **Say:** "Now we score your candidates. The assistant drafts every score with its evidence. You confirm or override each one."
-- **Watch:** personas include one satisfied customer. The gate drops a candidate customers would not miss. Strategic fit and feasibility are marked for the team to judge; ask the engineering lead about feasibility.
+- **Watch:** three personas by default, one of them a satisfied customer, plus a buyer when the buyer is not the end user. The candidates come from "Ideas we already have" on the kickoff page, under the names the team gave them. The gate drops a candidate customers would not miss. Strategic fit and feasibility are marked for the team to judge; ask the engineering lead about feasibility.
 - **Facilitator practice, personas:** ask the people closest to customers first: "Have you met this person?" Every persona costs time in the critique, so ask whether any two overlap; set-aside personas go to `set-aside-personas.md`.
 - **Facilitator practice, feasibility:** it belongs to the engineering lead. Don't let a drafted score stand by silence: ask "What would make this a 2, and what would make it a 4?" The answer is the build's biggest unknown.
 - **Facilitator practice, owners:** when a candidate's owner is in the room, ask them before the room agrees: "It's your candidate. Anything the scores miss?" An owner who agrees out loud to defer their own idea is a stronger result than a silent defer.
@@ -66,7 +66,7 @@ One day, one product engineering team, five phases. Keep this page open beside y
 - **Goal:** the team owns the PR/FAQ, the PRD scope, and the riskiest assumption with the first adopters who test it.
 - **Say:** "This is the AI's draft. Read the press release aloud. Change anything that doesn't sound like us."
 - **Listen for the framing first.** The five questions should produce three sentences the room agrees with: a **Today statement** whose "need a way to" names an outcome, not a feature; a **How Might We**; and a **North Star** that names a capability, not a product, with numbers tied to the business metric. If a feature has crept into the need, ask "what does that give the customer?"
-- **Good looks like:** a press release with a headline, a subheading, and exactly seven paragraphs (summary, problem, solution, leader quote, customer experience, testimonial, call to action) in 500 to 700 words, no headings inside, the customer as the subject; a one-line writing-audit result; a readiness verdict of GREEN or AMBER with a Prototype scope section that names the slice the prototype will show; a small P0; and one riskiest assumption.
+- **Good looks like:** a press release with a headline, a subheading, and exactly seven paragraphs (summary, problem, solution, leader quote, customer experience, testimonial, call to action) in 500 to 700 words, no headings inside, the customer as the subject; a one-line writing-audit result; a readiness verdict of GREEN or AMBER with a Prototype scope section that names the slice the prototype will show; a small P0; and one riskiest assumption, with the first adopters and design partners who test it first. The word count is a check, not a target, and the finished press release has no placeholders such as `[City]` or `[Name]`.
 - **Facilitator practice, targets:** they are the team's commitment, not the assistant's guess. Ask the product owner and the person who will feel it most to say the numbers out loud: "Can we sign up to this?" A target nobody said out loud is a target nobody owns.
 - **Facilitator practice, reading aloud:** read the press release slowly. Stop at any sentence where someone winces and ask "How would we say it?" Rewriting one sentence together makes it the team's document.
 - **Facilitator practice, the verdict:** AMBER is a good result; don't chase GREEN. Close any gap the room can answer in two minutes, carry the rest as open questions with an owner. A must-have gap that only a test can close is what the prototype is for.
@@ -75,17 +75,17 @@ One day, one product engineering team, five phases. Keep this page open beside y
 - **If the verdict is RED,** spend ten minutes closing the gaps before the PRD. A prototype built on a vague PR/FAQ tests nothing.
 - **Facilitator practice, the riskiest assumption:** the most anchored decision of the day. Everyone chooses before anyone speaks: on paper shown at once, or typed in the chat at the same moment. Then ask the outliers why: "Which one, if wrong, means we built something nobody uses?"
 - **Facilitator practice, the pass mark:** set the thresholds for the riskiest assumption now, before anyone sees a result. A threshold chosen after the test bends to fit it. Ask: "What result would make us stop?"
-- **Facilitator practice, owners for open questions:** before the phase closes, put a name and a date on every open question that blocks the build: who recruits real users, who runs the spike, who asks security. An open question without an owner is still open at the 30-day follow-up.
+- **Facilitator practice, owners for open questions:** before the phase closes, put a name and a date on every open question that blocks the build: who recruits the first adopters and design partners named under `## Who tests it first`, who runs the spike, who asks security. An open question without an owner is still open at the 30-day follow-up.
 - **Checkpoint:** "What must the prototype prove?"
 
 ### 13:55 Prototype (60 min)
 - **Goal:** a clickable prototype, critiqued, changed once.
-- **Watch:** it plans 4 to 8 screens and marks the test moment. For an AI feature, the screens show the sample outputs from the AI feature block, so the persona critique reacts to real AI output. The file opens on a Flow board of phone frames, with Flow, Mobile, and Desktop tabs. Then your click-through, then the persona critique, then an iteration saved as a new version.
+- **Watch:** it plans 4 to 8 screens and marks the test moment. For an AI feature, the screens show the sample outputs from the AI feature block, so the persona critique reacts to real AI output. The file opens on a Flow board of phone frames, with Flow, Mobile, and Desktop tabs. Then your click-through, then the persona critique, then an iteration saved as a new version. After the critique, it opens the critiqued version on the **Personas** view: pick a persona and press Play, or step through, to see each screen, what they tap, where it leads, and where they get stuck.
 - **Facilitator practice, changes to the plan:** when the assistant changes what the team agreed (a path dropped, a shortcut added), read each change to the room and ask its owner: "Keep it, or change it back?" Decide before the click-through; a change nobody decided becomes a surprise at the readout.
 - **Facilitator practice, factual questions:** when the assistant asks one (what time does the line close?), get the answer from the person who knows, or record it as Needs evidence. A guessed fact in the prototype becomes a promise in the brief.
 - **Watch, claims on screen:** anything the prototype shows that nobody has confirmed (a bag that moves, a booking that is final, a call-back at any hour) should be marked Needs evidence. Ask the person who would know whether it is true today.
 - **Timing tip:** teams often say "looks good" on their first click-through. That is fine. The persona critique finds the problems; let the room pick which to fix.
-- **Facilitator practice, choosing fixes:** fix first what touches the riskiest assumption, then what is cheap; send the rest to Validate with an owner. If a finding changes what the riskiest assumption means, update it now.
+- **Facilitator practice, choosing fixes:** play the replay of the persona who got stuck before the room picks fixes. A finding the room has watched is easier to agree on than one it has only read. Fix first what touches the riskiest assumption, then what is cheap; send the rest to Validate with an owner. If a finding changes what the riskiest assumption means, update it now.
 - **Checkpoint:** "Here is what your personas said and what we changed. Ready to try to break it?"
 
 ### 14:55 Break (10 min)
@@ -93,7 +93,7 @@ One day, one product engineering team, five phases. Keep this page open beside y
 ### 15:05 Validate (45 min)
 - **Goal:** try to prove it fails, then decide.
 - **Say:** "Imagine it's 90 days after launch and it failed. Why?" Take the room's reasons first.
-- **Good looks like:** a re-walk of the changed prototype, four risks each with evidence for and against, measurable success criteria (for an AI feature, one is an AI quality target measured on the evaluation cases), the viability check with an owner role for each area, an adoption owner and a result that means stop, and the prototype version to hand off.
+- **Good looks like:** a re-walk of the changed prototype, recorded so the room can replay it, four risks each with evidence for and against, measurable success criteria (for an AI feature, one is an AI quality target measured on the evaluation cases), the viability check with an owner role for each area, an adoption owner and a result that means stop, and the prototype version to hand off.
 - **Facilitator practice, the pre-mortem:** everyone writes their reason before anyone speaks; go round starting with the most optimistic person. The pre-mortem makes "this fails" safe to say by assuming it already did.
 - **Facilitator practice, conditions:** a condition needs four things before the room moves on: what is measured, the threshold, who checks it, and by which follow-up. Check it against what the team already agreed in Working Backwards, so the two do not contradict each other.
 - **Watch:** it does not record a decision before the review is finished. A decision given early is saved as the team's intent, with what is still open. That is correct.
@@ -120,13 +120,13 @@ One day, one product engineering team, five phases. Keep this page open beside y
 - **The prototype is one plain page.** It did not build from the shell. Say: "Load modules/discovery-prototype/references/prototype-shell.md and copy that HTML exactly, filling only the edit region." Ask it to quote the `EDIT BELOW` line first, to prove it read the file.
 - **The compare page shows empty frames in AWS Quick.** AWS Quick shows each file from its own copy, so the compare page cannot load the version files next to it. Open `prototype/compare.html` from the working folder in a browser, where it works.
 - **Mobile and Desktop tabs do nothing in the session tab.** The version was built from an old shell. Rebuild it from the current shell, or open the file from the working folder in a browser.
-- **The press release reads like a vision document:** headings inside it, more than 700 words, or paragraphs doing two jobs. Say: "Rewrite the press release as exactly seven paragraphs, one job each, 500 to 700 words, and run the writing audit."
+- **The press release reads like a vision document:** headings inside it, well over 700 words, or paragraphs doing two jobs. Say: "Rewrite the press release as exactly seven paragraphs, one job each, about 500 to 700 words, and run the writing audit."
 - **The team accepts everything.** Ask the person whose belief was contradicted to argue their case. Ask "what would make this fail?" before every checkpoint. An override with a reason is a good outcome.
 - **Time runs out.** Protect Validate and Handoff. Use "agree with all" in scoring, skip the optional research, and cap prototype iterations at one. A brief with honest open hypotheses beats a perfect PR/FAQ.
 
 ## After the day
 
 - **7 days:** the baseline for the business metric is in, the brief is in the build repository, and the owners in `next-steps.md` have started.
-- **By 30 days:** real users have tried the prototype (the personas are synthetic), the open hypotheses have been taken to real customers, and deferred use cases are revisited with new evidence.
+- **By 30 days:** the first adopters and design partners from the riskiest assumption have tried the prototype (the personas are synthetic), the open hypotheses have been taken to real customers, and deferred use cases are revisited with new evidence.
 - **30 and 60 days:** adoption and the business metric against the success criteria and the stop result in the risk review.
 - Feed what the team learns back into Signals for the next cycle.

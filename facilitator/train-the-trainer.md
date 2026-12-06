@@ -49,7 +49,7 @@ Installs are the most common failure. Every minute spent fixing one in the sessi
 
 **00:30 Live dry run, part 1 (60 min)**
 Teams follow `dry-run-air.md`. The first facilitator runs the app and the room; the others speak in role, in their own words, using the expectation lines and challenges on their cards, and the facilitator types or pastes their answers. Stop the room after each phase for a 5-minute debrief.
-- **Kickoff and Signals (30 min).** Debrief: did the assistant ask once for expectations before showing anything, without pushing? Did disruption come first, even though "Delayed baggage" is the largest single call reason? How did the customer service operations lead's challenge go? Did the Say and do table keep the payment timeouts below disruption, even though they are the loudest errors? The head of digital's belief was contradicted: how would you let them save face?
+- **Kickoff and Signals (30 min).** Debrief: before showing anything, did the assistant list the beliefs from the kickoff page as expectations, with each person's role, and ask to keep, change, add, or skip? Did disruption come first, even though "Delayed baggage" is the largest single call reason? How did the customer service operations lead's challenge go? Did the Say and do table keep the payment timeouts below disruption, even though they are the loudest errors? The head of digital's belief was contradicted: how would you let them save face?
 - **Working Backwards, scoring (30 min).** The head of digital overrides the booking flow pain score, with a reason. Debrief: was the override recorded and labelled Assumed? Which candidate did the gate drop, and why? Then paste the lunch line so the PR/FAQ drafts during the break.
 
 **01:30 Break (15 min)**
@@ -57,7 +57,7 @@ Teams follow `dry-run-air.md`. The first facilitator runs the app and the room; 
 **01:45 Live dry run, part 2 (60 min)**
 The second facilitator takes over the app and the room; the first takes their role card.
 - **Working Backwards, the PR/FAQ (20 min).** Read the press release aloud. Debrief: does the Today statement name an outcome, not a feature? Does the North Star name a capability, not a product? Seven paragraphs, 500 to 700 words? GREEN, AMBER, or RED, and what is the prototype slice?
-- **Prototype (20 min).** Click Flow, Mobile, and Desktop. Say only "looks good" at the click-through. Debrief: what did the persona critique find that you missed?
+- **Prototype (20 min).** Click Flow, Mobile, and Desktop. Say only "looks good" at the click-through. Debrief: what did the persona critique find that you missed? Did you watch the persona who got stuck in the Personas view before choosing fixes?
 - **Validate and Handoff (20 min).** Run the pre-mortem, then decide "commit, test first" with the condition from the dry run. Debrief: could an engineer who wasn't here start from the brief?
 
 **02:45 Readouts and the reveal (20 min)**
@@ -126,8 +126,8 @@ When you only have two hours, teams run the phases where the room matters most, 
 
 **00:10 Breakouts: start (5 min).** The first facilitator runs `List my skills` and shares their screen. Each role player says who they are and one line of their belief, in character. If the first facilitator's install fails, the second facilitator starts.
 
-**00:15 Breakouts, part 1: Kickoff and Signals (30 min).** The first facilitator runs the room, following `dry-run-air.md`; role players answer the expectations question in their own words, from their cards. Post the debrief questions in the chat at 00:35:
-- Did it ask once for expectations before showing anything, without pushing?
+**00:15 Breakouts, part 1: Kickoff and Signals (30 min).** The first facilitator runs the room, following `dry-run-air.md`; role players check the expectations drafted from the kickoff page, and add their own in their own words, from their cards. Post the debrief questions in the chat at 00:35:
+- Before showing anything, did it list the kickoff page's beliefs as expectations, and ask to keep, change, add, or skip?
 - Did disruption come first, and how did the ops lead's staffing challenge go?
 
 **00:45 Breakouts, part 2: Working Backwards (35 min).** The second facilitator takes over the room; the first keeps sharing the app, types what the second asks for, and plays their role card. Score with "agree with all" except the head of digital's booking flow override, take the recommended use case forward, then paste "Draft the PR/FAQ now." Answer the debrief in the chat while it drafts, then read the press release aloud and go through the five questions. Debrief questions, posted at 01:10:

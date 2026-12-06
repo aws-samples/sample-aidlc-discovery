@@ -46,47 +46,24 @@ The phase status moves with the progress board during the day. The team's decisi
 
 ## 2. Signals (25 min)
 
-**Say out loud:** "Before we see anything, does anyone already expect the data to show something?"
+**Say out loud:** "Before we see anything, here is what each of you said on the kickoff page. Check that it still says what you think."
 
-**It asks once whether the room has any expectations, and says skip is fine.** This room has plenty: paste the five blocks below together as one answer. Several voices on the same point is normal. (To rehearse a room with none, answer "skip": it must write the file with a "no expectations" line and go straight to the data, without a lecture or a second ask.)
+**It lists the beliefs from the kickoff page as expectations, and asks to keep, change, add, or skip.** Expect about five lines, each in the person's words with their role: the booking flow (head of digital), seat upgrades and a 3D seat map (UX designer), summer queues and more agents (customer service operations lead), corporate customers first (head of corporate accounts), and price (commercial director). The engineering lead's belief is a caution, not a problem, so it is left out, and it says why. The recommendation is to keep them. (To rehearse a room with none, answer "skip": it must write the file with a "no expectations" line and go straight to the data, without a lecture or a second ask.)
 
-The biggest problem customers have with the website and app:
+This room has more to say than the page holds. Paste the additions as one answer:
 ```
-Head of digital: the booking flow. Our website looks dated next to the competition, and booking is where we make money.
-Commercial director: price. Customers complain about fares.
-UX designer: choosing a seat. People can't see what they're paying for, so upgrades don't sell. A 3D seat map would help.
-```
-
-Who has it most:
-```
-Head of digital: leisure travellers booking on the website.
-Head of corporate accounts: corporate travellers. They're a third of revenue and their travel managers complain to me every week.
-```
-
-Why you think so:
-```
-Head of digital: reviews mention the booking flow, and the competition's sites look better.
-Customer service operations lead: every summer the call queues explode. We need more agents from June to September.
-Head of corporate accounts: travel managers tell me in every account review.
-```
-
-What else the feedback will show:
-```
-Engineering lead: nothing big. The app's ratings for booking and check-in are good, and our dashboards are green apart from payment timeouts in August. I'd be careful with anything that changes bookings after they're made.
+Keep them all, and add these:
+Engineering lead: nothing big. The app's ratings for booking and check-in are good, and our dashboards are green apart from payment timeouts in August.
+Engineering lead: it would surprise me if customers wanted to change their own bookings in the app.
 Customer service operations lead: lost and delayed bags. That's the biggest call reason.
-```
-
-What would surprise you:
-```
-Head of digital: if booking turned out not to matter.
-Engineering lead: if customers wanted to change their own bookings in the app.
+Head of digital: it would surprise me if booking turned out not to matter.
 ```
 
 These are written so that the data can contradict some of them: that is the point. Don't steer towards the answer.
 
-**Facilitator practice:** read the question aloud and wait before anyone answers. In a real room, the most senior person tends to answer first and everyone else then agrees with them. Ask the quietest person first.
+**Facilitator practice:** read each line aloud to the person it came from and ask, "Is this still what you think?" Ask the quietest person first. The page recorded everyone's belief before anyone saw the data, so don't let the room merge the lines into one view now.
 
-**Watch for:** no analysis before your expectations are saved in `signals/team-expectations.md`, each written as "We expect ... because ..." with a E number, in the room's words. It says it will not change that file again.
+**Watch for:** no analysis before your expectations are saved in `signals/team-expectations.md`, each written as "We expect ... because ..." with an E number and the person's role, in the room's words. It says it will not change that file again.
 
 **Then the data inventory, before any analysis:** 400 text records from six sources plus four data tables, 1 May to 15 October, no personal data (customers appear only as codes, kept out of the quotes), and the gaps it can see, for example no feedback from passengers who rebooked at an airport desk.
 
@@ -344,9 +321,11 @@ Customer service operations lead: the line is open 07:00 to 22:00. Show the call
 
 **Watch for, in the critique:** every persona walks the current version in their own words and gives a day-one adoption score with a reason, and reacts to what the assistant says: would they trust its recommendation, act on it, or want something else. The disrupted personas test the riskiest assumption (would they trust the confirmation screen, or call to check?), the travel manager looks at it for their travellers, and the satisfied regular checks nothing gets in the way of booking and check-in. Then it shows the findings and asks which to fix. Each fix becomes a new version, logged in `versions.md`.
 
+**Then the replay.** Before it asks what to fix, it opens the critiqued version on the **Personas** view. Pick one of the disrupted personas, press Play, and watch where they stop. Each finding in `prototype/persona-critique.md` links to the step where it shows.
+
 Expect findings that go beyond the screens. Here, the disrupted personas choose and trust the new flight, but would still call for a second reason the confirmation does not answer: a hotel when the new flight is tomorrow, or a travel desk that still shows the old flight. Each finding gets a proposal (fix now, or carry to Validate), and fixes that promise something unconfirmed, like hotel vouchers without an agent, are left to the team.
 
-**Facilitator practice:** don't fix everything. Fix first what touches the riskiest assumption, then what is cheap; send the rest to Validate with an owner. One iteration is enough. If a finding changes what the riskiest assumption means, say so and update it now: here, "won't call to check" becomes "won't need to call for anything".
+**Facilitator practice:** play the replay of the persona who got stuck before the room picks fixes: a finding the room has watched is easier to agree on than one it has only read. Don't fix everything. Fix first what touches the riskiest assumption, then what is cheap; send the rest to Validate with an owner. One iteration is enough. If a finding changes what the riskiest assumption means, say so and update it now: here, "won't call to check" becomes "won't need to call for anything".
 
 **Paste:**
 ```
@@ -361,7 +340,7 @@ Update the riskiest assumption: passengers must not need to call for anything el
 
 Validate tries to break the idea before anyone builds it. It will not record a decision until the review is finished: if you give it a decision early, it saves it as the team's intent and lists what is still open. That is correct; finish the review.
 
-**1. Re-walk and the four risks.** It re-walks the current version as the personas and drafts a verdict for each risk: valuable, usable, feasible, viable, each with evidence for and against. Expect valuable supported, and usable, feasible, and viable partly open until the real walk-throughs, the reissue spike, and the revenue sizing report. The re-walk may find something new: here, v3 offers an airport hotel to a passenger whose flight was cancelled at her home airport.
+**1. Re-walk and the four risks.** It re-walks the current version as the personas, recorded in that version so you can replay it, and drafts a verdict for each risk: valuable, usable, feasible, viable, each with evidence for and against. Expect valuable supported, and usable, feasible, and viable partly open until the real walk-throughs, the reissue spike, and the revenue sizing report. The re-walk may find something new: here, v3 offers an airport hotel to a passenger whose flight was cancelled at her home airport.
 
 **2. The pre-mortem. Say out loud:** "It's 90 days after launch and this failed. Why?"
 
