@@ -25,7 +25,7 @@ inputs:
     type: number
     default: 3
 tools: [file_rag_search, file_read, run_python, file_write]
-version: "3.1.0"
+version: "3.1.1"
 license: MIT-0
 ---
 

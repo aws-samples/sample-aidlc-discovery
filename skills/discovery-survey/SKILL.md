@@ -19,7 +19,7 @@ inputs:
     type: string
     default: create
 tools: [file_read, run_python, file_write, open_in_session_tab]
-version: "3.1.0"
+version: "3.1.1"
 license: MIT-0
 ---
 

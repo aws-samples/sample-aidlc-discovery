@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.1.1] — 2026-12-07
+
+### What's Changed
+* docs(facilitator): Follow v3.1.0 expectations and replay by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/18
+
+
+**Full Changelog**: https://github.com/aws-samples/sample-aidlc-discovery/compare/v3.1.0...v3.1.1
+
+---
+
 ## [3.1.0] — 2026-12-03
 
 ### Added
