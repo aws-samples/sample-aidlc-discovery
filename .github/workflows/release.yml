@@ -74,6 +74,7 @@ jobs:
         run: |
           python3 scripts/build.py --release
           python3 scripts/build.py --target cowork --release
+          python3 scripts/build.py --target kirocrew --release
 
       - name: Extract release notes
         env:
@@ -104,3 +105,4 @@ jobs:
           files: |
             dist/quick/aidlc-discovery-quick-v*.zip
             dist/cowork/aidlc-discovery-cowork-v*.skill
+            dist/kirocrew/aidlc-discovery-kirocrew-v*.zip

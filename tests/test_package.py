@@ -272,7 +272,8 @@ class MethodContractTests(unittest.TestCase):
     def test_skills_are_not_written_for_the_samples(self) -> None:
         # The skills take their context from the kickoff page; no sample's product or answer belongs in them.
         words = re.compile(r"AnyCompany|airline|flight|passenger|rebook|insurer|claim status|telehealth|broker", re.I)
-        for path in sorted((ROOT / "skills").rglob("*.md")) + sorted((ROOT / "cowork").rglob("*.md")):
+        for path in (sorted((ROOT / "skills").rglob("*.md")) + sorted((ROOT / "cowork").rglob("*.md"))
+                     + sorted((ROOT / "kirocrew").rglob("*.md"))):
             if path.name == "journey-shell.md":
                 continue
             with self.subTest(file=str(path.relative_to(ROOT))):

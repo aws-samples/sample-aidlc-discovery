@@ -69,7 +69,7 @@ class CoworkBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for target in build.TARGETS:
                 out = build.build(Path(tmp) / target, target, stamp)
-                skill = out / "SKILL.md" if target == "cowork" else out / "skills" / "aidlc-discovery" / "SKILL.md"
+                skill = out / "skills" / "aidlc-discovery" / "SKILL.md" if target == "quick" else out / "SKILL.md"
                 description = re.search(r'(?m)^description: "(.*)"$', skill.read_text(encoding="utf-8")).group(1)
                 with self.subTest(target=target):
                     self.assertTrue(description.endswith(" " + stamp))
