@@ -125,7 +125,7 @@ To update, build again and save the new `.skill` file over the old skill. Start 
 The same skills also build for [Kiro Crew](https://github.com/kirodotdev/KiroCrew), from a chat in its dashboard. The Kiro Crew build is one skill, with the tool names and steps rewritten for Kiro Crew, and these differences:
 
 - **The project folder.** Discovery saves `discovery/` in the chat's project folder, never in the session's scratch folder, which Kiro Crew reclaims when the session's processes end.
-- **The Preview tab.** The journey app and every prototype version open in the side panel's Preview tab. The skill serves the project folder on `127.0.0.1` and offers the page with a new address at every checkpoint; choose **Load preview** to see the latest step. If you open the dashboard from another computer, forward the port first, for example `ssh -N -L 8765:127.0.0.1:8765 [host]`.
+- **The Preview tab.** The journey app and every prototype version open in the side panel's Preview tab. The skill serves the project folder on `127.0.0.1` and offers the page with a new address at every checkpoint; choose **Load preview** to see the latest step. If you open the dashboard from another computer, forward the port the skill names first, for example `ssh -N -L 8765:127.0.0.1:8765 [host]`.
 - **Answer buttons.** Each round of questions ends with the dashboard's answer buttons, with the recommended answer first. Free-text questions, such as the team's expectations, stay in chat.
 
 To install:
