@@ -123,7 +123,7 @@ Output: One HTML file with inline Chart.js.
 ## Output
 
 - `discovery/[name]/validate/dashboard.html`: Interactive Dashboard
-- Open the file for a live preview (Quick: `open_in_session_tab`; Kiro/Claude Code: open it in the editor or browser)
+- Open the file for a live preview <!--slot:survey-dashboard-open-->(Quick: `open_in_session_tab`; Kiro/Claude Code: open it in the editor or browser)<!--/slot-->
 
 ## Technical Details
 
