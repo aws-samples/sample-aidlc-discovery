@@ -89,11 +89,13 @@ class EveryHarnessTests(unittest.TestCase):
             text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(skill.rglob("*.md")))
             for slot, places in build.SLOTS.items():
                 with self.subTest(harness=key, slot=slot):
-                    if len(wording[slot]) > 20:
-                        self.assertIn(wording[slot], text)
                     for _, source in places:
-                        if source not in wording[slot]:
+                        if wording[slot] is None:
+                            self.assertIn(source, text)
+                        elif source not in wording[slot]:
                             self.assertNotIn(source, text)
+                    if wording[slot] and len(wording[slot]) > 20:
+                        self.assertIn(wording[slot], text)
 
     def test_quick_keeps_the_wording_in_the_skills(self) -> None:
         text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(self.built["quick"].rglob("*.md")))
@@ -128,6 +130,59 @@ class EveryHarnessTests(unittest.TestCase):
                 archive = build.package(skill, key)
                 self.assertEqual(archive.suffix, "." + build.HARNESS[key].archive)
                 self.assertIn(f"-{key}-v", archive.name)
+
+
+# Names that belong to one harness: none may reach the generic build.
+OTHER_HARNESS = re.compile(r"AWS Quick|Cowork|Kiro Crew|AskUserQuestion|present_files|create_artifact|CLAUDE_SKILL_DIR|"
+                           r"KIROCREW|kirocrew:preview|the Preview tab|file_send|spawn_run")
+
+
+class GenericBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.skill = build.build(Path(cls.tmp.name) / "aidlc-discovery", "generic")
+        cls.text = (cls.skill / "SKILL.md").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.tmp.cleanup()
+
+    def test_frontmatter_is_agent_skills(self) -> None:
+        frontmatter = self.text.split("---")[1]
+        self.assertEqual(["name", "description", "license", "metadata"], re.findall(r"(?m)^([a-z_-]+):", frontmatter))
+        self.assertRegex(frontmatter, r"(?m)^  harness: generic$")
+        self.assertLessEqual(len(re.search(r'(?m)^description: "(.*)"$', frontmatter).group(1)), 1024)
+
+    def test_it_names_no_harness(self) -> None:
+        for path in self.skill.rglob("*.md"):
+            with self.subTest(file=str(path.relative_to(self.skill))):
+                found = OTHER_HARNESS.search(path.read_text(encoding="utf-8"))
+                self.assertIsNone(found, found and found.group(0))
+
+    def test_the_section_says_how_to_show_a_file_and_where_to_save(self) -> None:
+        section = self.text[self.text.index("## Running in your tool"):self.text.index("## Shared rules")]
+        for term in ("**Showing a file to the team.**", "open it in a browser", "never in a temporary or scratch folder",
+                     "`SHELL`", "your file tools", "`python3`"):
+            self.assertIn(term, section)
+        self.assertLess(len(self.text.splitlines()), 500)
+
+    def test_every_module_path_resolves(self) -> None:
+        for path in self.skill.rglob("*.md"):
+            for ref in re.findall(r"`((?:modules|references)/[^`\s]+)`", path.read_text(encoding="utf-8")):
+                if ref.endswith("...") or "[" in ref:
+                    continue
+                with self.subTest(file=str(path.relative_to(self.skill)), ref=ref):
+                    self.assertTrue((self.skill / ref.split("#")[0]).exists())
+
+    def test_the_end_to_end_runs_find_the_skill_in_either_format(self) -> None:
+        sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+        import run_e2e
+        for target in ("generic", "quick"):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
+                skill = run_e2e.build_skill(Path(tmp), target)
+                self.assertTrue((skill / "SKILL.md").is_file())
+                self.assertTrue((skill / "modules" / "discovery-signals.md").is_file())
 
 
 class LoadHarnessesTests(unittest.TestCase):
@@ -173,6 +228,10 @@ class MarkerTests(unittest.TestCase):
 
     def test_another_harness_gets_its_wording_and_loses_the_only_part(self) -> None:
         self.assertEqual(build.resolve(self.TEXT, self.OTHER), "Save it. uno")
+
+    def test_none_keeps_the_wording_in_the_skills(self) -> None:
+        keeps = build.Harness("other", "Other", "agent-skill", "zip", "", {}, "", {"a": None, "b": ""}, None)
+        self.assertEqual(build.resolve(self.TEXT, keeps), "Save it. Open it.")
 
     def test_only_takes_a_list_of_harnesses(self) -> None:
         text = "a<!--only:quick,other--> b<!--/only--><!--only:cowork--> c<!--/only-->"

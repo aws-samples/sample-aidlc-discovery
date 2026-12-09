@@ -44,7 +44,7 @@ GitHub provides additional document on [forking a repository](https://help.githu
 
 A harness is a tool the skills run in, such as AWS Quick, Claude Cowork, or Kiro Crew. Each one is a folder under `harnesses/`, and `scripts/build.py` builds one skill per folder. To add one:
 
-1. Copy the folder of the closest harness to `harnesses/<name>/`. The folder name is the `--target` value.
+1. Copy the folder of the closest harness to `harnesses/<name>/`. `harnesses/generic/` is the one to start from when none is close: it names each tool by what it does. The folder name is the `--target` value.
 2. In `harness.py`, set the name, the format and the archive it installs from, how it loads a module (`ROUTING`), its tool names (`TOOLS`), and its wording for every slot in `skills/` (`REWRITES`). The build fails if one is missing.
 3. In `section.md`, write the "Running in ..." section: what differs in this harness, in every phase.
 4. Run `python3 scripts/build.py --target <name>` and `python3 -m unittest discover tests`. `tests/test_harnesses.py` checks every harness, the new one included. Add a test file of its own only for what is specific to it.
@@ -56,7 +56,7 @@ The release builds and publishes every folder under `harnesses/`, so nothing els
 
 The skills are written in AWS Quick's words. Where a sentence must say something else in another harness, mark it in the skill. No marker reaches a build.
 
-- **A slot**, when every harness says it its own way: ``<!--slot:journey-open-->Open it with `open_in_session_tab`.<!--/slot-->``. The text between the markers is what the AWS Quick build says. Every other harness gives its wording for the id in `REWRITES` in its `harness.py`, and the build fails until each one has. An empty wording removes the text.
+- **A slot**, when every harness says it its own way: ``<!--slot:journey-open-->Open it with `open_in_session_tab`.<!--/slot-->``. The text between the markers is what the AWS Quick build says. Every other harness gives its wording for the id in `REWRITES` in its `harness.py`, and the build fails until each one has. An empty wording removes the text, and `None` keeps it as it is.
 - **An only block**, when the text applies to some harnesses and the others leave it out: `a folder<!--only:quick-->, or an AWS Quick Space name<!--/only-->`. Name several with commas: `<!--only:quick,cowork-->`.
 
 A tool name alone needs no marker: `TOOLS` in each `harness.py` replaces it everywhere.
