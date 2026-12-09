@@ -40,7 +40,7 @@ A team can run the phases in one sitting or across several sessions; every artif
 | `discovery-handoff` | Handoff | The Discovery brief, AI-DLC team knowledge, and next steps |
 | `discovery-signal-brief` | Before Discovery | Optional. The team writes anonymized Signal Briefs from its own data |
 | `discovery-survey` | After Discovery | Optional. Surveys that test the open hypotheses with real users, and a results dashboard |
-| `discovery-competitors` | Before Discovery | Optional, experimental. Checks the team's beliefs about up to three competitors or alternatives against public evidence |
+| `discovery-competitors` | Before Discovery | Optional, experimental. Public evidence on what customers use today for each problem the team wants to solve, from the kickoff page or one round of questions, a comparison with up to three competitors or alternatives, and a verdict on each belief. Saved with the data, so Signals reads it |
 
 In this repository each skill is its own folder under [`skills/`](skills/), with a `SKILL.md` and, where needed, `references/` that hold the detailed prompts, so each job is easy to read, change, and test. For installation, [`scripts/build.py`](scripts/build.py) bundles them into **one** skill, `aidlc-discovery`, with a module per job that loads only when its step runs. You install, update, and remove one item. The skills follow the [Agent Skills](https://agentskills.io/) format and AWS Quick's skill conventions, and the build adapts them for Claude Cowork, Kiro Crew, and any other tool (see [Run it in Claude Cowork](#run-it-in-claude-cowork), [Run it in Kiro Crew](#run-it-in-kiro-crew), and [Run it in another tool](#run-it-in-another-tool)).
 

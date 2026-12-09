@@ -47,6 +47,13 @@ class CoworkBuildTests(unittest.TestCase):
             with self.subTest(file=str(path.relative_to(self.skill))):
                 self.assertIsNone(QUICK_ONLY.search(text), QUICK_ONLY.search(text) and QUICK_ONLY.search(text).group(0))
 
+    def test_competitor_research_uses_cowork_web_search(self) -> None:
+        text = (self.skill / "modules" / "discovery-competitors.md").read_text(encoding="utf-8")
+        for tool in ("`WebSearch`", "`WebFetch`"):
+            self.assertIn(tool, text)
+        for tool in ("web_search", "url_fetch"):
+            self.assertNotIn(tool, text)
+
     def test_every_module_path_resolves(self) -> None:
         for path in self.skill.rglob("*.md"):
             for ref in re.findall(r"`(?:\$\{CLAUDE_SKILL_DIR\}/)?((?:modules|references)/[^`\s]+)`", path.read_text(encoding="utf-8")):

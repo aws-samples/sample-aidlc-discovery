@@ -144,7 +144,7 @@ MODULES = {
     "discovery-handoff": ("Handoff", "write the Discovery brief and next steps"),
     "discovery-signal-brief": ("Before Discovery", "write anonymized Signal Briefs"),
     "discovery-survey": ("After Discovery", "survey real users on open hypotheses"),
-    "discovery-competitors": ("Before Discovery (experimental)", "check the team's beliefs about competitors and alternatives against public evidence"),
+    "discovery-competitors": ("Before Discovery (experimental)", "research competitors and alternatives for the team's problems, with public evidence"),
 }
 
 

@@ -21,6 +21,7 @@ TOOLS = {
     "`run_python`": "`python3` in the shell",
     "`open_in_session_tab`": "your file preview",
     "`web_search`": "your web search tool",
+    "`url_fetch`": "your web fetch tool",
 }
 # Replacing tool names can repeat one in a list ("X, X"): it is written once.
 REPEATS = "your file tools"
