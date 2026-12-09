@@ -21,8 +21,8 @@ Each harness is a folder under harnesses/, and the build knows a harness only fr
 
 Where the wording in skills/ depends on the harness, two markers say so. Neither reaches a build.
 
-  <!--slot:ID-->text<!--/slot-->        a slot: each harness gives its own wording for ID in REWRITES.
-                                        The text between the markers is AWS Quick's wording.
+  <!--slot:ID-->text<!--/slot-->        a slot: each harness gives its own wording for ID in REWRITES,
+                                        or None to keep the text. The text is AWS Quick's wording.
   <!--only:quick-->text<!--/only-->     text for the named harnesses only (a list with commas):
                                         every other build leaves it out.
 
@@ -61,7 +61,7 @@ class Harness:
     routing: str                     # how the entry skill tells the assistant to load a module
     tools: dict[str, str]            # tool name in skills/ -> its name here
     repeats: str                     # a name that replacing tools can repeat in a list
-    rewrites: dict[str, str] | None  # slot id -> wording here; None when skills/ is already in this harness's words
+    rewrites: dict[str, str | None] | None  # slot id -> wording here, or None to keep the text; None when skills/ is already in this harness's words
     section: Path | None             # the "Running in ..." section
 
 
@@ -89,7 +89,10 @@ def source_slots(skills: Path = SKILLS) -> dict[str, list[tuple[str, str]]]:
 def resolve(text: str, harness: Harness, where: str = "") -> str:
     """A built file without its markers: this harness's wording in each slot, and only the parts meant for it."""
     text = ONLY.sub(lambda m: m.group(2) if harness.key in m.group(1).split(",") else "", text)
-    text = SLOT.sub(lambda m: m.group(2) if harness.rewrites is None else harness.rewrites[m.group(1)], text)
+    def wording(match: re.Match) -> str:
+        own = None if harness.rewrites is None else harness.rewrites[match.group(1)]
+        return match.group(2) if own is None else own
+    text = SLOT.sub(wording, text)
     stray = MARKER.search(text)
     if stray:
         raise ValueError(f"{harness.name} build: {where} has a marker without its pair, or one inside another: {stray.group(0)}")

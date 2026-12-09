@@ -47,9 +47,11 @@ def log(message: str) -> None:
     print(f"[e2e {datetime.now():%H:%M:%S}] {message}", flush=True)
 
 
-def build_skill(out: Path) -> Path:
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py"), str(out / "dist")], check=True, capture_output=True)
-    return out / "dist" / "skills" / "aidlc-discovery"
+def build_skill(out: Path, target: str = "generic") -> Path:
+    """The skill folder of one build. The AWS Quick build is a plugin folder: the skill is inside it."""
+    dist = out / "dist"
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py"), "--target", target, str(dist)], check=True, capture_output=True)
+    return dist if (dist / "SKILL.md").is_file() else dist / "skills" / "aidlc-discovery"
 
 
 def prepare(workspace: Path, skill: Path, slug: str, project: str, data_input: str, unattended: bool) -> None:
@@ -181,6 +183,8 @@ def main() -> int:
     parser.add_argument("--team-model", default=None, help="model that plays the team (default: --model)")
     parser.add_argument("--budget-usd", type=float, default=15.0, help="cost cap for each Claude Code call")
     parser.add_argument("--max-turns", type=int, default=60, help="team leg: most team replies before giving up")
+    parser.add_argument("--target", default="generic",
+                        help="the build to run: generic (default), or another folder under harnesses/, such as quick")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
@@ -188,7 +192,7 @@ def main() -> int:
     legs = [l for l in LEGS if l in args.legs.split(",")]
     out = (args.out or ROOT / ".e2e" / datetime.now().strftime("%Y%m%d-%H%M%S")).resolve()
     out.mkdir(parents=True)
-    skill = build_skill(out)
+    skill = build_skill(out, args.target)
     cache: dict[str, Path] = {}
     results = []
     for short in samples:

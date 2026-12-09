@@ -30,7 +30,7 @@ python3 -m unittest tests.test_prepare_data -v
 
 ## End-to-end runs (model calls, on demand)
 
-`tests/e2e/run_e2e.py` runs the bundled skill in Claude Code, headless, in a fresh copy of a sample's working folder, then checks the results with `tests/e2e/checks.py`.
+`tests/e2e/run_e2e.py` runs the generic build of the skill in Claude Code, headless, in a fresh copy of a sample's working folder, then checks the results with `tests/e2e/checks.py`. `--target quick` runs the AWS Quick build instead, as these runs did before the generic build existed: use it to tell a problem in the generic wording from a problem in the method.
 
 ```bash
 python3 tests/e2e/run_e2e.py --sample air --legs workshop,mismatch,missing-prd
