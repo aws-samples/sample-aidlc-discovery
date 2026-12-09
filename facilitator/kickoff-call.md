@@ -135,6 +135,7 @@ Write down who sends what by when, and send it as a one-line follow-up.
 - [ ] The ideas are written as problems: who is stuck, and what happens to them.
 - [ ] The data files listed on the page are in the folder, and personal data is removed.
 - [ ] Optional: open the page in the assistant and ask "Read discovery/kickoff.md and tell me what is missing." Fix what it names.
+- [ ] Optional, experimental: run competitor research from the page (see the run sheet). The report is in `discovery/data/competitors/`, and the team has not seen it.
 
 ## The reminder email
 

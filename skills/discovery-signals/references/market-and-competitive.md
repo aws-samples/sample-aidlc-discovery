@@ -39,6 +39,16 @@ When the location holds competitor material (reports, feature lists, pricing pag
 
 Every competitive claim needs a source. If a claim cannot be backed up, mark it Assumed.
 
+## Competitor research report
+
+When the location holds `competitors/competitor-research-*.md`, written before the day by **discovery-competitors**, read it as it stands:
+
+1. **List it in the data inventory** as public web research, with its date. It is not customer feedback: never count it in a signal's frequency, severity, or reach.
+2. **Do not extend it.** Skip the landscape and feature comparison above for this file, and do not search the web again. Its limits (five problems, three competitors, five dimensions) are deliberate.
+3. **Use "Alternatives by problem"** for the alternatives customers use today, under the signal each problem relates to. Say where the feedback agrees with the report and where it does not.
+4. **Keep its beliefs (B1, B2) apart** from the team's expectations (E1, E2) in `team-expectations.md`. Carry each verdict and its sources as written.
+5. **Show it only after the expectations are saved,** like any other analysis.
+
 ## Output
 
 Fold the findings into the Signal Analysis Report: connect each market or competitive finding to the customer signals it confirms or contradicts, and list the alternatives under the signal they relate to. When the team asks for a separate report, save it as `discovery/[project]/signals/market-and-competitive.md`.
