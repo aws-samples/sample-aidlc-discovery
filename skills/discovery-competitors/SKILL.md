@@ -91,7 +91,7 @@ Run only if the search was accepted. Keep it short: a few searches, not a survey
 - **Validate**: Every cell has a source or says "Not found"
 - **On failure**: Write "Not found" rather than guess
 
-If web search is not available in this session, say so and stop. Never fill the report from what you already know: it cannot be cited or dated. In an assistant other than AWS Quick or Cowork, use its own web search and page fetch tools.
+If web search is not available in this session, say so and stop. Never fill the report from what you already know: it cannot be cited or dated.<!--only:quick,cowork--> In an assistant other than AWS Quick or Cowork, use its own web search and page fetch tools.<!--/only-->
 
 Read a page before you cite it: a search result's snippet is not a source. If a page cannot be fetched, cite the search result and say the page was not read.
 
