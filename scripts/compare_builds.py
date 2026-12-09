@@ -8,7 +8,7 @@ Usage: python3 scripts/compare_builds.py [--base REF] [--allow-content-changes] 
 
 Exit code 0 when every build is identical, 1 when one differs, 2 when the base cannot be read.
 With --allow-content-changes, as CI runs it, a difference is reported but passes when the change
-edits the content the builds are made from (CONTENT below): then the output is meant to change.
+edits the content the builds are made from (is_content below): then the output is meant to change.
 A file that only moved, with the same bytes, does not count as edited.
 Both builds are release builds, so the development stamp does not count as a difference.
 The packaged archives are not compared: a zip holds the time it was written.
@@ -27,7 +27,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIFF_LINES = 40
 # What the builds are made from, apart from the build code. A change here is meant to change the output.
-CONTENT = ("skills/", "cowork/", "kirocrew/", "harnesses/", "README.md", "LICENSE", "plugin.json", "mcps.json", "tasks.json")
+# A harness's section.md is content too. Its harness.py is not: it is checked like build code, so
+# rewording a harness on purpose needs the pull request's `output-change` label (see tests.yml).
+CONTENT = ("skills/", "README.md", "LICENSE", "plugin.json", "mcps.json", "tasks.json")
+
+
+def is_content(path: str) -> bool:
+    return path.startswith(CONTENT) or (path.startswith("harnesses/") and path.endswith(".md"))
 
 
 def export(ref: str, into: Path) -> Path:
@@ -109,7 +115,7 @@ def content_changes(name_status: str) -> list[str]:
         status, *paths = line.split("\t")
         if status == "R100":
             continue
-        edited += [p for p in paths if p.startswith(CONTENT)]
+        edited += [p for p in paths if is_content(p)]
     return edited
 
 
@@ -151,7 +157,7 @@ def main(argv: list[str]) -> int:
         return 0
     if allow:
         print("The output differs, but this change edits no skill, section, or bundled file. "
-              "A change to the build code must leave every build as it was.")
+              "A change to the build code or to a harness.py must leave every build as it was.")
     return 1
 
 

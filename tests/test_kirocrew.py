@@ -83,17 +83,12 @@ class KiroCrewBuildTests(unittest.TestCase):
                 self.assertTrue(url.startswith("http://127.0.0.1:"))
 
     def test_every_rewrite_applies(self) -> None:
-        for rel, old, new in build.KIROCREW_REWRITES:
+        for rel, old, new in build.rewrites("kirocrew"):
             with self.subTest(file=rel, text=old[:50]):
                 text = (self.skill / rel).read_text(encoding="utf-8")
                 self.assertNotIn(old, text)
                 if new and len(new) > 20:
                     self.assertIn(new, text)
-
-    def test_rewrites_cover_the_same_sentences_as_cowork(self) -> None:
-        # A source sentence adapted for Cowork is adapted for Kiro Crew too.
-        self.assertEqual([(rel, old) for rel, old, _ in build.COWORK_REWRITES],
-                         [(rel, old) for rel, old, _ in build.KIROCREW_REWRITES])
 
     def test_zip_package(self) -> None:
         archive = build.package(self.skill, "kirocrew")

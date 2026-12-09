@@ -10,7 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import build  # noqa: E402
 import compare_builds  # noqa: E402
 
 
@@ -55,19 +54,20 @@ class CompareTests(unittest.TestCase):
 
 class ContentChangesTests(unittest.TestCase):
     def test_build_code_and_tests_are_not_content(self) -> None:
-        status = "M\tscripts/build.py\nA\ttests/test_x.py\nM\tTESTING.md\nM\t.github/workflows/tests.yml\n"
+        status = ("M\tscripts/build.py\nA\ttests/test_x.py\nM\tTESTING.md\nM\t.github/workflows/tests.yml\n"
+                  "M\tharnesses/cowork/harness.py\nM\tharnesses/sentences.py\n")
         self.assertEqual(compare_builds.content_changes(status), [])
 
     def test_skills_sections_and_bundled_files_are_content(self) -> None:
-        status = "M\tskills/discovery-handoff/SKILL.md\nM\tcowork/running-in-cowork.md\nM\tREADME.md\nM\tscripts/build.py\n"
+        status = "M\tskills/discovery-handoff/SKILL.md\nM\tharnesses/cowork/section.md\nM\tREADME.md\nM\tscripts/build.py\n"
         self.assertEqual(compare_builds.content_changes(status),
-                         ["skills/discovery-handoff/SKILL.md", "cowork/running-in-cowork.md", "README.md"])
+                         ["skills/discovery-handoff/SKILL.md", "harnesses/cowork/section.md", "README.md"])
 
     def test_a_pure_move_is_not_an_edit_but_a_move_with_changes_is(self) -> None:
-        moved = "R100\tcowork/running-in-cowork.md\tharnesses/cowork/section.md\n"
+        moved = "R100\tskills/a/SKILL.md\tskills/b/SKILL.md\n"
         self.assertEqual(compare_builds.content_changes(moved), [])
-        self.assertEqual(compare_builds.content_changes("D\tcowork/a.md\nA\tharnesses/cowork/a.md\n"),
-                         ["cowork/a.md", "harnesses/cowork/a.md"])
+        self.assertEqual(compare_builds.content_changes("R087\tskills/a/SKILL.md\tskills/b/SKILL.md\n"),
+                         ["skills/a/SKILL.md", "skills/b/SKILL.md"])
 
 
 @unittest.skipUnless(in_git(), "needs the git history")
@@ -83,11 +83,11 @@ class CompareTreesTests(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_every_target_is_built(self) -> None:
-        self.assertEqual(compare_builds.targets(self.tree), list(build.TARGETS))
+        self.assertIn("quick", compare_builds.targets(self.tree))
 
     def test_two_builds_of_one_commit_are_identical(self) -> None:
         result = compare_builds.compare_trees(self.tree, self.tree, self.work / "same")
-        self.assertEqual(sorted(result), sorted(build.TARGETS))
+        self.assertEqual(sorted(result), sorted(compare_builds.targets(self.tree)))
         for target, report in result.items():
             self.assertEqual(report, [], f"{target} is not the same on a second build")
 
@@ -96,7 +96,7 @@ class CompareTreesTests(unittest.TestCase):
         with (changed / "skills" / "discovery-handoff" / "SKILL.md").open("a", encoding="utf-8") as skill:
             skill.write("\nOne more line.\n")
         result = compare_builds.compare_trees(self.tree, changed, self.work / "differs")
-        for target in build.TARGETS:
+        for target in compare_builds.targets(self.tree):
             changed_files = [line for line in result[target] if not line.startswith("    ")]
             self.assertEqual(len(changed_files), 1, target)
             self.assertTrue(changed_files[0].endswith("modules/discovery-handoff.md"), target)

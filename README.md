@@ -119,7 +119,7 @@ To install:
 2. In Cowork, open the `.skill` file in a chat (or ask Claude to present it) and choose **Save skill**.
 3. Connect the folder of a sample, for example `samples/anycompany-air`, start a new task, and use the prompt on the sample's page.
 
-To update, build again and save the new `.skill` file over the old skill. Start a new task, and check with `List my skills` that the description ends with the commit you built. The build fails if a source sentence it rewrites for Cowork has changed, so a change in `skills/` cannot reach the Cowork build unadapted: update `COWORK_REWRITES` in `scripts/build.py` when it does.
+To update, build again and save the new `.skill` file over the old skill. Start a new task, and check with `List my skills` that the description ends with the commit you built. The build fails if a source sentence it rewords for Cowork has changed, so a change in `skills/` cannot reach the Cowork build unadapted: update the sentence in `harnesses/sentences.py` when it does.
 
 ## Run it in Kiro Crew
 
@@ -142,7 +142,7 @@ To install:
 2. Copy the `aidlc-discovery` folder into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, or unzip the zip there. A new chat finds it; search the skills for `aidlc-discovery` to check.
 3. Set the chat's project folder to a copy of a sample, for example `samples/anycompany-air`, and use the prompt on the sample's page.
 
-To update, build again and replace the folder. The build fails if a source sentence it rewrites for Kiro Crew has changed: update `KIROCREW_REWRITES` in `scripts/build.py` when it does. It rewrites the same sentences as the Cowork build, and a test checks that the two lists match.
+To update, build again and replace the folder. The build fails if a source sentence it rewords for Kiro Crew has changed: update the sentence in `harnesses/sentences.py` when it does. It rewords the same sentences as the Cowork build, and fails if a harness has no wording for one.
 
 ## What Discovery covers
 
@@ -233,9 +233,9 @@ The command is `/aidlc [scope] [intent description]`. `workshop` is one scope: u
 ```text
 plugin.json, mcps.json, tasks.json   plugin manifest for AWS Quick Desktop
 skills/                              the eleven skills, one folder each (the source)
-scripts/build.py                     bundles skills/ into one installable skill in dist/quick/ (AWS Quick), dist/cowork/ (Cowork), or dist/kirocrew/ (Kiro Crew)
-cowork/                              Cowork only: the "Running in Cowork" section
-kirocrew/                            Kiro Crew only: the "Running in Kiro Crew" section
+scripts/build.py                     bundles skills/ into one installable skill per harness, in dist/quick/ (AWS Quick), dist/cowork/ (Cowork), and dist/kirocrew/ (Kiro Crew)
+harnesses/                           one folder per harness: harness.py (tool names and wording) and section.md (its "Running in ..." section)
+harnesses/sentences.py               the sentences in skills/ whose wording depends on the harness, each stated once
 scripts/compare_builds.py            checks that a change to the build leaves every build's output as it was
 scripts/bump_version.py              works out the release version from the latest tag, at release time
 samples/                             two runnable business cases, and how they are built
