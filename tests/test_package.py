@@ -70,8 +70,14 @@ class CompetitorResearchTests(unittest.TestCase):
     def test_it_starts_from_the_kickoff_page(self) -> None:
         text = self.SKILL.read_text(encoding="utf-8")
         step1 = text.split("### Step 1:", 1)[1].split("### Step 2:", 1)[0]
-        self.assertIn("`discovery/kickoff.md`", step1)
-        self.assertIn("stop and ask for the filled-in page", step1)
+        self.assertIn("`discovery/kickoff.md` if it exists", step1)
+
+    def test_it_runs_without_a_kickoff_page(self) -> None:
+        text = self.SKILL.read_text(encoding="utf-8")
+        step1 = text.split("### Step 1:", 1)[1].split("### Step 2:", 1)[0]
+        self.assertIn("**Without a kickoff page.**", step1)
+        self.assertIn("who is stuck, and what happens to them?", step1)
+        self.assertIn("Write or change `discovery/kickoff.md`", text)
 
     def test_the_report_is_saved_where_signals_reads(self) -> None:
         text = self.SKILL.read_text(encoding="utf-8")
