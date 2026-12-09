@@ -15,7 +15,7 @@ inputs:
     type: string
     required: true
 tools: [file_read, file_write]
-version: "3.1.1"
+version: "3.2.0"
 license: MIT-0
 ---
 

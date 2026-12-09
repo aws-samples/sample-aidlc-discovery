@@ -24,7 +24,7 @@ inputs:
     description: "dialog (the team answers the five questions, then the PR/FAQ is written) or draft (write a straw-man PR/FAQ for the team to challenge, for example during a break). Ask the team if it is not given."
     type: string
 tools: [file_read, file_write]
-version: "3.1.1"
+version: "3.2.0"
 license: MIT-0
 ---
 

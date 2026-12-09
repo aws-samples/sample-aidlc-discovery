@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [3.2.0] — 2026-12-09
+
 ### Added
 
 - **Kiro Crew build.** `python3 scripts/build.py --target kirocrew` builds the same skills for a [Kiro Crew](https://github.com/kirodotdev/KiroCrew) dashboard chat, as one skill folder and a zip, with a "Running in Kiro Crew" section: Discovery saves its files in the chat's project folder and never in the session's scratch folder, the journey app and the prototypes open in the side panel's Preview tab from a loopback server, and each round of questions ends with the dashboard's answer buttons. It rewords the same source sentences as the Cowork build. The AWS Quick and Cowork builds are unchanged. Closes #19.
@@ -15,6 +19,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **One folder per harness.** `harnesses/` holds a folder for AWS Quick, Cowork, and Kiro Crew, each with a `harness.py` (its tool names and its wording for the sentences that depend on the harness) and, where it has one, its "Running in ..." section. Those sentences are marked in `skills/` as slots, and wording that only applies to AWS Quick as `only:quick` blocks, so each is stated once, where it is used. The build fails if a harness has no wording for a slot. `python3 scripts/build.py --all` builds every harness. What each build produces is unchanged. Part of #22.
 - **Kiro Crew runs in `TESTING.md`**, and `--team` in `tests/e2e/check_workspace.py` to grade a team leg run in any harness.
 - **Competitor research, experimental** (`discovery-competitors`). It takes the team's problems and beliefs from the kickoff page, or asks for them in one round when there is no page; before a workshop, the facilitator runs it. For each problem it gathers public evidence on what customers use today, what it costs them, and where it fails them, compares the product with up to three competitors or alternatives, and gives each belief about them a verdict with sources. The report is saved in `discovery/data/competitors/`, and Signals reads it with the rest of the data. It needs web search and page fetch (`web_search` and `url_fetch` in AWS Quick, `WebSearch` and `WebFetch` in Cowork), and stops if they are not available.
+
+### What's Changed
+* feat: Add a Kiro Crew build by @taikis in https://github.com/aws-samples/sample-aidlc-discovery/pull/20
+* ci: Check that a build change leaves every build's output as it was by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/23
+* refactor(build): One folder per harness by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/24
+* refactor(build): Mark harness-dependent wording in the skills by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/25
+* feat: Add a generic build for any other tool by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/26
+* fix(e2e): Accept an AI quality target named in plain words by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/27
+* refactor(build): Drop the prototype-tools slot by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/28
+* Add standalone competitor research skill by @ConnorKirk in https://github.com/aws-samples/sample-aidlc-discovery/pull/17
+* feat(competitors): aim the research at the kickoff page by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/21
+
+### New Contributors
+* @taikis made their first contribution in https://github.com/aws-samples/sample-aidlc-discovery/pull/20
+
+**Full Changelog**: https://github.com/aws-samples/sample-aidlc-discovery/compare/v3.1.1...v3.2.0
 
 ---
 
