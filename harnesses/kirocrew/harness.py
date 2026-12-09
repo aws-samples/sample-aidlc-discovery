@@ -30,7 +30,6 @@ REWRITES = {
     "journey-open": "3. Show it in the Preview tab (see \"Running in Kiro Crew\"). Then tell",
     "journey-checkpoint": "At a checkpoint, also offer `journey.html` again in the Preview tab with a new `?v=` value, so the team can load the new version.",
     "journey-shell-again": "If it stops with \"copy the shell again\", check that `SHELL` points at `references/journey-shell.md` in this skill's folder, then run the update again.",
-    "prototype-tools": "your file tools, then the Preview tab",
     "prototype-build-shown": "; the build offered in the Preview tab",
     "prototype-flow-view": "Then offer it in the Preview tab on the **Flow** view (`v1.html#/flow`) and update the journey app (see \"Running in Kiro Crew\" in the entry skill), so the team sees the whole journey before clicking through it.",
     "html-prototype-preview": "and offer it in the Preview tab (see \"Running in Kiro Crew\" in the entry skill).",

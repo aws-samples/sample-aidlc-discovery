@@ -45,7 +45,7 @@ Plan the core user flow as 4 to 8 screens: the entry point, the steps of the mai
 
 ### Step 2: Build
 - **Mode**: `agentic`
-- **Tool**: <!--slot:prototype-tools-->`file_write`, then `open_in_session_tab`<!--/slot-->
+- **Tool**: `file_write`, then `open_in_session_tab`
 - **Input**: The confirmed screen list; `{{design_standards}}` if given
 - **Output**: `discovery/{{project}}/prototype/v1.html`, copied to `prototype/index.html`; `prototype/versions.md` and `prototype/notes.md`<!--slot:prototype-build-shown-->; the build open in a session tab<!--/slot-->
 - **Validate**: Every must-have below is present, and every item on the quality bar in `references/html-prototype.md` passes

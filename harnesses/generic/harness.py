@@ -31,7 +31,6 @@ REWRITES = {
     "journey-open": "3. Show `journey.html` to the team (see \"Running in your tool\"). Then tell",
     "journey-checkpoint": "At a checkpoint, also show `journey.html` again, so the team sees the new version.",
     "journey-shell-again": "If it stops with \"copy the shell again\", check that `SHELL` points at `references/journey-shell.md` in this skill's folder, then run the update again.",
-    "prototype-tools": "your file tools, then your file preview or a browser",
     "prototype-build-shown": "; the build shown to the team",
     "prototype-flow-view": "Then show it on the **Flow** view (`v1.html#/flow`) and update the journey app (see \"Running in your tool\" in the entry skill), so the team sees the whole journey before clicking through it.",
     "html-prototype-preview": "and show it to the team (see \"Running in your tool\" in the entry skill).",
