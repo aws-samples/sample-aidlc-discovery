@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 * feat: Add a generic build for any other tool by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/26
 * fix(e2e): Accept an AI quality target named in plain words by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/27
 * refactor(build): Drop the prototype-tools slot by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/28
-* Add standalone competitor research skill by @ConnorKirk in https://github.com/aws-samples/sample-aidlc-discovery/pull/17
+* feat(competitors): Add a standalone competitor research skill by @ConnorKirk in https://github.com/aws-samples/sample-aidlc-discovery/pull/17
 * feat(competitors): aim the research at the kickoff page by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/21
 
 ### New Contributors
