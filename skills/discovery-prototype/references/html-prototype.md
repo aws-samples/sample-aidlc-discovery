@@ -37,8 +37,8 @@ Design the prototype as a product team would show it to its sponsor:
 - **Accessible:** text contrast of at least 4.5:1, tap targets of at least 44 pixels, visible focus, and readable at 100% zoom.
 - **Calm motion only:** short fades or slides between screens, respecting `prefers-reduced-motion`.
 
-In AWS Quick, also follow the bundled `html_design` skill's design principles where they apply.
-
+<!--only:quick-->In AWS Quick, also follow the bundled `html_design` skill's design principles where they apply.
+<!--/only-->
 ## Technical rules
 
 - **One file:** HTML, CSS, and JavaScript inline. No CDN, no external fonts or images, no build step. Images are inline SVG or CSS.
@@ -92,7 +92,7 @@ Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop
 1. **Plan the screens with the team** (Step 1 of the skill): the flow, one line per screen, and the test moment.
 2. **Generate** the whole file.
 3. **Check it** against the quality bar below, and fix what fails before showing it.
-4. **Save** it as the next version, `discovery/[project]/prototype/v[N].html`, never over an earlier one, copy it to `prototype/index.html`, and open it for a live preview (Quick: `open_in_session_tab`; other tools: open the file in a browser).
+4. **Save** it as the next version, `discovery/[project]/prototype/v[N].html`, never over an earlier one, copy it to `prototype/index.html`, <!--slot:html-prototype-preview-->and open it for a live preview (Quick: `open_in_session_tab`; other tools: open the file in a browser).<!--/slot-->
 
 ## Quality bar
 

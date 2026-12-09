@@ -55,7 +55,7 @@ class CompareTests(unittest.TestCase):
 class ContentChangesTests(unittest.TestCase):
     def test_build_code_and_tests_are_not_content(self) -> None:
         status = ("M\tscripts/build.py\nA\ttests/test_x.py\nM\tTESTING.md\nM\t.github/workflows/tests.yml\n"
-                  "M\tharnesses/cowork/harness.py\nM\tharnesses/sentences.py\n")
+                  "M\tharnesses/cowork/harness.py\nA\tharnesses/generic/harness.py\n")
         self.assertEqual(compare_builds.content_changes(status), [])
 
     def test_skills_sections_and_bundled_files_are_content(self) -> None:

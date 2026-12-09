@@ -160,7 +160,7 @@ Ask in rounds. A round holds every question that is ready to be asked now, each 
 - **Finding facts is your job, never the team's.** If a question needs a fact from the data or the files, look it up before asking. When the harness can run sub-agents, dispatch one with a fresh context for each lookup and ask the rest of the round meanwhile; only the questions that depend on the lookup wait. Never ask the team for something you could read yourself.
 - **The decisions are the team's.** Put each one to the team and wait. A recommendation is a draft, never a decision.
 - **No recommendation where it would bias the team.** For the team's expectations before Signals, never suggest what to believe; the only recommendation is that skipping is fine.
-- When the harness shows answer buttons (for example decision cards), make the recommended answer the first option. The chat text still uses the format above.
+<!--slot:answer-buttons-->- When the harness shows answer buttons (for example decision cards), make the recommended answer the first option. The chat text still uses the format above.<!--/slot-->
 
 ## Progress board
 

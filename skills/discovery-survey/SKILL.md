@@ -33,7 +33,7 @@ Validate leaves some hypotheses open on purpose: they need real users, not synth
 
 ### Step 1: Draft the survey (mode `create`)
 - **Mode**: `agentic`
-- **Tool**: `file_write`, `open_in_session_tab`
+- **Tool**: <!--slot:survey-tools-->`file_write`, `open_in_session_tab`<!--/slot-->
 - **Input**: `validate/risk-review.md` and `validate/prioritization.md` (the open hypotheses), the personas
 - **Output**: `validate/survey-[topic].html` and `validate/survey-[topic].md`
 - **Validate**: Every question maps to an open hypothesis; the survey takes under five minutes

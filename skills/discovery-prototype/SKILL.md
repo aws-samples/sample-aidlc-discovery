@@ -45,9 +45,9 @@ Plan the core user flow as 4 to 8 screens: the entry point, the steps of the mai
 
 ### Step 2: Build
 - **Mode**: `agentic`
-- **Tool**: `file_write`, then `open_in_session_tab`
+- **Tool**: <!--slot:prototype-tools-->`file_write`, then `open_in_session_tab`<!--/slot-->
 - **Input**: The confirmed screen list; `{{design_standards}}` if given
-- **Output**: `discovery/{{project}}/prototype/v1.html`, copied to `prototype/index.html`; `prototype/versions.md` and `prototype/notes.md`; the build open in a session tab
+- **Output**: `discovery/{{project}}/prototype/v1.html`, copied to `prototype/index.html`; `prototype/versions.md` and `prototype/notes.md`<!--slot:prototype-build-shown-->; the build open in a session tab<!--/slot-->
 - **Validate**: Every must-have below is present, and every item on the quality bar in `references/html-prototype.md` passes
 - **On failure**: If a must-have is missing, the shell was edited outside the markers; start again from a fresh copy of the shell
 
@@ -59,7 +59,7 @@ Build every version from the shell, never from scratch and never by editing an e
 
 Put the design into the screens: the persona's real content, the states, one failure state, and the element under test marked with `class="test-moment"` on the screen that has `data-test-moment`. Adjust the look through `theme` (for example the accent color), not by editing the shell's styles.
 
-Write the first entry in `prototype/versions.md`, and the screens, core flow, and test moment in `prototype/notes.md`. Then open it on the **Flow** view (`v1.html#/flow`), so the team sees the whole journey before clicking through it.
+Write the first entry in `prototype/versions.md`, and the screens, core flow, and test moment in `prototype/notes.md`. <!--slot:prototype-flow-view-->Then open it on the **Flow** view (`v1.html#/flow`), so the team sees the whole journey before clicking through it.<!--/slot-->
 
 ### Step 3: Team click-through
 - **Mode**: `agentic`
@@ -97,7 +97,7 @@ In `versions.md`, add one row per version: what changed, why (the critique findi
 Once there are two versions or more, write `prototype/compare.html` from `references/prototype-compare.md`, changing only its `COMPARE` list between the markers: one entry per version with its file and the change from `versions.md`, and `chosen` once Validate picks one. It shows the versions side by side on the Flow, Mobile, or Desktop view.
 
 ### Optional: In-codebase prototype
-When the working folder is the product's own repository and the harness can run code, the team can ask for a disposable prototype in the real product: follow `references/codebase-prototype.md`. It is never offered in AWS Quick, and never started without the team asking.
+When the working folder is the product's own repository and the harness can run code, the team can ask for a disposable prototype in the real product: follow `references/codebase-prototype.md`. It is never <!--only:quick-->offered in AWS Quick, and never <!--/only-->started without the team asking.
 
 ## Output
 

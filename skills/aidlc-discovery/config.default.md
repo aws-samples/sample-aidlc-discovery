@@ -6,7 +6,7 @@
 # How the customer data comes in: production | signal-briefs | synthetic
 data_input: "production"
 
-# Where it is: a folder relative to the working folder, or an AWS Quick Space name.
+# Where it is: a folder relative to the working folder<!--only:quick-->, or an AWS Quick Space name<!--/only-->.
 # Recommended folder: "discovery/data/", which Handoff keeps out of git.
 data_location: "discovery/data/"
 ```

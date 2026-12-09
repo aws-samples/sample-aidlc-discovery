@@ -16,10 +16,18 @@ shows which build is installed. The version fields stay X.Y.Z.
 Each harness is a folder under harnesses/, and the build knows a harness only from that folder:
 
   harness.py   its name, the format and the archive it installs from, how it loads a module,
-               its tool names, and its wording for each sentence in harnesses/sentences.py
+               its tool names, and its wording for each slot in skills/
   section.md   optional: the "Running in ..." section, added before "## Shared rules"
 
-The skills are written in AWS Quick's words, so harnesses/quick/ rewords nothing. To add a
+Where the wording in skills/ depends on the harness, two markers say so. Neither reaches a build.
+
+  <!--slot:ID-->text<!--/slot-->        a slot: each harness gives its own wording for ID in REWRITES.
+                                        The text between the markers is AWS Quick's wording.
+  <!--only:quick-->text<!--/only-->     text for the named harnesses only (a list with commas):
+                                        every other build leaves it out.
+
+The skills are written in AWS Quick's words, so harnesses/quick/ rewords nothing. The build fails
+when a harness has no wording for a slot, or has wording for a slot that skills/ no longer has. To add a
 harness, add a folder: this file names none, apart from AWS Quick as the default target.
 """
 
@@ -53,7 +61,7 @@ class Harness:
     routing: str                     # how the entry skill tells the assistant to load a module
     tools: dict[str, str]            # tool name in skills/ -> its name here
     repeats: str                     # a name that replacing tools can repeat in a list
-    rewrites: dict[str, str] | None  # sentence id -> wording here; None when skills/ is already in this harness's words
+    rewrites: dict[str, str] | None  # slot id -> wording here; None when skills/ is already in this harness's words
     section: Path | None             # the "Running in ..." section
 
 
@@ -64,12 +72,36 @@ def load_module(path: Path):
     return module
 
 
-def load_harnesses(folder: Path = HARNESSES) -> tuple[dict[str, tuple[str, str]], dict[str, Harness]]:
-    """The sentences that depend on the harness, and every harness, read from harnesses/.
+SLOT = re.compile(r"<!--slot:([a-z0-9-]+)-->(.*?)<!--/slot-->", re.S)
+ONLY = re.compile(r"<!--only:([a-z0-9,-]+)-->(.*?)<!--/only-->", re.S)
+MARKER = re.compile(r"<!--/?(?:slot|only)\b[^>]*-->")
 
-    Fails when a harness has no wording for a sentence, or has wording for one that is gone.
+
+def source_slots(skills: Path = SKILLS) -> dict[str, list[tuple[str, str]]]:
+    """Every slot in skills/: its id, and each place it is used as (file, the wording there)."""
+    slots: dict[str, list[tuple[str, str]]] = {}
+    for path in sorted(skills.rglob("*.md")):
+        for match in SLOT.finditer(path.read_text(encoding="utf-8")):
+            slots.setdefault(match.group(1), []).append((path.relative_to(skills).as_posix(), match.group(2)))
+    return slots
+
+
+def resolve(text: str, harness: Harness, where: str = "") -> str:
+    """A built file without its markers: this harness's wording in each slot, and only the parts meant for it."""
+    text = ONLY.sub(lambda m: m.group(2) if harness.key in m.group(1).split(",") else "", text)
+    text = SLOT.sub(lambda m: m.group(2) if harness.rewrites is None else harness.rewrites[m.group(1)], text)
+    stray = MARKER.search(text)
+    if stray:
+        raise ValueError(f"{harness.name} build: {where} has a marker without its pair, or one inside another: {stray.group(0)}")
+    return text
+
+
+def load_harnesses(folder: Path = HARNESSES, slots=None) -> dict[str, Harness]:
+    """Every harness, read from harnesses/.
+
+    Fails when a harness has no wording for a slot in skills/, or has wording for one that is gone.
     """
-    sentences = load_module(folder / "sentences.py").SENTENCES
+    slots = source_slots() if slots is None else slots
     harnesses = {}
     for path in sorted(folder.glob("*/harness.py")):
         key, m = path.parent.name, load_module(path)
@@ -77,19 +109,20 @@ def load_harnesses(folder: Path = HARNESSES) -> tuple[dict[str, tuple[str, str]]
         if m.FORMAT not in FORMATS:
             raise ValueError(f"{where}: FORMAT is {m.FORMAT!r}: use one of {', '.join(FORMATS)}")
         if m.REWRITES is not None:
-            missing = [i for i in sentences if i not in m.REWRITES]
-            unknown = [i for i in m.REWRITES if i not in sentences]
+            missing = [i for i in slots if i not in m.REWRITES]
+            unknown = [i for i in m.REWRITES if i not in slots]
             if missing:
                 raise ValueError(f"{where} has no wording for: {', '.join(missing)}. Add it to REWRITES.")
             if unknown:
-                raise ValueError(f"{where} has wording for a sentence that is not in harnesses/sentences.py: {', '.join(unknown)}")
+                raise ValueError(f"{where} has wording for a slot that is not in skills/: {', '.join(unknown)}")
         section = path.parent / "section.md"
         harnesses[key] = Harness(key, m.NAME, m.FORMAT, m.ARCHIVE, m.ROUTING, dict(m.TOOLS), m.REPEATS,
                                  None if m.REWRITES is None else dict(m.REWRITES), section if section.is_file() else None)
-    return sentences, harnesses
+    return harnesses
 
 
-SENTENCES, HARNESS = load_harnesses()
+SLOTS = source_slots()
+HARNESS = load_harnesses(slots=SLOTS)
 TARGETS = tuple(HARNESS)
 
 
@@ -296,33 +329,18 @@ def build(out: Path, target: str = "quick", stamp: str = "") -> Path:
     return out
 
 
-def rewrites(target: str) -> list[tuple[str, str, str]]:
-    """A harness's rewrites as (file in the built skill, sentence in the source, wording here), in order."""
-    wording = HARNESS[target].rewrites or {}
-    return [(rel, old, wording[i]) for i, (rel, old) in SENTENCES.items() if i in wording]
-
-
 def adapt(skill: Path, harness: Harness) -> None:
-    """Reword the built skill for a harness: its sentences first, then its tool names in every Markdown file."""
-    if harness.rewrites is None and not harness.tools:
-        return
-    for i, (rel, old) in SENTENCES.items():
-        if harness.rewrites is None:
-            break
-        path = skill / rel
-        text = path.read_text(encoding="utf-8")
-        if old not in text:
-            raise ValueError(f"{harness.name} build: the sentence {i!r} is no longer in {rel}: {old[:70]!r}. "
-                             "Update it in harnesses/sentences.py, and check every harness's wording for it.")
-        path.write_text(text.replace(old, harness.rewrites[i]), encoding="utf-8")
+    """Reword the built skill for a harness: its slots first, then its tool names, in every Markdown file."""
     repeated = re.compile(f"{re.escape(harness.repeats)}(, {re.escape(harness.repeats)})+") if harness.repeats else None
     for path in skill.rglob("*.md"):
-        text = path.read_text(encoding="utf-8")
+        before = path.read_text(encoding="utf-8")
+        text = resolve(before, harness, path.relative_to(skill).as_posix())
         for old, new in harness.tools.items():
             text = text.replace(old, new)
         if repeated:
             text = repeated.sub(harness.repeats, text)
-        path.write_text(text, encoding="utf-8")
+        if text != before:
+            path.write_text(text, encoding="utf-8")
 
 
 def package(out: Path, target: str = "quick") -> Path:

@@ -19,7 +19,7 @@ inputs:
     type: string
     default: production
   - name: data_location
-    description: "Where the data is: an AWS Quick Space name, or a folder relative to the working folder. Usually discovery/data/ for production or synthetic data, and discovery/signal-briefs/ for Signal Briefs."
+    description: "Where the data is: <!--only:quick-->an AWS Quick Space name, or <!--/only-->a folder relative to the working folder. Usually discovery/data/ for production or synthetic data, and discovery/signal-briefs/ for Signal Briefs."
     type: string
     default: discovery/data/
 tools: [file_rag_search, file_read, file_read_pdf, file_read_docx, run_python, file_write]
@@ -46,7 +46,7 @@ If the kickoff page records what each role believes, draft one expectation from 
 
 ### Step 2: Find and check the data
 - **Mode**: `agentic`
-- **Tool**: `file_rag_search` for a Space; `file_read` for a folder
+- **Tool**: <!--slot:signals-read-tools-->`file_rag_search` for a Space; `file_read` for a folder<!--/slot-->
 - **Input**: `{{data_input}}` at `{{data_location}}`
 - **Output**: A short inventory: sources, record or brief counts, time period, and gaps
 - **Validate**: The team confirms the inventory matches what it meant to bring
@@ -114,7 +114,7 @@ Walk the team through the top three signals, one or two lines each, and link to 
 **When the data has no customer words** (counts, tickets, or metrics without free text), say so in the inventory, not at the review. Ask the team, in the same round as the inventory, for three to five things customers have said to them, anonymized, and label them as reported by the team. If there are none, the report's Customer voices section says so, and every root cause stays Assumed.
 
 ### Optional: Current-product map
-When the working folder is the product's own repository, and the harness can read code, follow `references/current-product-map.md` to write `signals/current-product-map.md`. It is usually pre-work. It never blocks Discovery, and in AWS Quick it is skipped.
+When the working folder is the product's own repository, and the harness can read code, follow `references/current-product-map.md` to write `signals/current-product-map.md`. It is usually pre-work. It never blocks Discovery<!--only:quick-->, and in AWS Quick it is skipped<!--/only-->.
 
 ### Optional: Research deep dive
 When the team wants to go deeper on one question, follow `references/research-analysis.md`.
