@@ -91,7 +91,7 @@ class CoworkBuildTests(unittest.TestCase):
         self.assertNotIn("update_artifact", rest)
 
     def test_every_rewrite_applies(self) -> None:
-        for rel, old, new in build.COWORK_REWRITES:
+        for rel, old, new in build.rewrites("cowork"):
             with self.subTest(file=rel, text=old[:50]):
                 if new and len(new) > 20:
                     self.assertIn(new, (self.skill / rel).read_text(encoding="utf-8"))

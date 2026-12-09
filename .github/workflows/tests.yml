@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -19,9 +20,10 @@ jobs:
       - run: python3 -m unittest discover tests -v
 
   build-output:
-    # A change to the build code must leave every build as it was. A change to the skills, a
-    # harness's section, or a bundled file is meant to change the output: then this job only
-    # shows the differences, in the job summary.
+    # A change to the build code or to a harness.py must leave every build as it was. A change
+    # to the skills, a harness's section, or a bundled file is meant to change the output: then
+    # this job only shows the differences, in the job summary. To reword a harness on purpose,
+    # a maintainer adds the `output-change` label, and the job shows the differences and passes.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -34,6 +36,7 @@ jobs:
       - name: Compare every build with the base branch
         env:
           BASE: origin/${{ github.base_ref }}
+          OUTPUT_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'output-change') }}
         run: |
           code=0
           python3 scripts/compare_builds.py --base "$BASE" --allow-content-changes > "$RUNNER_TEMP/builds.txt" 2>&1 || code=$?
@@ -42,5 +45,9 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/builds.txt"
             echo '```'
+            if [ "$code" = 1 ] && [ "$OUTPUT_CHANGE" = true ]; then
+              echo 'The pull request has the `output-change` label: these differences are accepted.'
+            fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$code" = 1 ] && [ "$OUTPUT_CHANGE" = true ]; then code=0; fi
           exit "$code"

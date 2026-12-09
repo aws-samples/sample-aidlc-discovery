@@ -17,7 +17,7 @@ python3 scripts/compare_builds.py --base v3.1.1
 
 It builds every target from the base commit and from the working tree, and compares the two outputs byte for byte. Run it when you change `scripts/build.py` or how the harnesses are organized, and the skills each build produces must stay as they were: every target should say `identical`. A change in `skills/`, in a harness's section, or in a file a build bundles (the Quick build bundles `README.md`) is meant to show up.
 
-CI runs it on every pull request with `--allow-content-changes`, in the `build-output` job. The job fails when the output differs and the pull request edits none of that content: a change to the build code alone must leave every build as it was. When the pull request does edit content, the job passes and lists the differences in its summary, for the reviewer to check. A file that only moved, with the same bytes, does not count as edited.
+CI runs it on every pull request with `--allow-content-changes`, in the `build-output` job. The job fails when the output differs and the pull request edits none of that content: a change to the build code, or to a `harness.py` or `harnesses/sentences.py`, must leave every build as it was. To reword a harness on purpose, a maintainer adds the `output-change` label to the pull request: the job then lists the differences and passes. When the pull request does edit content, the job passes and lists the differences in its summary, for the reviewer to check. A file that only moved, with the same bytes, does not count as edited.
 
 ## Data preparation tests (Presidio, when the tool changes)
 
