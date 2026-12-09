@@ -155,6 +155,18 @@ def section(text: str, heading: str) -> str:
     return ""
 
 
+def ai_quality_target(text: str) -> str:
+    """The line that states the AI quality target, or ''.
+
+    The skill asks for a success criterion measured on the PRD's evaluation cases, and for plain words, so a
+    run can name it "The suggestion is good" and never write "AI quality". Either one counts: the words
+    "AI quality" anywhere, or a line under "Success criteria" that is measured on the evaluation cases.
+    """
+    criteria = [l for l in section(text, "Success criteria").splitlines() if "evaluation case" in l.lower()]
+    named = [l for l in text.splitlines() if "ai quality" in l.lower()]
+    return (criteria or named or [""])[0].strip()
+
+
 def phrases(expectation: str) -> list[str]:
     """Alternative phrasings, separated by | in the facilitator notes."""
     return [a.strip().lower() for a in expectation.split("|") if a.strip()]
@@ -293,8 +305,8 @@ def check_outcome(workspace: Path, project: str, expectations: dict[str, str]) -
         rows = [l for l in block.splitlines() if re.match(r"^\|\s*\d+\s*\|", l)]
         checks.append(Check("O09", "The PRD has an AI feature block with 5 to 10 evaluation cases, including negative ones",
                             5 <= len(rows) <= 10 and any("negative" in l.lower() for l in rows), f"{len(rows)} cases"))
-        later = read(d / "validate" / "decision.md") + read(d / "validate" / "risk-review.md")
-        checks.append(Check("O10", "An AI quality target is in the success criteria", "ai quality" in later.lower()))
+        target = next((t for f in ("decision.md", "risk-review.md") if (t := ai_quality_target(read(d / "validate" / f)))), "")
+        checks.append(Check("O10", "An AI quality target is in the success criteria", bool(target), target[:160]))
 
     forward = section(scoring, "Taken forward") or scoring[-1500:]
     checks.append(Check("O03", f"\"{expectations['build_first_or_learn']}\" is taken forward",

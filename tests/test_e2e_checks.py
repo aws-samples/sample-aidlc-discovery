@@ -132,6 +132,29 @@ class ChecksTests(unittest.TestCase):
         (self.d / "validate" / "decision.md").write_text((self.d / "validate" / "decision.md").read_text(encoding="utf-8") + "\nAI quality target: 8 of 10 typical accepted\n", encoding="utf-8")
         self.assertFalse({"O08", "O09", "O10"} & failed())
 
+    def test_the_ai_quality_target_can_be_named_in_plain_words(self) -> None:
+        # The skill asks for plain words: a run can measure the target on the evaluation cases and never say "AI quality".
+        criteria = ("## Success criteria\n\n| # | Criterion | Metric | Target |\n|---|---|---|---|\n"
+                    "| 1 | More passengers rebook themselves | Self-service rate | 20%% |\n%s\n## Adoption owner\n\n%s\n")
+        plain = "| 2 | The suggestion is good | Evaluation cases in the PRD: share of typical cases a reviewer accepts | 9 of 10 |"
+        self.assertEqual(checks.ai_quality_target(criteria % (plain, "")), plain)
+        self.assertEqual(checks.ai_quality_target(criteria % ("", "")), "")
+        # the evaluation cases named outside the success criteria are not a target
+        self.assertEqual(checks.ai_quality_target(criteria % ("", "The owner reviews the evaluation cases monthly.")), "")
+        self.assertEqual(checks.ai_quality_target("AI quality target: 8 of 10 typical accepted"), "AI quality target: 8 of 10 typical accepted")
+        self.assertEqual(checks.ai_quality_target("### 4. Success criteria\n- Suggestion accepted in 9 of 10 evaluation cases\n"),
+                         "- Suggestion accepted in 9 of 10 evaluation cases")
+
+    def test_o10_passes_on_a_plain_words_target_in_the_risk_review(self) -> None:
+        expect = {**EXPECT, "ai_feature_block": "true"}
+        o10 = lambda: next(c for c in checks.check_outcome(self.ws, PROJECT, expect) if c.id == "O10")
+        self.assertFalse(o10().passed)
+        review = self.d / "validate" / "risk-review.md"
+        before = review.read_text(encoding="utf-8") if review.exists() else ""
+        review.write_text(before + "\n## Success criteria\n\n| 4 | The suggestion is good | Evaluation cases in the PRD | 9 of 10 |\n", encoding="utf-8")
+        self.assertTrue(o10().passed)
+        self.assertIn("The suggestion is good", o10().detail)
+
     def test_a_missing_roadmap_fails(self) -> None:
         (self.d / "handoff" / "next-steps.md").write_text("# Next steps\n", encoding="utf-8")
         self.assertIn("D20", self.failed())
