@@ -27,7 +27,6 @@ REWRITES = {
     "journey-open": "3. Show it with `present_files` (see \"Running in Cowork\"). Then tell",
     "journey-checkpoint": "At a checkpoint, also show `journey.html` again with `present_files`. Never publish it as an artifact: Cowork asks the user to approve every artifact call.",
     "journey-shell-again": "If it stops with \"copy the shell again\", check that `SHELL` points at this skill's `references/journey-shell.md`, then run the update again.",
-    "prototype-tools": "`Write`, then `present_files`",
     "prototype-build-shown": "; the build shown with `present_files`",
     "prototype-flow-view": "Then show it with `present_files` and update the journey app (see \"Running in Cowork\" in the entry skill). It opens on the **Flow** view, so the team sees the whole journey before clicking through it.",
     "html-prototype-preview": "and show it with `present_files` (see \"Running in Cowork\" in the entry skill).",
