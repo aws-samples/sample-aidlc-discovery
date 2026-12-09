@@ -9,7 +9,7 @@ This folder is laid out the way a real team's working folder is:
 
 ## How to run it
 
-1. Give the app access to this folder (`samples/anycompany-air`): in AWS Quick, add it as a local folder; in Claude Cowork, connect it to a new task.
+1. Give the app access to this folder (`samples/anycompany-air`): in AWS Quick, add it as a local folder; in Claude Cowork, connect it to a new task; in Kiro Crew, copy it to a folder of your own and set it as the chat's project folder with the project button in the message box.
 2. Start Discovery:
 
    ```text

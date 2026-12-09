@@ -6,6 +6,7 @@ this script at the working folder. It runs the same D and O checks.
 
 Usage: python3 tests/e2e/check_workspace.py <workspace> [--sample air|health] [--project air]
        [--journey]  also check the journey app (discovery/<project>/journey.html); --cowork is the same
+       [--team]     also run the team leg checks (T01 to T03), for a run where someone played the team
 
 Writes report.md next to the workspace folder; exit code 0 means no check failed.
 """
@@ -75,6 +76,7 @@ def main() -> int:
     parser.add_argument("--sample", default="air", choices=sorted(SAMPLES))
     parser.add_argument("--project", default=None, help="project folder under discovery/ (default: the sample's short name)")
     parser.add_argument("--journey", "--cowork", dest="journey", action="store_true", help="also check the journey app")
+    parser.add_argument("--team", action="store_true", help="also run the team leg checks (T01 to T03)")
     args = parser.parse_args()
 
     ws, project = args.workspace.resolve(), args.project or args.sample
@@ -82,6 +84,8 @@ def main() -> int:
     found = checks.check_workshop(ws, project) + checks.check_outcome(ws, project, exp)
     if args.journey:
         found += check_journey(ws, project)
+    if args.team:
+        found += checks.check_team(ws, project, exp)
     failed = [c for c in found if not c.passed]
     lines = [f"# Discovery workspace check: {ws.name}", "", f"{len(found)} checks, {len(failed)} failed.", ""]
     lines += [f"- {'PASS' if c.passed else 'FAIL'} {c.id} {c.name}" + (f": {c.detail}" if c.detail and not c.passed else "") for c in found]

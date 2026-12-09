@@ -4,7 +4,7 @@ Agent skills that run product discovery (see [Supported tools](#supported-tools)
 
 Discovery is the part of the AI-Driven Development Lifecycle (AI-DLC) that decides what to build and for whom. When a team continues into AI-DLC, the brief takes the place of AI-DLC's own Ideation phase, and AI-DLC starts at Inception.
 
-**Workshop:** to learn the method hands-on, follow the [AI-DLC Discovery workshop](https://catalog.us-east-1.prod.workshops.aws/workshops/cd263623-2478-48f8-b5bf-f7cd56d731f6/en-US) in AWS Workshop Studio. The workshop uses AWS Quick. To run Discovery in Claude Cowork, follow [Run it in Claude Cowork](#run-it-in-claude-cowork) below.
+**Workshop:** to learn the method hands-on, follow the [AI-DLC Discovery workshop](https://catalog.us-east-1.prod.workshops.aws/workshops/cd263623-2478-48f8-b5bf-f7cd56d731f6/en-US) in AWS Workshop Studio. The workshop uses AWS Quick. To run Discovery in Claude Cowork, follow [Run it in Claude Cowork](#run-it-in-claude-cowork) below; in Kiro Crew, follow [Run it in Kiro Crew](#run-it-in-kiro-crew).
 
 ## What this sample demonstrates
 
@@ -41,7 +41,7 @@ A team can run the phases in one sitting or across several sessions; every artif
 | `discovery-signal-brief` | Before Discovery | Optional. The team writes anonymized Signal Briefs from its own data |
 | `discovery-survey` | After Discovery | Optional. Surveys that test the open hypotheses with real users, and a results dashboard |
 
-In this repository each skill is its own folder under [`skills/`](skills/), with a `SKILL.md` and, where needed, `references/` that hold the detailed prompts, so each job is easy to read, change, and test. For installation, [`scripts/build.py`](scripts/build.py) bundles them into **one** skill, `aidlc-discovery`, with a module per job that loads only when its step runs. You install, update, and remove one item. The skills follow the [Agent Skills](https://agentskills.io/) format and AWS Quick's skill conventions, and the build adapts them for Claude Cowork (see [Run it in Claude Cowork](#run-it-in-claude-cowork)).
+In this repository each skill is its own folder under [`skills/`](skills/), with a `SKILL.md` and, where needed, `references/` that hold the detailed prompts, so each job is easy to read, change, and test. For installation, [`scripts/build.py`](scripts/build.py) bundles them into **one** skill, `aidlc-discovery`, with a module per job that loads only when its step runs. You install, update, and remove one item. The skills follow the [Agent Skills](https://agentskills.io/) format and AWS Quick's skill conventions, and the build adapts them for Claude Cowork and Kiro Crew (see [Run it in Claude Cowork](#run-it-in-claude-cowork) and [Run it in Kiro Crew](#run-it-in-kiro-crew)).
 
 ## Supported tools
 
@@ -49,33 +49,36 @@ In this repository each skill is its own folder under [`skills/`](skills/), with
 |------|---------------|-------------------|--------------------|-------------------|
 | [AWS Quick](https://aws.amazon.com/quick/) Desktop | macOS or Windows, signed in to any AWS Quick plan. Skills and plugins run only in the Desktop app. | Download the release zip or run `python3 scripts/build.py`, then import the folder: see [Install in AWS Quick](#install-in-aws-quick) | The working folder | Prototypes in the session tab |
 | [Claude Cowork](https://claude.com/docs/third-party/claude-desktop/overview) | The Claude desktop app | `python3 scripts/build.py --target cowork`, then save the `.skill` file: see [Run it in Claude Cowork](#run-it-in-claude-cowork) | The connected folder | Question cards; the in-codebase prototype and the current-product map |
+| [Kiro Crew](https://github.com/kirodotdev/KiroCrew) | A Kiro Crew dashboard chat, on the computer that holds the working folder | `python3 scripts/build.py --target kirocrew`, then put the folder in Kiro Crew's skills folder: see [Run it in Kiro Crew](#run-it-in-kiro-crew) | The chat's project folder | Answer buttons; the journey app and prototypes in the Preview tab; the in-codebase prototype and the current-product map |
 
-With either, you also need a folder on your computer that the app can access. Discovery saves everything there. Building needs Python 3.9 or later, with no dependencies.
+With any of them, you also need a folder on your computer that the app can access. Discovery saves everything there. Building needs Python 3.9 or later, with no dependencies.
 
 ## Install with your assistant
 
-Paste this into a new chat in AWS Quick Desktop or a new task in Claude Cowork:
+Paste this into a new chat in AWS Quick Desktop or Kiro Crew, or a new task in Claude Cowork:
 
 ```text
 Install the AI-DLC Discovery skill from https://github.com/aws-samples/sample-aidlc-discovery. Follow "Install steps for agents" in its README.
 ```
 
-The assistant gets the right package for the tool it runs in and prepares it. You do the last click yourself, **From folder** in AWS Quick or **Save skill** in Cowork, because neither tool lets an assistant install a skill. To install by hand, see [Install in AWS Quick](#install-in-aws-quick) or [Run it in Claude Cowork](#run-it-in-claude-cowork).
+The assistant gets the right package for the tool it runs in and prepares it. You do the last click yourself, **From folder** in AWS Quick or **Save skill** in Cowork, because neither tool lets an assistant install a skill. In Kiro Crew, the assistant can usually put the folder in place itself; if the chat's sandbox does not let it write to Kiro Crew's skills folder, it gives you the command to copy it. To install by hand, see [Install in AWS Quick](#install-in-aws-quick), [Run it in Claude Cowork](#run-it-in-claude-cowork), or [Run it in Kiro Crew](#run-it-in-kiro-crew).
 
 ### Install steps for agents
 
 Follow these when a user asks you to install AI-DLC Discovery from this repository.
 
-1. **Work out which tool you run in.** AWS Quick Desktop or Claude Cowork. If you cannot tell, ask the user once.
+1. **Work out which tool you run in.** AWS Quick Desktop, Claude Cowork, or Kiro Crew. If you cannot tell, ask the user once.
 2. **Get the package from the latest release**, https://github.com/aws-samples/sample-aidlc-discovery/releases/latest. The API lists its files: `https://api.github.com/repos/aws-samples/sample-aidlc-discovery/releases/latest`, each with a `browser_download_url`.
    - AWS Quick: `aidlc-discovery-quick-vX.Y.Z.zip`. Unzip it into a folder the user names, or their Downloads folder. It holds one folder, `aidlc-discovery`.
    - Cowork: `aidlc-discovery-cowork-vX.Y.Z.skill`. Save it in the connected folder.
-   - If you cannot download files, give the user the release link and the file name, and continue from step 3 once they have it. If you can run a shell with git and Python 3.9 or later, you can also build it: clone the repository and run `python3 scripts/build.py` (AWS Quick, writes `dist/quick/aidlc-discovery/`) or `python3 scripts/build.py --target cowork` (Cowork, writes `dist/cowork/aidlc-discovery-cowork-vX.Y.Z.skill`).
-3. **Hand over the last step.** You cannot install it yourself; say so in one line.
+   - Kiro Crew: `aidlc-discovery-kirocrew-vX.Y.Z.zip`. Unzip it into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, so the entry file is `aidlc-discovery/SKILL.md` there.
+   - If you cannot download files, give the user the release link and the file name, and continue from step 3 once they have it. If you can run a shell with git and Python 3.9 or later, you can also build it: clone the repository and run `python3 scripts/build.py` (AWS Quick, writes `dist/quick/aidlc-discovery/`), `python3 scripts/build.py --target cowork` (Cowork, writes `dist/cowork/aidlc-discovery-cowork-vX.Y.Z.skill`), or `python3 scripts/build.py --target kirocrew` (Kiro Crew, writes `dist/kirocrew/aidlc-discovery/`).
+3. **Hand over the last step.** In AWS Quick and Cowork, you cannot install it yourself; say so in one line. In Kiro Crew, step 2 installed it if you could write to `~/.kiro/crew/skills/`.
+   - Kiro Crew: if the write was refused (a stricter sandbox can hide that folder), say so in one line and give the user the command to run in their own terminal, for example `unzip aidlc-discovery-kirocrew-vX.Y.Z.zip -d ~/.kiro/crew/skills/`.
    - AWS Quick: tell the user to open **Customize**, then **Skills**, choose **Create**, then **From folder**, and select the `aidlc-discovery` folder. Never copy the skill into the AWS Quick profile folder: AWS Quick does not pick that up.
    - Cowork: present the `.skill` file in the chat and tell the user to choose **Save skill**.
-   - To update an existing install: in AWS Quick, the user first deletes **AI-DLC Discovery** in **Customize**, **Skills**; in Cowork, saving the new `.skill` replaces the old one.
-4. **Check it.** Tell the user to start a new chat (in Cowork, a new task) and ask `List my skills`. It should show one skill, **AI-DLC Discovery**, with the release's version. Then point them to [Run your first Discovery](#run-your-first-discovery).
+   - To update an existing install: in AWS Quick, the user first deletes **AI-DLC Discovery** in **Customize**, **Skills**; in Cowork, saving the new `.skill` replaces the old one; in Kiro Crew, replace the `aidlc-discovery` folder.
+4. **Check it.** Tell the user to start a new chat (in Cowork, a new task) and ask `List my skills`; in Kiro Crew, search your skills for `aidlc-discovery` yourself. It should show one skill, **AI-DLC Discovery**, with the release's version. Then point them to [Run your first Discovery](#run-your-first-discovery).
 
 ## Install in AWS Quick
 
@@ -117,6 +120,29 @@ To install:
 3. Connect the folder of a sample, for example `samples/anycompany-air`, start a new task, and use the prompt on the sample's page.
 
 To update, build again and save the new `.skill` file over the old skill. Start a new task, and check with `List my skills` that the description ends with the commit you built. The build fails if a source sentence it rewrites for Cowork has changed, so a change in `skills/` cannot reach the Cowork build unadapted: update `COWORK_REWRITES` in `scripts/build.py` when it does.
+
+## Run it in Kiro Crew
+
+The same skills also build for [Kiro Crew](https://github.com/kirodotdev/KiroCrew), from a chat in its dashboard. The Kiro Crew build is one skill, with the tool names and steps rewritten for Kiro Crew, and these differences:
+
+- **The project folder.** Discovery saves `discovery/` in the chat's project folder, never in the session's scratch folder, which Kiro Crew reclaims when the session's processes end.
+- **The Preview tab.** The journey app and every prototype version open in the side panel's Preview tab. The skill serves the project folder on `127.0.0.1` and offers the page with a new address at every checkpoint; choose **Load preview** to see the latest step. If you open the dashboard from another computer, forward the port the skill names first, for example `ssh -N -L 8765:127.0.0.1:8765 [host]`. On Linux the skill starts the server as a user service; on macOS and Windows it gives you the command to run in a terminal, or sends the files with `file_send` instead. The Preview tab is in the dashboard only, so in a Slack or other chat channel the skill sends the files.
+- **PDF and Word files.** The skill reads Word files with Python, and PDFs with `pdftotext` or the `pypdf` module if one is installed. Otherwise it asks you for a text or CSV export.
+- **Answer buttons.** Each round of questions ends with the dashboard's answer buttons, with the recommended answer first. Free-text questions, such as the team's expectations, stay in chat.
+
+To install:
+
+1. Build it (Python 3.9 or later, no dependencies):
+
+   ```bash
+   python3 scripts/build.py --target kirocrew
+   ```
+
+   This writes the skill folder `dist/kirocrew/aidlc-discovery/` and the same folder zipped as `dist/kirocrew/aidlc-discovery-kirocrew-vX.Y.Z.zip`.
+2. Copy the `aidlc-discovery` folder into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, or unzip the zip there. A new chat finds it; search the skills for `aidlc-discovery` to check.
+3. Set the chat's project folder to a copy of a sample, for example `samples/anycompany-air`, and use the prompt on the sample's page.
+
+To update, build again and replace the folder. The build fails if a source sentence it rewrites for Kiro Crew has changed: update `KIROCREW_REWRITES` in `scripts/build.py` when it does. It rewrites the same sentences as the Cowork build, and a test checks that the two lists match.
 
 ## What Discovery covers
 
@@ -207,8 +233,9 @@ The command is `/aidlc [scope] [intent description]`. `workshop` is one scope: u
 ```text
 plugin.json, mcps.json, tasks.json   plugin manifest for AWS Quick Desktop
 skills/                              the eleven skills, one folder each (the source)
-scripts/build.py                     bundles skills/ into one installable skill in dist/quick/ (AWS Quick) or dist/cowork/ (Cowork)
+scripts/build.py                     bundles skills/ into one installable skill in dist/quick/ (AWS Quick), dist/cowork/ (Cowork), or dist/kirocrew/ (Kiro Crew)
 cowork/                              Cowork only: the "Running in Cowork" section
+kirocrew/                            Kiro Crew only: the "Running in Kiro Crew" section
 scripts/bump_version.py              works out the release version from the latest tag, at release time
 samples/                             two runnable business cases, and how they are built
 scripts/samples/                     the generators that write each sample's data

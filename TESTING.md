@@ -43,7 +43,7 @@ Checks:
 
 Each run writes `.e2e/<timestamp>/` with every workspace, transcript, and cost, plus `report.md`. Calls are billed to the AWS account the Claude Code CLI uses, and `--budget-usd` caps every call.
 
-These runs test the method and the artifacts. They run in Claude Code, not AWS Quick or Cowork, so check a release in AWS Quick by hand as well (and in Cowork, see below): import it, start Discovery on a sample, and build a prototype.
+These runs test the method and the artifacts. They run in Claude Code, not AWS Quick or Cowork, so check a release in AWS Quick by hand as well (and in Cowork and Kiro Crew, see below): import it, start Discovery on a sample, and build a prototype.
 
 ## Cowork runs (by hand, or unattended)
 
@@ -60,3 +60,33 @@ python3 tests/e2e/check_workspace.py .e2e/cowork-air/workspace --sample air --jo
 `--journey` (or `--cowork`) adds the journey app checks (C), for a run in either tool: the app was created, its data parses, the page is the shell unchanged, it holds every artifact and prototype version, the Now banner is set, it loads nothing from the web, and, with node installed, it shows the five phases complete and the decision. `tests/test_cowork.py` covers the Cowork build, and `tests/test_journey.py` the shell, the update script as the skill states it, and the page's renderer (in node), without model calls.
 
 Measured on AnyCompany Air (2026-11-25, three unattended runs, one Cowork session each): 36 checks, 0 failed in the first two; the third failed O03 only because scoring renamed the team's candidates, which scoring now keeps. About 100 to 140 tool calls and 40 to 90 minutes a run; the journey app updated 7 to 8 times and the prototype artifact twice.
+
+## Kiro Crew runs (from a dashboard chat)
+
+Kiro Crew has no headless runner either. A dashboard chat can run both legs itself, because it can start subagents with `spawn_run` and continue them with `spawn_continue`. Build and install the Kiro Crew skill first:
+
+```bash
+python3 scripts/build.py --target kirocrew
+rm -rf ~/.kiro/crew/skills/aidlc-discovery && cp -r dist/kirocrew/aidlc-discovery ~/.kiro/crew/skills/
+```
+
+**Unattended leg.** Copy a sample to a folder outside the repository, `git init` it, and add `config.md` with `unattended: true` (as `run_e2e.py` writes it). Then ask the chat to start one subagent with that folder as its project folder and the prompt in `tests/e2e/prompts/workshop.md`. Tell it not to read `facilitator/` or `tests/`, and to log every step of the Kiro Crew section that did not fit. Grade the folder when it finishes:
+
+```bash
+python3 tests/e2e/check_workspace.py [folder] --sample air --journey
+```
+
+**Team leg.** Use a fresh copy with `unattended: false`. The chat relays between two kinds of subagent, the way `run_e2e.py` does:
+
+1. Start the facilitator once, with `keep: true`, the skill, the folder, and the prompt in `tests/e2e/prompts/team-start.md`. Each of its runs is one chat turn and ends with the message the team would see.
+2. For each turn, fill `tests/e2e/prompts/team-player.md` with the sample's `discovery/kickoff.md` and the facilitator's last message, and start a new subagent that may only read that file and reply as the team.
+3. Pass the team's reply to the facilitator with `spawn_continue`, and repeat until `discovery/[project]/handoff/next-steps.md` exists. Keep a log of every turn.
+4. Grade the folder, with the team checks:
+
+```bash
+python3 tests/e2e/check_workspace.py [folder] --sample air --journey --team
+```
+
+Stop any preview server the facilitator started (`systemctl --user stop aidlc-[project]-[port]` on Linux).
+
+Measured on AnyCompany Air (2026-12-08 and 2026-12-09, one run of each leg): the unattended leg passed all 38 checks, in about 75 tool calls and 20 minutes. The team leg took 22 turns and about 40 minutes and passed 36 of 38 checks and T01 to T03. It failed O08, because scoring listed price as "not added" in the From Signals table, and O10, because it named the AI quality target "The recommendation is good enough". Answer buttons, the Preview marker at each checkpoint, and the per-project port worked in the team leg.

@@ -6,6 +6,7 @@ SKILL.md plus a module per job under modules/, loaded only when its step runs.
 
 Usage: python3 scripts/build.py [output_dir]                  AWS Quick (default: dist/quick/aidlc-discovery)
        python3 scripts/build.py --target cowork [output_dir]  Claude Cowork (default: dist/cowork/aidlc-discovery)
+       python3 scripts/build.py --target kirocrew [output_dir]  Kiro Crew (default: dist/kirocrew/aidlc-discovery)
        --release                                             a release build: no development stamp
 
 A build from anything but a clean checkout of the release tag says so at the end of the
@@ -16,6 +17,9 @@ The AWS Quick build writes aidlc-discovery-quick-v<version>.zip next to the outp
 The Cowork build is the skill folder itself, with the tool names, paths, and steps
 rewritten for Cowork (see COWORK_REWRITES and cowork/), and writes
 aidlc-discovery-cowork-v<version>.skill next to it: Cowork installs a .skill file in one click.
+The Kiro Crew build is the skill folder itself too, rewritten the same way for Kiro Crew's
+dashboard chat (see KIROCREW_REWRITES and kirocrew/), and writes aidlc-discovery-kirocrew-v<version>.zip
+next to it: Kiro Crew loads the unzipped folder from ~/.kiro/crew/skills/.
 """
 
 from __future__ import annotations
@@ -34,7 +38,10 @@ ENTRY = "aidlc-discovery"
 PACKAGE_FILES = ["plugin.json", "mcps.json", "tasks.json", "LICENSE", "README.md"]
 REPO_URL = "https://github.com/aws-samples/sample-aidlc-discovery/blob/main/"
 COWORK = ROOT / "cowork"
-TARGETS = ("quick", "cowork")
+KIROCREW = ROOT / "kirocrew"
+TARGETS = ("quick", "cowork", "kirocrew")
+# The section each harness build adds before "## Shared rules", and its heading.
+SECTIONS = {"cowork": COWORK / "running-in-cowork.md", "kirocrew": KIROCREW / "running-in-kiro-crew.md"}
 
 
 def absolute_links(markdown: str) -> str:
@@ -138,6 +145,7 @@ def rewrite_paths(body: str, name: str) -> str:
 ROUTING = {
     "quick": "Each job lives in its own module, a companion file of this skill. Before you start any phase or job, load its module by calling `file_read` on its path, for example `file_read(\"modules/discovery-signals.md\")`, and follow it from the top. Never do a phase's work without its module loaded. Load a module's `references/` files the same way, only when the module says so. These files ship with the skill; they are not in the user's folders, so do not search the user's folders for them. If a relative path such as `modules/discovery-signals.md` does not resolve, put the skill's full installed folder path in front of it. When the user asks for one job on its own, load just that module.",
     "cowork": "Each job lives in its own module, a companion file of this skill. Before you start any phase or job, read its module with `Read` at `${CLAUDE_SKILL_DIR}/` followed by its path, for example `${CLAUDE_SKILL_DIR}/modules/discovery-signals.md`, and follow it from the top. Never do a phase's work without its module loaded. Read a module's `references/` files the same way, only when the module says so. These files ship with the skill; they are not in the user's folders, so do not search the user's folders for them. When the user asks for one job on its own, read just that module, and \"Running in Cowork\" below.",
+    "kirocrew": "Each job lives in its own module, a companion file of this skill. Before you start any phase or job, read its module with your file tools from this skill's folder (see \"Running in Kiro Crew\" below), for example `modules/discovery-signals.md` in that folder, and follow it from the top. Never do a phase's work without its module loaded. Read a module's `references/` files the same way, only when the module says so. These files ship with the skill; they are not in the user's folders, so do not search the user's folders for them. When the user asks for one job on its own, read just that module, and \"Running in Kiro Crew\" below.",
 }
 
 def dev_stamp(version: str) -> str:
@@ -229,20 +237,22 @@ def build(out: Path, target: str = "quick", stamp: str = "") -> Path:
             + [f"tools: [{', '.join(unique(tools))}]"]
         )
     else:
-        # Agent Skills frontmatter: name and description are what Cowork reads.
+        # Agent Skills frontmatter: name and description are what Cowork and Kiro Crew read.
         frontmatter = "\n".join([f"name: {ENTRY}", f'description: "{description}"', "license: MIT-0",
                                   "metadata:", f'  version: "{field(entry_fm, "version").strip(chr(34))}"',
-                                  "  harness: cowork"])
+                                  f"  harness: {target}"])
 
     body = link_modules(entry_body, modules)
     marker = "## Shared rules"
     extra = ""
-    if target == "cowork":
-        extra = (COWORK / "running-in-cowork.md").read_text(encoding="utf-8").rstrip() + "\n\n"
+    if target in SECTIONS:
+        extra = SECTIONS[target].read_text(encoding="utf-8").rstrip() + "\n\n"
     body = body.replace(marker, "\n".join(routing) + "\n\n" + extra + marker, 1)
     (skill_out / "SKILL.md").write_text(f"---\n{frontmatter}\n---\n{body}", encoding="utf-8")
     if target == "cowork":
         cowork_rewrite(skill_out)
+    elif target == "kirocrew":
+        kirocrew_rewrite(skill_out)
     return out
 
 
@@ -300,24 +310,93 @@ COWORK_TOOLS = {
 
 
 def cowork_rewrite(skill: Path) -> None:
-    for rel, old, new in COWORK_REWRITES:
-        path = skill / rel
-        text = path.read_text(encoding="utf-8")
-        if old not in text:
-            raise ValueError(f"Cowork rewrite no longer matches {rel}: {old[:70]!r}. Update COWORK_REWRITES.")
-        path.write_text(text.replace(old, new), encoding="utf-8")
+    apply_rewrites(skill, COWORK_REWRITES, COWORK_TOOLS, "Cowork", "COWORK_REWRITES")
     for path in skill.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
-        for old, new in COWORK_TOOLS.items():
-            text = text.replace(old, new)
         text = re.sub(r"`Read`(, `Read`)+", "`Read`", text)
         path.write_text(text, encoding="utf-8")
 
 
+def apply_rewrites(skill: Path, rewrites: list[tuple[str, str, str]], tools: dict[str, str],
+                   harness: str, table: str) -> None:
+    for rel, old, new in rewrites:
+        path = skill / rel
+        text = path.read_text(encoding="utf-8")
+        if old not in text:
+            raise ValueError(f"{harness} rewrite no longer matches {rel}: {old[:70]!r}. Update {table}.")
+        path.write_text(text.replace(old, new), encoding="utf-8")
+    for path in skill.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        for old, new in tools.items():
+            text = text.replace(old, new)
+        path.write_text(text, encoding="utf-8")
+
+
+# Kiro Crew: the same sentences as for Cowork, rewritten for a Kiro Crew dashboard chat. The names of
+# the file tools depend on the chat's agent harness, so the build names what each tool does instead.
+KIROCREW_REWRITES: list[tuple[str, str, str]] = [
+    ("SKILL.md", "- When the harness shows answer buttons (for example decision cards), make the recommended answer the first option. The chat text still uses the format above.",
+     "- In Kiro Crew, also end the round with answer buttons, with the recommended answer first (see \"Running in Kiro Crew\"). The chat text still uses the format above."),
+    ("references/journey-app.md", "1. Load `references/journey-shell.md` with `file_read`, and save its HTML code block to `discovery/{{project}}/journey.html` with `file_write`, exactly as it is. Never retype it from memory, shorten it, or reformat it.",
+     "1. Set `SHELL` in the update, as \"Running in Kiro Crew\" says: the update writes `journey.html` from the shell."),
+    ("references/journey-app.md", "3. Open `journey.html` with `open_in_session_tab`. Then tell",
+     "3. Show it in the Preview tab (see \"Running in Kiro Crew\"). Then tell"),
+    ("references/journey-app.md", "At a checkpoint, also open `journey.html` again with `open_in_session_tab`, so the session tab shows the new version.",
+     "At a checkpoint, also offer `journey.html` again in the Preview tab with a new `?v=` value, so the team can load the new version."),
+    ("references/journey-app.md", "If it stops with \"copy the shell again\", do step 1 of \"Create it once\" again, then run the update again.",
+     "If it stops with \"copy the shell again\", check that `SHELL` points at `references/journey-shell.md` in this skill's folder, then run the update again."),
+    ("config.default.md", "# Where it is: a folder relative to the working folder, or an AWS Quick Space name.",
+     "# Where it is: a folder relative to the working folder."),
+    ("modules/discovery-prototype.md", "`file_write`, then `open_in_session_tab`", "your file tools, then the Preview tab"),
+    ("modules/discovery-prototype.md", "; the build open in a session tab",
+     "; the build offered in the Preview tab"),
+    ("modules/discovery-prototype.md", "Then open it on the **Flow** view (`v1.html#/flow`), so the team sees the whole journey before clicking through it.",
+     "Then offer it in the Preview tab on the **Flow** view (`v1.html#/flow`) and update the journey app (see \"Running in Kiro Crew\" in the entry skill), so the team sees the whole journey before clicking through it."),
+    ("modules/discovery-prototype.md", "It is never offered in AWS Quick, and never started without the team asking.",
+     "It is never started without the team asking."),
+    ("modules/discovery-prototype/references/html-prototype.md",
+     "In AWS Quick, also follow the bundled `html_design` skill's design principles where they apply.\n", ""),
+    ("modules/discovery-prototype/references/html-prototype.md",
+     "and open it for a live preview (Quick: `open_in_session_tab`; other tools: open the file in a browser).",
+     "and offer it in the Preview tab (see \"Running in Kiro Crew\" in the entry skill)."),
+    ("modules/discovery-prototype/references/codebase-prototype.md", "for AWS Quick (no repository), ", ""),
+    ("modules/discovery-signals/references/current-product-map.md", "(greenfield) or in AWS Quick.", "(greenfield)."),
+    ("modules/discovery-signals.md", "an AWS Quick Space name, or a folder relative", "a folder relative"),
+    ("modules/discovery-signals.md", "`file_rag_search` for a Space; `file_read` for a folder", "your file tools, and `grep` in the shell"),
+    ("modules/discovery-signals.md", " It never blocks Discovery, and in AWS Quick it is skipped.", " It never blocks Discovery."),
+    ("modules/discovery-signal-brief.md", "a folder, a Space, or files the team names", "a folder or files the team names"),
+    ("modules/discovery-signal-brief.md", "in its own AWS Quick,", "in its own Kiro Crew, Cowork, or AWS Quick,"),
+    ("modules/discovery-handoff.md", "AWS Quick does not run AI-DLC:", "This skill does not run AI-DLC from Kiro Crew:"),
+    ("modules/discovery-survey/references/results-dashboard.md",
+     "(Quick: `open_in_session_tab`; Kiro/Claude Code: open it in the editor or browser)",
+     "(Kiro Crew: offer it in the Preview tab; see \"Running in Kiro Crew\" in the entry skill)"),
+    ("modules/discovery-survey.md", "`file_write`, `open_in_session_tab`", "your file tools, then the Preview tab"),
+]
+
+# Kiro Crew: what each named tool does, applied to every Markdown file after the rewrites above.
+KIROCREW_TOOLS = {
+    "`file_read_pdf`": "your file tools",
+    "`file_read_docx`": "your file tools",
+    "`file_rag_search`": "`grep` in the shell",
+    "`file_read`": "your file tools",
+    "`file_write`": "your file tools",
+    "`run_python`": "`python3` in the shell",
+    "`open_in_session_tab`": "the Preview tab",
+}
+
+
+def kirocrew_rewrite(skill: Path) -> None:
+    apply_rewrites(skill, KIROCREW_REWRITES, KIROCREW_TOOLS, "Kiro Crew", "KIROCREW_REWRITES")
+    for path in skill.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"your file tools(, your file tools)+", "your file tools", text)
+        path.write_text(text, encoding="utf-8")
+
+
 def package(out: Path, target: str = "quick") -> Path:
-    """Zip the built folder beside it, with the folder at the top: .zip for AWS Quick, .skill for Cowork."""
+    """Zip the built folder beside it, with the folder at the top: .skill for Cowork, .zip for the others."""
     version = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
-    archive = out.parent / f"aidlc-discovery-{target}-v{version}.{'zip' if target == 'quick' else 'skill'}"
+    archive = out.parent / f"aidlc-discovery-{target}-v{version}.{'skill' if target == 'cowork' else 'zip'}"
     archive.unlink(missing_ok=True)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(out.rglob("*")):
