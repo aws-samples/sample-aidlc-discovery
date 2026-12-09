@@ -61,7 +61,7 @@ Paste this into a new chat in AWS Quick Desktop or Kiro Crew, or a new task in C
 Install the AI-DLC Discovery skill from https://github.com/aws-samples/sample-aidlc-discovery. Follow "Install steps for agents" in its README.
 ```
 
-The assistant gets the right package for the tool it runs in and prepares it. You do the last click yourself, **From folder** in AWS Quick or **Save skill** in Cowork, because neither tool lets an assistant install a skill. In Kiro Crew, the assistant puts the folder in place itself. To install by hand, see [Install in AWS Quick](#install-in-aws-quick), [Run it in Claude Cowork](#run-it-in-claude-cowork), or [Run it in Kiro Crew](#run-it-in-kiro-crew).
+The assistant gets the right package for the tool it runs in and prepares it. You do the last click yourself, **From folder** in AWS Quick or **Save skill** in Cowork, because neither tool lets an assistant install a skill. In Kiro Crew, the assistant can usually put the folder in place itself; if the chat's sandbox does not let it write to Kiro Crew's skills folder, it gives you the command to copy it. To install by hand, see [Install in AWS Quick](#install-in-aws-quick), [Run it in Claude Cowork](#run-it-in-claude-cowork), or [Run it in Kiro Crew](#run-it-in-kiro-crew).
 
 ### Install steps for agents
 
@@ -72,8 +72,9 @@ Follow these when a user asks you to install AI-DLC Discovery from this reposito
    - AWS Quick: `aidlc-discovery-quick-vX.Y.Z.zip`. Unzip it into a folder the user names, or their Downloads folder. It holds one folder, `aidlc-discovery`.
    - Cowork: `aidlc-discovery-cowork-vX.Y.Z.skill`. Save it in the connected folder.
    - Kiro Crew: `aidlc-discovery-kirocrew-vX.Y.Z.zip`. Unzip it into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, so the entry file is `aidlc-discovery/SKILL.md` there.
-   - If you cannot download files, give the user the release link and the file name, and continue from step 3 once they have it. If you can run a shell with git and Python 3.9 or later, you can also build it: clone the repository and run `python3 scripts/build.py` (AWS Quick, writes `dist/quick/aidlc-discovery/`) `python3 scripts/build.py --target cowork` (Cowork, writes `dist/cowork/aidlc-discovery-cowork-vX.Y.Z.skill`), or `python3 scripts/build.py --target kirocrew` (Kiro Crew, writes `dist/kirocrew/aidlc-discovery/`).
-3. **Hand over the last step.** In AWS Quick and Cowork, you cannot install it yourself; say so in one line. In Kiro Crew, step 2 already installed it.
+   - If you cannot download files, give the user the release link and the file name, and continue from step 3 once they have it. If you can run a shell with git and Python 3.9 or later, you can also build it: clone the repository and run `python3 scripts/build.py` (AWS Quick, writes `dist/quick/aidlc-discovery/`), `python3 scripts/build.py --target cowork` (Cowork, writes `dist/cowork/aidlc-discovery-cowork-vX.Y.Z.skill`), or `python3 scripts/build.py --target kirocrew` (Kiro Crew, writes `dist/kirocrew/aidlc-discovery/`).
+3. **Hand over the last step.** In AWS Quick and Cowork, you cannot install it yourself; say so in one line. In Kiro Crew, step 2 installed it if you could write to `~/.kiro/crew/skills/`.
+   - Kiro Crew: if the write was refused (a stricter sandbox can hide that folder), say so in one line and give the user the command to run in their own terminal, for example `unzip aidlc-discovery-kirocrew-vX.Y.Z.zip -d ~/.kiro/crew/skills/`.
    - AWS Quick: tell the user to open **Customize**, then **Skills**, choose **Create**, then **From folder**, and select the `aidlc-discovery` folder. Never copy the skill into the AWS Quick profile folder: AWS Quick does not pick that up.
    - Cowork: present the `.skill` file in the chat and tell the user to choose **Save skill**.
    - To update an existing install: in AWS Quick, the user first deletes **AI-DLC Discovery** in **Customize**, **Skills**; in Cowork, saving the new `.skill` replaces the old one; in Kiro Crew, replace the `aidlc-discovery` folder.
@@ -125,7 +126,8 @@ To update, build again and save the new `.skill` file over the old skill. Start 
 The same skills also build for [Kiro Crew](https://github.com/kirodotdev/KiroCrew), from a chat in its dashboard. The Kiro Crew build is one skill, with the tool names and steps rewritten for Kiro Crew, and these differences:
 
 - **The project folder.** Discovery saves `discovery/` in the chat's project folder, never in the session's scratch folder, which Kiro Crew reclaims when the session's processes end.
-- **The Preview tab.** The journey app and every prototype version open in the side panel's Preview tab. The skill serves the project folder on `127.0.0.1` and offers the page with a new address at every checkpoint; choose **Load preview** to see the latest step. If you open the dashboard from another computer, forward the port the skill names first, for example `ssh -N -L 8765:127.0.0.1:8765 [host]`.
+- **The Preview tab.** The journey app and every prototype version open in the side panel's Preview tab. The skill serves the project folder on `127.0.0.1` and offers the page with a new address at every checkpoint; choose **Load preview** to see the latest step. If you open the dashboard from another computer, forward the port the skill names first, for example `ssh -N -L 8765:127.0.0.1:8765 [host]`. On Linux the skill starts the server as a user service; on macOS and Windows it gives you the command to run in a terminal, or sends the files with `file_send` instead. The Preview tab is in the dashboard only, so in a Slack or other chat channel the skill sends the files.
+- **PDF and Word files.** The skill reads Word files with Python, and PDFs with `pdftotext` or the `pypdf` module if one is installed. Otherwise it asks you for a text or CSV export.
 - **Answer buttons.** Each round of questions ends with the dashboard's answer buttons, with the recommended answer first. Free-text questions, such as the team's expectations, stay in chat.
 
 To install:
@@ -137,7 +139,7 @@ To install:
    ```
 
    This writes the skill folder `dist/kirocrew/aidlc-discovery/` and the same folder zipped as `dist/kirocrew/aidlc-discovery-kirocrew-vX.Y.Z.zip`.
-2. Copy the `aidlc-discovery` folder into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, or unzip the zip there.
+2. Copy the `aidlc-discovery` folder into Kiro Crew's skills folder, `~/.kiro/crew/skills/`, or unzip the zip there. A new chat finds it; search the skills for `aidlc-discovery` to check.
 3. Set the chat's project folder to a copy of a sample, for example `samples/anycompany-air`, and use the prompt on the sample's page.
 
 To update, build again and replace the folder. The build fails if a source sentence it rewrites for Kiro Crew has changed: update `KIROCREW_REWRITES` in `scripts/build.py` when it does. It rewrites the same sentences as the Cowork build, and a test checks that the two lists match.

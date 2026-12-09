@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Kiro Crew build.** `python3 scripts/build.py --target kirocrew` builds the same skills for a [Kiro Crew](https://github.com/kirodotdev/KiroCrew) dashboard chat, as one skill folder and a zip, with a "Running in Kiro Crew" section: Discovery saves its files in the chat's project folder and never in the session's scratch folder, the journey app and the prototypes open in the side panel's Preview tab from a loopback server, and each round of questions ends with the dashboard's answer buttons. It rewrites the same source sentences as the Cowork build, and a test checks that the two lists match. The AWS Quick and Cowork builds are unchanged. Closes #19.
+- **Kiro Crew runs in `TESTING.md`**, and `--team` in `tests/e2e/check_workspace.py` to grade a team leg run in any harness.
 
 ---
 
