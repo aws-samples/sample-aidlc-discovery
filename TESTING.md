@@ -8,6 +8,17 @@ python3 -m unittest discover tests
 
 They check the skills, the bundle that `scripts/build.py` produces, the samples and their generators, and the end-to-end checks themselves on a synthetic workspace. CI runs them on every push.
 
+## Build comparison (free, when the build changes)
+
+```bash
+python3 scripts/compare_builds.py              # the working tree against origin/main
+python3 scripts/compare_builds.py --base v3.1.1
+```
+
+It builds every target from the base commit and from the working tree, and compares the two outputs byte for byte. Run it when you change `scripts/build.py` or how the harnesses are organized, and the skills each build produces must stay as they were: every target should say `identical`. A change in `skills/`, in a harness's section, or in a file a build bundles (the Quick build bundles `README.md`) is meant to show up.
+
+CI runs it on every pull request with `--allow-content-changes`, in the `build-output` job. The job fails when the output differs and the pull request edits none of that content: a change to the build code alone must leave every build as it was. When the pull request does edit content, the job passes and lists the differences in its summary, for the reviewer to check. A file that only moved, with the same bytes, does not count as edited.
+
 ## Data preparation tests (Presidio, when the tool changes)
 
 The tests for `tools/prepare-data/` that need Microsoft Presidio and its 400 MB spaCy model are skipped above. The `prepare-data` workflow runs them only when the tool or its tests change, or when started by hand. To run them locally:

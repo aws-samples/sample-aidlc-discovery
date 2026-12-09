@@ -17,3 +17,30 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m unittest discover tests -v
+
+  build-output:
+    # A change to the build code must leave every build as it was. A change to the skills, a
+    # harness's section, or a bundled file is meant to change the output: then this job only
+    # shows the differences, in the job summary.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare every build with the base branch
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          code=0
+          python3 scripts/compare_builds.py --base "$BASE" --allow-content-changes > "$RUNNER_TEMP/builds.txt" 2>&1 || code=$?
+          {
+            echo '### Build output against the base branch'
+            echo '```'
+            cat "$RUNNER_TEMP/builds.txt"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$code"
