@@ -236,6 +236,7 @@ skills/                              the eleven skills, one folder each (the sou
 scripts/build.py                     bundles skills/ into one installable skill in dist/quick/ (AWS Quick), dist/cowork/ (Cowork), or dist/kirocrew/ (Kiro Crew)
 cowork/                              Cowork only: the "Running in Cowork" section
 kirocrew/                            Kiro Crew only: the "Running in Kiro Crew" section
+scripts/compare_builds.py            checks that a change to the build leaves every build's output as it was
 scripts/bump_version.py              works out the release version from the latest tag, at release time
 samples/                             two runnable business cases, and how they are built
 scripts/samples/                     the generators that write each sample's data
