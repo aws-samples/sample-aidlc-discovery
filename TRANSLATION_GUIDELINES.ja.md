@@ -149,7 +149,9 @@
 
 **Claude Cowork。** 日本語 UI の表記をまだ確かめていません。確かめるまでは、原文と同じ英語の表記（**Save skill** など）と、5.8 の訳語で書きます。確かめたら、上と同じ形の表をここに加えます。
 
-どちらのツールも、メニュー名は版によって変わります。訳す前に、いまの画面の表記を確かめます。
+**Kiro Crew。** Cowork と同じく、日本語 UI の表記をまだ確かめていません。原文が太字で引用していない操作の説明は、5.8 の訳語で書きます（例:「メッセージ欄のプロジェクトボタンで、チャットのプロジェクトフォルダに設定する」）。
+
+どのツールも、メニュー名は版によって変わります。訳す前に、いまの画面の表記を確かめます。
 
 ### 4.5 頭字語
 
@@ -313,6 +315,11 @@ AnyCompany Health のチーム役:
 | escalation | エスカレーション | |
 | Positive / no issue（テーマ） | 好意的・問題なし | 「好意的なテーマ」のように使う |
 | personal data removed | 個人情報の除去 | |
+| competitor research | 競合調査 | `discovery-competitors` スキル。レポートは `discovery/data/competitors/` に保存され、Signals がほかのデータと一緒に読む |
+| competitors or alternatives | 競合や代替手段 | |
+| positioning（競合調査のあとの決定） | 競合に対する位置づけ | 競合と比べて自分たちのプロダクトをどう位置づけるか。3.0.0 までの GTM の「ポジショニング」（5.5 の注記）と区別する |
+| verdict（競合調査） | 判定 | チームの考えそれぞれにつける |
+| Supported / Challenged / Mixed / No evidence | 英語のまま | 判定の値。初出で（裏付けあり / 反証あり / 賛否あり / エビデンスなし）。日本語で実行して確かめるまでは仮の扱い |
 
 ### 5.5 Working Backwards とスコアリング
 
@@ -368,7 +375,7 @@ AnyCompany Health のチーム役:
 
 評価用テストケースの種類は、成果物の表では `Typical`、`Edge`、`Negative` と英語の値で出ることがあります（2.1 の選択肢の値）。
 
-GTM、go-to-market、positioning（ポジショニング）、adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
+GTM、go-to-market、positioning（ポジショニング）、adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。競合調査の文脈の positioning は、5.4 の「競合に対する位置づけ」と訳します。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
 
 ### 5.6 Prototype、Validate、Handoff
 
@@ -438,12 +445,14 @@ GTM、go-to-market、positioning（ポジショニング）、adoption and succe
 |------|------|------|
 | AWS Quick Desktop | AWS Quick Desktop | |
 | Claude Cowork / Cowork | Claude Cowork / Cowork | |
+| Kiro Crew | Kiro Crew | |
 | skill / module / plugin | スキル / モジュール / プラグイン | |
 | import / snapshot | インポート / スナップショット | |
 | `.skill` file | `.skill` ファイル | Cowork 用のパッケージ |
 | chat / new chat | チャット / 新しいチャット | |
 | task / new task | タスク / 新しいタスク | Cowork で作業を始める単位 |
 | connect a folder to a task | タスクに接続する | Cowork でフォルダを作業フォルダにする操作 |
+| the chat's project folder / the project button in the message box | チャットのプロジェクトフォルダ / メッセージ欄のプロジェクトボタン | Kiro Crew でフォルダを作業フォルダにする操作。画面の表記は未確認（4.4） |
 | Space | スペース | AWS Quick のスペース。データの置き場所として使える |
 | working folder | 作業フォルダ | |
 | scratch folder | 作業用フォルダ | サンプルをコピーして使うフォルダ |

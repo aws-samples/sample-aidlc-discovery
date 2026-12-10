@@ -11,7 +11,7 @@ AI-DLC Discovery 用の架空のサンプルです。航空会社のウェブサ
 
 ## 実行方法
 
-1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-air`）へのアクセスを許可する。AWS Quick ではローカルフォルダとして追加し、Claude Cowork では新しいタスクに接続する。
+1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-air`）へのアクセスを許可する。AWS Quick ではローカルフォルダとして追加し、Claude Cowork では新しいタスクに接続し、Kiro Crew では自分のフォルダにコピーして、メッセージ欄のプロジェクトボタンで、チャットのプロジェクトフォルダに設定する。
 2. Discovery を開始する。
    ```text
    AI-DLC Discovery を開始してください。プロジェクト: anycompany-air。
