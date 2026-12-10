@@ -80,7 +80,7 @@
 - 各ファイルの初出は「AI アシスタント（AWS Quick または Claude Cowork）」とし、2 回目からは「AI アシスタント」とします。初出が話し言葉の台詞の中にあるときは、台詞の外で最初に出てくる箇所に補足を添えます。
 - アプリとして扱う文でも同じ語を使います。例:「AI アシスタントにフォルダへのアクセスを許可する」「AI アシスタントの画面を共有する」。
 - サインインやインストールのように特定の製品の操作を説明する箇所は、製品名で書きます（例:「AWS Quick Desktop または Claude Cowork にサインインする」）。
-- 製品の機能として AI を提案する文（例:「アプリに AI アシスタントを入れる」、AnyCompany Air の振替アシスタント）は、この規則の対象外です。
+- プロダクトの機能として AI を提案する文（例:「アプリに AI アシスタントを入れる」、AnyCompany Air の振替アシスタント）は、この規則の対象外です。
 
 ## 3. 貼り付ける文、話す文、記入する文
 
@@ -117,7 +117,7 @@
 - 括弧は全角「（）」、かぎ括弧は「」を使います。顧客の発言や画面の文言の引用は「」で囲みます。英語の原文を残す引用は "" のままにします。
 - カタカナ語は語末の長音をつけます（例: ユーザー、マネージャー、テレメトリー、パートナー）。ただし AWS Quick の画面に出る語は、画面の表記に合わせて長音をつけません（フォルダ、コンピュータ）。画面の外の本文でも同じ語は同じ表記にします（例:「作業フォルダ」）。すでに使っている「ブラウザ」「ディレクトリ」「カテゴリ」も、そのままにします。
 - 時間の長さは「30 分」「2 時間」、期限は「7 日後のフォローアップ」のように書きます。
-- 架空の企業名、人物名、製品の仮称は訳しません（AnyCompany Air、Karim、Helena、Daniel、Choose My Flight）。
+- 架空の企業名、人物名、プロダクトの仮称は訳しません（AnyCompany Air、Karim、Helena、Daniel、Choose My Flight）。
 - 英国式つづりの語（centre、travellers など）は、訳すと差がなくなるので気にしなくてかまいません。
 
 ### 4.3 Markdown
@@ -157,9 +157,9 @@
 
 | 頭字語 | 初出の書き方 |
 |--------|--------------|
-| NPS | NPS（Net Promoter Score。製品を人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） |
+| NPS | NPS（Net Promoter Score。プロダクトを人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） |
 | PR/FAQ | PR/FAQ（Press Release / Frequently Asked Questions。発売時のプレスリリースと、想定される質問への回答をまとめた文書） |
-| PRD | PRD（Product Requirements Document。製品要求仕様書） |
+| PRD | PRD（Product Requirements Document。プロダクト要求仕様書） |
 | GTM | 市場投入計画（GTM、go-to-market） |
 | RUM | リアルユーザーモニタリング（RUM、real user monitoring） |
 | AI-DLC | AI 駆動開発ライフサイクル（AI-DLC、AI-Driven Development Lifecycle） |
@@ -236,6 +236,7 @@ P0、P1、P2（優先度）、p95（95 パーセンタイル）のように表�
 | co-facilitate | 共同でファシリテーションする | |
 | observer | オブザーバー | |
 | sponsor | スポンサー | |
+| product | プロダクト | 「製品」としない。AWS Quick Desktop など、ツールを製品として指す場合は除く |
 | product owner | プロダクトオーナー | |
 | the room | 参加者、場 | 文脈で使い分ける。「the room agrees」は「参加者が合意する」 |
 | team / table | チーム / テーブル | 複数のチームは、テーブルごとに 1 つのプロジェクトを進める |
@@ -479,7 +480,7 @@ AnyCompany Air（航空会社）:
 | airport desk | 空港カウンター | |
 | travel agency | 旅行会社 | |
 | "the AnyCompany tax" | 「AnyCompany 税」 | 顧客の言い回しなので引用として訳す |
-| the head of digital's assistant / an assistant in the flow（代替便を勧める製品の AI 機能） | 振替アシスタント | 初出で（デジタル部門長が提案した、代替便を勧める AI 機能）。AI アシスタント（2.3）と区別するため、この機能は必ず「振替アシスタント」と書く。初出の文がそのまま機能の説明になっている場合は、補足を省いてよい |
+| the head of digital's assistant / an assistant in the flow（代替便を勧めるプロダクトの AI 機能） | 振替アシスタント | 初出で（デジタル部門長が提案した、代替便を勧める AI 機能）。AI アシスタント（2.3）と区別するため、この機能は必ず「振替アシスタント」と書く。初出の文がそのまま機能の説明になっている場合は、補足を省いてよい |
 | Corporate accounts（顧客セグメント） | 法人顧客 | 役の Head of corporate accounts は「法人営業部長」 |
 | airport gate | 搭乗口 | 採点の「ゲート」と区別する |
 | payment timeouts | 決済のタイムアウト | |
