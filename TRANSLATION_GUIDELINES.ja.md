@@ -317,7 +317,7 @@ AnyCompany Health のチーム役:
 | personal data removed | 個人情報の除去 | |
 | competitor research | 競合調査 | `discovery-competitors` スキル。レポートは `discovery/data/competitors/` に保存され、Signals がほかのデータと一緒に読む |
 | competitors or alternatives | 競合や代替手段 | |
-| positioning（競合調査のあとの決定） | 競合に対する位置づけ | 競合と比べて自分たちのプロダクトをどう位置づけるか。3.0.0 までの GTM の「ポジショニング」（5.5 の注記）と区別する |
+| positioning（競合調査のあとの決定） | 競合に対する位置づけ | 競合と比べて自分たちのプロダクトをどう位置づけるか。市場投入計画の「ポジショニング」（5.5）と区別する |
 | verdict（競合調査） | 判定 | チームの考えそれぞれにつける |
 | Supported / Challenged / Mixed / No evidence | 英語のまま | 判定の値。初出で（裏付けあり / 反証あり / 賛否あり / エビデンスなし）。日本語で実行して確かめるまでは仮の扱い |
 
@@ -375,7 +375,19 @@ AnyCompany Health のチーム役:
 
 評価用テストケースの種類は、成果物の表では `Typical`、`Edge`、`Negative` と英語の値で出ることがあります（2.1 の選択肢の値）。
 
-GTM、go-to-market、positioning（ポジショニング）、adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。競合調査の文脈の positioning は、5.4 の「競合に対する位置づけ」と訳します。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
+任意の市場投入計画（`discovery-gtm`、`validate/gtm.md`）は、commit（進める）と決めたあとに一度だけ提案されます。その語は次のように書きます。
+
+| 原文 | 表記 | メモ |
+|------|------|------|
+| go-to-market plan | 市場投入計画 | GTM は 4.5 を参照。任意であることを添えるときは「任意の市場投入計画」 |
+| positioning / positioning line | ポジショニング / ポジショニングの 1 文 | 市場投入計画の節。プレスリリースから取る 1 文。競合調査の文脈の positioning は、5.4 の「競合に対する位置づけ」と訳す |
+| reaching the first adopters | ファーストアダプターへの届け方 | |
+| business model / pricing hypothesis | 事業モデル / 価格の仮説 | 「included」は「既存のサービスに含める」 |
+| launch stages / limited release / general availability | リリースの段階 / 限定リリース / 全面リリース | |
+| enablement | 準備するもの | 営業、サポート、マーケティングが限定リリースの前に必要とするもの |
+| `gtm` config key: ask / always / never | `gtm` の設定: `ask` / `always` / `never` | 値は英語のまま、コード表記で書く |
+
+adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
 
 ### 5.6 Prototype、Validate、Handoff
 

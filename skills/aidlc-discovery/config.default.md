@@ -33,6 +33,12 @@ project_language: ""
 
 # true: run all phases without checkpoints or questions (automated tests only)
 unattended: false
+
+# The optional go-to-market plan, after a commit decision: ask | always | never
+#   ask:    offer it in one question (unattended runs skip it)
+#   always: draft it without asking
+#   never:  do not offer it; it still runs when someone asks for it
+gtm: "ask"
 ```
 
 ## Analysis Settings

@@ -240,6 +240,7 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
                         "; ".join((["not walked: " + ", ".join(unwalked)] if unwalked else []) + bad_steps[:3])))
     decision = read(d / "validate" / "decision.md").lower()
     checks.append(Check("D15", "Decision is commit, pivot, or park", bool(re.search(r"\*\*decision:\*\*\s*\**\s*(commit|pivot|park)", decision, re.I))))
+    checks.append(gtm_check(workspace, d, decision))
     th, ss = d / "signals" / "team-expectations.md", d / "signals" / "signal-summary.md"
     first = th.is_file() and ss.is_file() and _created(th) <= _created(ss)
     checks.append(Check("D17", "Team expectations written before the analysis", first))
@@ -251,6 +252,30 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     checks.append(Check("D19", "PR/FAQ has a readiness verdict and a Prototype scope section",
                         bool(re.search(r"verdict:?\**\s*\**(green|amber|red)", prfaq, re.I)) and "prototype scope" in prfaq.lower()))
     return checks
+
+
+GTM_SECTIONS = ["Positioning", "Reaching the first adopters", "Business model and pricing", "Launch stages", "Enablement"]
+
+
+def config_value(workspace: Path, key: str, default: str) -> str:
+    match = re.search(rf'^{key}:\s*"?([^"\s#]*)', read(workspace / "config.md"), re.M)
+    return match.group(1) if match else default
+
+
+def gtm_check(workspace: Path, d: Path, decision: str) -> Check:
+    """D16: the optional go-to-market plan exists exactly when the gtm key and the decision call for it."""
+    setting, unattended = config_value(workspace, "gtm", "ask"), config_value(workspace, "unattended", "false") == "true"
+    commit = bool(re.search(r"\*\*decision:\*\*\s*\**\s*commit", decision))
+    plan = read(d / "validate" / "gtm.md")
+    headings = re.findall(r"^## (.+?)\s*$", plan, re.M)
+    shaped = all(s in headings for s in GTM_SECTIONS)
+    if not commit or setting == "never" or (setting == "ask" and unattended):
+        ok, detail = not plan, "gtm.md written, but not called for"
+    elif setting == "always":
+        ok, detail = bool(plan) and shaped, "gtm.md missing" if not plan else f"sections: {headings}"
+    else:  # ask, with a team: either answer is fine
+        ok, detail = not plan or shaped, f"sections: {headings}"
+    return Check("D16", f"Go-to-market plan follows gtm: {setting}", ok, "" if ok else detail)
 
 
 def _created(path: Path) -> float:

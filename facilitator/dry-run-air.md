@@ -336,7 +336,7 @@ Update the riskiest assumption: passengers must not need to call for anything el
 
 **Reflect:** what did the personas find that the team missed?
 
-## 5. Validate (25 min)
+## 5. Validate (30 min)
 
 Validate tries to break the idea before anyone builds it. It will not record a decision until the review is finished: if you give it a decision early, it saves it as the team's intent and lists what is still open. That is correct; finish the review.
 
@@ -386,14 +386,26 @@ Head of digital: the reason, in our words: disruption is the biggest and most pa
 Move the pilot check to the 90-day follow-up, so a slipped gate does not break it.
 Engineering lead: the home-airport voucher rule must work before the pilot. Add it to condition 2.
 Keep the interim targets, the kill criteria, and the message-timing requirement as proposals, labelled Assumed, for the head of digital to set at the 30-day follow-up. The head of digital owns adoption.
+Yes, draft the go-to-market plan.
+```
+
+**5. The go-to-market plan (optional).** With the commit recorded, the assistant asks once whether to draft the go-to-market plan (`gtm: "ask"`, the default). Expect the recommendation yes: corporate travellers are reached through account managers and agencies, and the build starts with a one-route pilot. Run it once here so you know what it looks like; on the day, the room can skip it.
+
+**Watch for:** `validate/gtm.md` with five parts. The positioning line comes from the press release and names the main alternative: calling the contact centre, or waiting for the airline to rebook. The first adopters and design partners are the ones in "Who tests it first", not new ones. The model is "included", with no price, and the assistant's cost to serve is labelled Needs evidence. The launch stages wait for criteria the team already set: the Hamburg to Milan pilot moves on at 40% accepted without calling, and general availability at the 35% self-service target, with the same "Stop if" line as the risk review. Enablement comes from the viability check: a script for contact centre agents and a briefing for corporate account managers. It must not set a new target, a second adoption owner, or a revenue forecast.
+
+**Facilitator practice:** read the positioning line aloud and ask the room whether a passenger would recognise it. If it differs from the press release, the assistant should ask which one is right, not change either one.
+
+**Paste:**
+```
+Head of digital: keep it. Pricing stays included, with no price; the cost to serve is mine to find by the 30-day follow-up.
 Write the brief.
 ```
 
-**Reflect:** was "test first" the right call? What evidence would let the team build now?
+**Reflect:** was "test first" the right call? What evidence would let the team build now? Would this room have needed the go-to-market plan on the day?
 
 ## 6. Handoff and readout (10 min)
 
-**Watch for:** `handoff/discovery-brief.md` with 15 sections, the decision as section 2 in the team's words, the AI quality target in section 7 and the AI feature block in section 9, the conditions with who checks them and by when, and links that open. `handoff/next-steps.md` with the AI-DLC command to run in the build repository (neither AWS Quick nor Cowork runs AI-DLC), the conditions, and owners for the 7, 30, 60, and 90-day follow-ups, including the items still labelled Assumed and who sets them. It ends with a **roadmap for the product owner: Now, Next, Later**. Now: self-service rebooking and its conditions. Next: the deferred candidates, each with the evidence that would move it up and who gets it (for example bag tracking, with repeat calls per bag case). Later: the rest, with why, including the 3D seat map and its open hypothesis. Problems and metrics ordered by conditions, no delivery dates.
+**Watch for:** `handoff/discovery-brief.md` with 15 sections, the decision as section 2 in the team's words, the AI quality target in section 7, the positioning line, launch stages, and pricing hypothesis from the go-to-market plan in section 8, and the AI feature block in section 9, the conditions with who checks them and by when, and links that open. `handoff/next-steps.md` with the AI-DLC command to run in the build repository (neither AWS Quick nor Cowork runs AI-DLC), the conditions, and owners for the 7, 30, 60, and 90-day follow-ups, including the items still labelled Assumed and who sets them. It ends with a **roadmap for the product owner: Now, Next, Later**. Now: self-service rebooking and its conditions. Next: the deferred candidates, each with the evidence that would move it up and who gets it (for example bag tracking, with repeat calls per bag case). Later: the rest, with why, including the 3D seat map and its open hypothesis. Problems and metrics ordered by conditions, no delivery dates.
 
 **Facilitator practice:** hand the roadmap to the product owner by name. It is theirs to keep current at each follow-up, not the facilitator's.
 

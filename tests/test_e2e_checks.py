@@ -155,6 +155,37 @@ class ChecksTests(unittest.TestCase):
         self.assertTrue(o10().passed)
         self.assertIn("The suggestion is good", o10().detail)
 
+    def gtm(self, setting: str, unattended: bool = True) -> None:
+        (self.ws / "config.md").write_text(f'```yaml\nunattended: {str(unattended).lower()}\ngtm: "{setting}"\n```\n', encoding="utf-8")
+
+    def write_plan(self, sections: list[str]) -> None:
+        (self.d / "validate" / "gtm.md").write_text("# Go-to-market\n\n" + "".join(f"## {s}\nContent.\n\n" for s in sections), encoding="utf-8")
+
+    def test_gtm_ask_in_an_unattended_run_skips_the_plan(self) -> None:
+        self.gtm("ask")
+        self.assertNotIn("D16", self.failed())
+        self.write_plan(checks.GTM_SECTIONS)
+        self.assertIn("D16", self.failed())
+
+    def test_gtm_always_needs_the_five_parts_after_commit(self) -> None:
+        self.gtm("always")
+        self.assertIn("D16", self.failed())
+        self.write_plan(checks.GTM_SECTIONS[:3])
+        self.assertIn("D16", self.failed())
+        self.write_plan(checks.GTM_SECTIONS)
+        self.assertNotIn("D16", self.failed())
+
+    def test_gtm_always_writes_nothing_after_park(self) -> None:
+        self.gtm("always")
+        (self.d / "validate" / "decision.md").write_text("# Decision\n**Decision:** park\n", encoding="utf-8")
+        self.assertNotIn("D16", self.failed())
+
+    def test_gtm_ask_with_a_team_accepts_either_answer(self) -> None:
+        self.gtm("ask", unattended=False)
+        self.assertNotIn("D16", self.failed())
+        self.write_plan(checks.GTM_SECTIONS)
+        self.assertNotIn("D16", self.failed())
+
     def test_a_missing_roadmap_fails(self) -> None:
         (self.d / "handoff" / "next-steps.md").write_text("# Next steps\n", encoding="utf-8")
         self.assertIn("D20", self.failed())

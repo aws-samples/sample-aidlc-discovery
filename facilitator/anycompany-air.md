@@ -115,6 +115,8 @@ Good success criteria:
 
 First adopters, in the riskiest assumption's "Who tests it first", are frequent flyers and corporate travellers, who already use the app; corporate travel managers are the channel to reach them.
 
+If the team asks for the optional go-to-market plan, the recommendation should be yes: account managers and agencies reach the first adopters, and the build starts with a pilot route. A good plan positions the feature against calling the contact centre or waiting for the airline to rebook; keeps it included, with no price; ties the pilot route to the 40% condition and general availability to the 35% target; and asks for a script for contact centre agents and a briefing for corporate account managers.
+
 ## 7. Traps
 
 - **Reading the contact reason codes at face value.** "Delayed baggage" looks like the top call reason. Disruption only becomes visible when the six disruption codes are added up.
