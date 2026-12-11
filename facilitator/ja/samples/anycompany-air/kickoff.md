@@ -80,7 +80,7 @@ AnyCompany Air のデジタルチームが、Discovery ワークショップの�
 | `corporate-account-notes.csv` | 法人営業のアカウントマネージャーが、定期レビューと契約更新のときに書いたメモ | 30 |
 | `travel-agency-escalations.csv` | 提携旅行会社からのエスカレーション | 30 |
 | `operations-monthly.csv` | 月ごとの便数、遅延、欠航、イレギュラー運航の影響を受けた旅客、セルフサービスでの振替、振替の電話 | 6 か月分 |
-| `nps-by-flight-outcome.csv` | 定刻、遅延、欠航の便ごとの、月別の NPS（Net Promoter Score。製品を人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） | 18 行 |
+| `nps-by-flight-outcome.csv` | 定刻、遅延、欠航の便ごとの、月別の NPS（Net Promoter Score。プロダクトを人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） | 18 行 |
 | `disruption-nps-by-rebooking-channel.csv` | イレギュラー運航の影響を受けた旅客の、振替の方法別の NPS | 4 行 |
 | `web-booking-funnel-monthly.csv` | ウェブサイトのセッション、検索、予約、コンバージョン率 | 6 か月分 |
 
