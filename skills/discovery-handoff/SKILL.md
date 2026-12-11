@@ -55,6 +55,8 @@ In the same round as the result, confirm the build route (own engineering, agent
 | Decision | `validate/decision.md` | discovery-validate |
 | Current-product map (only when a codebase exists) | `signals/current-product-map.md` | discovery-signals |
 
+The go-to-market plan, `validate/gtm.md` (**discovery-gtm**), is optional: use it when it exists, and never list it as missing.
+
 ### Step 2: Write the brief
 - **Mode**: `agentic`
 - **Tool**: `file_write`
@@ -166,7 +168,9 @@ measured on.
 ## 8. Viability and adoption
 The viability check with owner roles and concerns, from the risk review; the
 first adopters and design partners, from the riskiest assumption; the adoption
-owner; and the result that means stop.
+owner; and the result that means stop. When `validate/gtm.md` exists, add
+the positioning line, the launch stages with the criterion each one waits for,
+and the pricing hypothesis with its owner, and link to the plan.
 
 ## 9. Scope
 In scope and out of scope, as two lists.
@@ -196,6 +200,7 @@ deadlines. No architecture or technology choices.
 Every hypothesis Validate did not settle, every claim still labeled Assumed or
 Needs evidence, the riskiest assumption if it is still open, and the top
 pre-mortem risks with their early warning signs, each as a question for the build.
+When `validate/gtm.md` exists, add its open go-to-market hypotheses.
 
 ## 15. Full artifacts
 Relative links to every artifact under discovery/[project]/.

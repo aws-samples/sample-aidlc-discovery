@@ -72,6 +72,8 @@ For the claim tracker: members who can see a claim's status and exactly what is 
 
 **Commit, testing first.** The pain and the metric link are strong, but the decision depends on two things the workshop cannot settle: whether the claims system can expose status and pended reasons to the portal, and whether members stop calling when they can see them. Good conditions before the build: the claims team confirms the data is available, and a test with members on pended claims shows they find what is needed without calling. Provider directory accuracy goes forward as the next Discovery, at another table or after this one.
 
+The optional go-to-market plan is a closer call here than for AnyCompany Air. The claim tracker sits in the portal members already use, with no price. But brokers and HR teams are a channel, and the build starts with a test, so the recommendation is probably yes. Skipping it is fine when the portal team ships changes to all members at once. If the team drafts it, the main alternative in the positioning is calling member services, and the first launch stage waits for both conditions above.
+
 ## 7. Traps
 
 - **Taking employer requests as member demand.** Telehealth and wellness rewards are loud in renewal meetings but nearly absent from member signals.

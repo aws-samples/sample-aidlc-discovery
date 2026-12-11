@@ -98,13 +98,15 @@ Use **discovery-prototype**, which calls **discovery-personas** for the persona 
 ### Step 5: Validate
 - **Mode**: `agentic`
 - **Input**: Everything from Steps 2 to 4
-- **Output**: Risk review with the viability check, prioritized problems, success criteria with the adoption owner and when to stop, and the decision
+- **Output**: Risk review with the viability check, prioritized problems, success criteria with the adoption owner and when to stop, the decision, and the optional go-to-market plan when the team or the `gtm` config key asks for it
 - **Validate**: Every risk has a verdict, the success criteria are testable, and the team stated commit, pivot, or park with a reason
 - **On failure**: Anything that cannot be settled today stays an open hypothesis; never wait for surveys
 
 In this order: **discovery-validate** for a short re-walk of the iterated prototype, the four risks with the viability check, the pre-mortem, and success criteria; **discovery-use-case-scoring** if the team wants to re-score; then **discovery-validate** again for the decision.
 
 Checkpoint: "Commit, pivot, or park, and why?"
+
+When the decision is commit, the `gtm` config key says what happens next: `ask` (the default) offers the optional go-to-market plan in the next round, with the question in **discovery-gtm**, and runs it only if the team says yes; `always` runs **discovery-gtm** without asking; `never` does not offer it. After a pivot or park, do not offer it, whatever the key says. Either way, go on to the Handoff: the brief does not need it.
 
 ### Step 6: Handoff
 - **Mode**: `agentic`
@@ -120,7 +122,7 @@ Use **discovery-handoff**. Then summarize what the team produced, with links, an
 These apply in every phase, so the job skills can assume them.
 
 1. **The team decides.** Draft, cite, and ask. Never present a score, ranking, or decision as final until the team confirms it.
-2. **Evidence labels.** Every claim in the PR/FAQ, PRD, risk review, and brief is **Known** (backed by data from Signals), **Assumed** (believed, not shown), or **Needs evidence** (it matters to the decision and has to be tested).
+2. **Evidence labels.** Every claim in the PR/FAQ, PRD, risk review, go-to-market plan, and brief is **Known** (backed by data from Signals), **Assumed** (believed, not shown), or **Needs evidence** (it matters to the decision and has to be tested).
 3. **Anonymized.** Quotes carry no names, emails, companies, or account identifiers. Replace each one inside a quote with a bracketed role, such as `[business customer]` or `[agent]`, and keep every other word as written: the quote still counts as verbatim. Raw data stays in `discovery/data/`.
 4. **No architecture.** Discovery decides who, what, and why. Technology choices belong to the build.
 5. **Files, not chat.** Save every artifact under `discovery/{{project}}/` as soon as it exists, so the team keeps it and later steps can read it.
@@ -212,6 +214,7 @@ When `config.md` sets `unattended: true`, run every phase without stopping: use 
 | Prototype version handed off | The latest |
 | Commit, pivot, or park | The one the evidence summary in Validate supports, with its reason, recorded as the recommended answer, not as the team's |
 | Commit while the riskiest assumption is open | Test first, with the conditions before the build |
+| The optional go-to-market plan | Skipped, unless `gtm` is `always`; recorded in `PROJECT.md` |
 | Build route | AI-DLC |
 
 For any other decision the team would make, take the recommended answer of that round, and record it like the rest. Where a step asks for the team's own input and offers no recommendation (reactions to a click-through, the team's own pre-mortem reasons, a fact only the team knows, such as a city or a name), record "none given (unattended run)" and carry the gap as an open item; never write a view and present it as the team's. In an artifact's text, write around a missing fact instead of leaving a placeholder: a role instead of a name, the date without a city.
@@ -230,7 +233,8 @@ discovery/
     │                             riskiest-assumption.md
     ├── prototype/                v1.html, v2.html, ..., index.html (the chosen version),
     │                             versions.md, compare.html, persona-critique.md, notes.md
-    ├── validate/                 risk-review.md, prioritization.md, decision.md
+    ├── validate/                 risk-review.md, prioritization.md, decision.md,
+    │                             gtm.md (optional, after commit)
     └── handoff/                  discovery-brief.md, next-steps.md
 ```
 

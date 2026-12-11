@@ -8,7 +8,7 @@ Discovery is the part of the AI-Driven Development Lifecycle (AI-DLC) that decid
 
 ## What this sample demonstrates
 
-- **A product method packaged as agent skills.** Five phases (Signals, Working Backwards, Prototype, Validate, Handoff), run by one entry skill that calls ten job skills. Each job also works on its own.
+- **A product method packaged as agent skills.** Five phases (Signals, Working Backwards, Prototype, Validate, Handoff), run by one entry skill that calls eleven job skills. Each job also works on its own.
 - **AI that drafts and humans who decide.** The skills analyze, draft, and cite evidence, then stop at a checkpoint after every phase. The team reviews every score, writes or challenges every document, and makes the build decision.
 - **Evidence you can trace.** Every claim in the PR/FAQ, PRD, risk review, and brief is labeled Known (backed by the data), Assumed, or Needs evidence. Anything still unproven goes into the brief as an open question.
 - **Customer data handled with care.** The skills work on production data, on anonymized Signal Briefs written in the team's own environment, or on a synthetic dataset prepared beforehand. They never invent data during a run, and raw data stays out of version control. Beforehand, the team runs [`tools/prepare-data`](tools/prepare-data/README.md) on its own machine: a short, readable Python script around [Microsoft Presidio](https://presidio.dataprivacystack.org/) that removes personal information offline, so raw records never reach the AI assistant.
@@ -40,6 +40,7 @@ A team can run the phases in one sitting or across several sessions; every artif
 | `discovery-handoff` | Handoff | The Discovery brief, AI-DLC team knowledge, and next steps |
 | `discovery-signal-brief` | Before Discovery | Optional. The team writes anonymized Signal Briefs from its own data |
 | `discovery-survey` | After Discovery | Optional. Surveys that test the open hypotheses with real users, and a results dashboard |
+| `discovery-gtm` | Validate | Optional. Offered after a commit decision: the positioning line, how to reach the first adopters, a pricing hypothesis, the launch stages, and what sales and support need. It builds on the first adopters, viability check, and success criteria, and never writes them again |
 | `discovery-competitors` | Before Discovery | Optional, experimental. Public evidence on what customers use today for each problem the team wants to solve, from the kickoff page or one round of questions, a comparison with up to three competitors or alternatives, and a verdict on each belief. Saved with the data, so Signals reads it |
 
 In this repository each skill is its own folder under [`skills/`](skills/), with a `SKILL.md` and, where needed, `references/` that hold the detailed prompts, so each job is easy to read, change, and test. For installation, [`scripts/build.py`](scripts/build.py) bundles them into **one** skill, `aidlc-discovery`, with a module per job that loads only when its step runs. You install, update, and remove one item. The skills follow the [Agent Skills](https://agentskills.io/) format and AWS Quick's skill conventions, and the build adapts them for Claude Cowork, Kiro Crew, and any other tool (see [Run it in Claude Cowork](#run-it-in-claude-cowork), [Run it in Kiro Crew](#run-it-in-kiro-crew), and [Run it in another tool](#run-it-in-another-tool)).
@@ -256,7 +257,7 @@ The command is `/aidlc [scope] [intent description]`. `workshop` is one scope: u
 
 ```text
 plugin.json, mcps.json, tasks.json   plugin manifest for AWS Quick Desktop
-skills/                              the eleven skills, one folder each (the source). Two markers say where the wording depends on the harness: see CONTRIBUTING.md
+skills/                              the twelve skills, one folder each (the source). Two markers say where the wording depends on the harness: see CONTRIBUTING.md
 scripts/build.py                     bundles skills/ into one installable skill per harness, in dist/quick/ (AWS Quick), dist/cowork/ (Cowork), dist/kirocrew/ (Kiro Crew), and dist/generic/ (any other tool)
 harnesses/                           one folder per harness: harness.py (tool names and wording) and section.md (its "Running in ..." section)
 scripts/compare_builds.py            checks that a change to the build leaves every build's output as it was

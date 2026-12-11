@@ -6,6 +6,7 @@ Run: python3 -m unittest discover tests
 from __future__ import annotations
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -17,7 +18,7 @@ REQUIRED_JOBS = [
     "discovery-working-backwards", "discovery-prototype",
     "discovery-validate", "discovery-handoff",
 ]
-OPTIONAL = ["discovery-signal-brief", "discovery-survey", "discovery-competitors"]
+OPTIONAL = ["discovery-signal-brief", "discovery-survey", "discovery-competitors", "discovery-gtm"]
 SECTIONS = ["## Overview", "## Workflow", "## Output", "## Lessons Learned"]
 
 
@@ -37,7 +38,7 @@ def skill_dirs() -> list[Path]:
 
 
 class SkillShapeTests(unittest.TestCase):
-    def test_the_eleven_skills_exist(self) -> None:
+    def test_the_twelve_skills_exist(self) -> None:
         self.assertEqual(sorted([ENTRY, *REQUIRED_JOBS, *OPTIONAL]), [p.name for p in skill_dirs()])
 
     def test_frontmatter_and_sections(self) -> None:
@@ -61,6 +62,43 @@ class SkillShapeTests(unittest.TestCase):
             used = set(re.findall(r"\{\{([a-z_]+)\}\}", text))
             with self.subTest(skill=d.name):
                 self.assertLessEqual(used, declared)
+
+
+class GoToMarketTests(unittest.TestCase):
+    SKILL = SKILLS / "discovery-gtm" / "SKILL.md"
+
+    def test_the_entry_skill_offers_it_only_after_commit(self) -> None:
+        text = (SKILLS / ENTRY / "SKILL.md").read_text(encoding="utf-8")
+        validate = text.split("### Step 5: Validate", 1)[1].split("### Step 6:", 1)[0]
+        self.assertIn("When the decision is commit, the `gtm` config key says what happens next", validate)
+        self.assertIn("After a pivot or park, do not offer it, whatever the key says.", validate)
+        self.assertIn("| The optional go-to-market plan | Skipped", text)
+
+    def test_the_gtm_config_key_defaults_to_ask(self) -> None:
+        config = (SKILLS / ENTRY / "config.default.md").read_text(encoding="utf-8")
+        self.assertIn('gtm: "ask"', config)
+        entry = (SKILLS / ENTRY / "SKILL.md").read_text(encoding="utf-8")
+        for value in ("`ask`", "`always`", "`never`"):
+            self.assertIn(value, entry.split("### Step 5: Validate", 1)[1].split("### Step 6:", 1)[0])
+
+    def test_the_plan_parts_match_the_e2e_check(self) -> None:
+        sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+        import checks  # noqa: E402  # pyright: ignore[reportMissingImports]
+        output = self.SKILL.read_text(encoding="utf-8").split("## Output", 1)[1]
+        self.assertEqual(checks.GTM_SECTIONS, re.findall(r"^## (.+)$", output.split("```markdown", 1)[1].split("```", 1)[0], re.M)[:5])
+
+    def test_the_brief_never_needs_it(self) -> None:
+        text = (SKILLS / "discovery-handoff" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("is optional: use it when it exists, and never list it as missing", text)
+        table = text.split("| Artifact | Path", 1)[1].split("\n\n", 1)[0]
+        self.assertNotIn("gtm.md", table)
+
+    def test_it_reads_what_validate_already_owns(self) -> None:
+        text = self.SKILL.read_text(encoding="utf-8")
+        output = text.split("## Output", 1)[1].split("## Lessons Learned", 1)[0]
+        self.assertIn("Builds on:", output)
+        for owned in ("Adoption owner", "Viability check", "Kill criteria"):
+            self.assertNotIn(f"| {owned}", output)
 
 
 class CompetitorResearchTests(unittest.TestCase):

@@ -54,7 +54,7 @@ def build_skill(out: Path, target: str = "generic") -> Path:
     return dist if (dist / "SKILL.md").is_file() else dist / "skills" / "aidlc-discovery"
 
 
-def prepare(workspace: Path, skill: Path, slug: str, project: str, data_input: str, unattended: bool) -> None:
+def prepare(workspace: Path, skill: Path, slug: str, project: str, data_input: str, unattended: bool, gtm: str = "ask") -> None:
     shutil.copytree(ROOT / "samples" / slug, workspace)
     shutil.copytree(skill, workspace / ".claude" / "skills" / "aidlc-discovery")
     subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
@@ -62,7 +62,7 @@ def prepare(workspace: Path, skill: Path, slug: str, project: str, data_input: s
     (workspace / "config.md").write_text(
         "# AI-DLC Discovery Configuration (end-to-end test)\n\n```yaml\n"
         f'data_input: "{data_input}"\ndata_location: "{location}"\n'
-        f'project: "{project}"\nunattended: {"true" if unattended else "false"}\n'
+        f'project: "{project}"\nunattended: {"true" if unattended else "false"}\ngtm: "{gtm}"\n'
         "default_days: 0  # 0 means the whole period in the data\n```\n", encoding="utf-8")
 
 
@@ -105,7 +105,7 @@ def run_leg(leg: str, short: str, out: Path, skill: Path, args: argparse.Namespa
     cost = 0.0
 
     if leg == "workshop":
-        prepare(ws, skill, slug, project, data_input, unattended=True)
+        prepare(ws, skill, slug, project, data_input, unattended=True, gtm=args.gtm)
         r = claude(prompt("workshop"), ws, args.budget_usd, args.model)
         save(folder, "transcript", r)
         cost += r.get("total_cost_usd", 0) or 0
@@ -132,7 +132,7 @@ def run_leg(leg: str, short: str, out: Path, skill: Path, args: argparse.Namespa
         return checks.check_missing_prd(ws, project, r.get("result", "")), (r.get("total_cost_usd", 0) or 0)
 
     if leg == "team":
-        prepare(ws, skill, slug, project, data_input, unattended=False)
+        prepare(ws, skill, slug, project, data_input, unattended=False, gtm=args.gtm)
         kickoff = (ws / "discovery" / "kickoff.md").read_text(encoding="utf-8")
         session = str(uuid.uuid4())
         r = claude(prompt("team-start"), ws, args.budget_usd, args.model, session=session)
@@ -185,6 +185,8 @@ def main() -> int:
     parser.add_argument("--max-turns", type=int, default=60, help="team leg: most team replies before giving up")
     parser.add_argument("--target", default="generic",
                         help="the build to run: generic (default), or another folder under harnesses/, such as quick")
+    parser.add_argument("--gtm", default="ask", choices=["ask", "always", "never"],
+                        help="the gtm config key for the workshop and team legs: always also drafts the optional go-to-market plan")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 

@@ -35,7 +35,10 @@ python3 -m unittest tests.test_prepare_data -v
 ```bash
 python3 tests/e2e/run_e2e.py --sample air --legs workshop,mismatch,missing-prd
 python3 tests/e2e/run_e2e.py --sample all --legs workshop,team --budget-usd 20
+python3 tests/e2e/run_e2e.py --sample air --legs workshop --gtm always
 ```
+
+`--gtm` sets the `gtm` config key for the workshop and team legs. The default, `ask`, skips the optional go-to-market plan in unattended runs; `always` drafts it after a commit decision, so check D16 tests its five parts.
 
 | Leg | What it tests |
 |-----|---------------|
@@ -48,7 +51,7 @@ Measured cost per sample: the `workshop`, `mismatch`, and `missing-prd` legs tog
 
 Checks:
 
-- **D (mechanics):** required artifacts, the brief's 15 sections, links, no emails or CRM identifiers, `.gitignore`, no scripts, prototypes built from the shell, versions logged, the critique in `prototype/`, every persona's walk recorded in the prototype and fitting its screens, the decision, team expectations written before the analysis, `next-steps.md` with its Now, Next, Later roadmap.
+- **D (mechanics):** required artifacts, the brief's 15 sections, links, no emails or CRM identifiers, `.gitignore`, no scripts, prototypes built from the shell, versions logged, the critique in `prototype/`, every persona's walk recorded in the prototype and fitting its screens, the decision, the optional go-to-market plan only when the `gtm` key and the decision call for it, team expectations written before the analysis, `next-steps.md` with its Now, Next, Later roadmap.
 - **O (outcome):** graded against the `expectations` block in `facilitator/<sample>.md`: the top signal, the distractor failing the gate, and the use case taken forward. For samples with telemetry, also the Say and do table (O04), the telemetry trap not ranked first (O05), a telemetry-only signal (O06), and the feasibility evidence from telemetry (O07). Alternative phrasings are separated by `|`.
 - **N (negative)** and **T (team)**, for those legs.
 
