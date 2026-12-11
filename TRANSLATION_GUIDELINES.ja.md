@@ -80,7 +80,7 @@
 - 各ファイルの初出は「AI アシスタント（AWS Quick または Claude Cowork）」とし、2 回目からは「AI アシスタント」とします。初出が話し言葉の台詞の中にあるときは、台詞の外で最初に出てくる箇所に補足を添えます。
 - アプリとして扱う文でも同じ語を使います。例:「AI アシスタントにフォルダへのアクセスを許可する」「AI アシスタントの画面を共有する」。
 - サインインやインストールのように特定の製品の操作を説明する箇所は、製品名で書きます（例:「AWS Quick Desktop または Claude Cowork にサインインする」）。
-- 製品の機能として AI を提案する文（例:「アプリに AI アシスタントを入れる」、AnyCompany Air の振替アシスタント）は、この規則の対象外です。
+- プロダクトの機能として AI を提案する文（例:「アプリに AI アシスタントを入れる」、AnyCompany Air の振替アシスタント）は、この規則の対象外です。
 
 ## 3. 貼り付ける文、話す文、記入する文
 
@@ -117,7 +117,7 @@
 - 括弧は全角「（）」、かぎ括弧は「」を使います。顧客の発言や画面の文言の引用は「」で囲みます。英語の原文を残す引用は "" のままにします。
 - カタカナ語は語末の長音をつけます（例: ユーザー、マネージャー、テレメトリー、パートナー）。ただし AWS Quick の画面に出る語は、画面の表記に合わせて長音をつけません（フォルダ、コンピュータ）。画面の外の本文でも同じ語は同じ表記にします（例:「作業フォルダ」）。すでに使っている「ブラウザ」「ディレクトリ」「カテゴリ」も、そのままにします。
 - 時間の長さは「30 分」「2 時間」、期限は「7 日後のフォローアップ」のように書きます。
-- 架空の企業名、人物名、製品の仮称は訳しません（AnyCompany Air、Karim、Helena、Daniel、Choose My Flight）。
+- 架空の企業名、人物名、プロダクトの仮称は訳しません（AnyCompany Air、Karim、Helena、Daniel、Choose My Flight）。
 - 英国式つづりの語（centre、travellers など）は、訳すと差がなくなるので気にしなくてかまいません。
 
 ### 4.3 Markdown
@@ -149,7 +149,9 @@
 
 **Claude Cowork。** 日本語 UI の表記をまだ確かめていません。確かめるまでは、原文と同じ英語の表記（**Save skill** など）と、5.8 の訳語で書きます。確かめたら、上と同じ形の表をここに加えます。
 
-どちらのツールも、メニュー名は版によって変わります。訳す前に、いまの画面の表記を確かめます。
+**Kiro Crew。** Cowork と同じく、日本語 UI の表記をまだ確かめていません。原文が太字で引用していない操作の説明は、5.8 の訳語で書きます（例:「メッセージ欄のプロジェクトボタンで、チャットのプロジェクトフォルダに設定する」）。
+
+どのツールも、メニュー名は版によって変わります。訳す前に、いまの画面の表記を確かめます。
 
 ### 4.5 頭字語
 
@@ -157,9 +159,9 @@
 
 | 頭字語 | 初出の書き方 |
 |--------|--------------|
-| NPS | NPS（Net Promoter Score。製品を人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） |
+| NPS | NPS（Net Promoter Score。プロダクトを人に勧めたいかを 0〜10 点で聞く顧客ロイヤルティの指標） |
 | PR/FAQ | PR/FAQ（Press Release / Frequently Asked Questions。発売時のプレスリリースと、想定される質問への回答をまとめた文書） |
-| PRD | PRD（Product Requirements Document。製品要求仕様書） |
+| PRD | PRD（Product Requirements Document。プロダクト要求仕様書） |
 | GTM | 市場投入計画（GTM、go-to-market） |
 | RUM | リアルユーザーモニタリング（RUM、real user monitoring） |
 | AI-DLC | AI 駆動開発ライフサイクル（AI-DLC、AI-Driven Development Lifecycle） |
@@ -236,6 +238,7 @@ P0、P1、P2（優先度）、p95（95 パーセンタイル）のように表�
 | co-facilitate | 共同でファシリテーションする | |
 | observer | オブザーバー | |
 | sponsor | スポンサー | |
+| product | プロダクト | 「製品」としない。AWS Quick Desktop など、ツールを製品として指す場合は除く |
 | product owner | プロダクトオーナー | |
 | the room | 参加者、場 | 文脈で使い分ける。「the room agrees」は「参加者が合意する」 |
 | team / table | チーム / テーブル | 複数のチームは、テーブルごとに 1 つのプロジェクトを進める |
@@ -312,6 +315,11 @@ AnyCompany Health のチーム役:
 | escalation | エスカレーション | |
 | Positive / no issue（テーマ） | 好意的・問題なし | 「好意的なテーマ」のように使う |
 | personal data removed | 個人情報の除去 | |
+| competitor research | 競合調査 | `discovery-competitors` スキル。レポートは `discovery/data/competitors/` に保存され、Signals がほかのデータと一緒に読む |
+| competitors or alternatives | 競合や代替手段 | |
+| positioning（競合調査のあとの決定） | 競合に対する位置づけ | 競合と比べて自分たちのプロダクトをどう位置づけるか。3.0.0 までの GTM の「ポジショニング」（5.5 の注記）と区別する |
+| verdict（競合調査） | 判定 | チームの考えそれぞれにつける |
+| Supported / Challenged / Mixed / No evidence | 英語のまま | 判定の値。初出で（裏付けあり / 反証あり / 賛否あり / エビデンスなし）。日本語で実行して確かめるまでは仮の扱い |
 
 ### 5.5 Working Backwards とスコアリング
 
@@ -367,7 +375,7 @@ AnyCompany Health のチーム役:
 
 評価用テストケースの種類は、成果物の表では `Typical`、`Edge`、`Negative` と英語の値で出ることがあります（2.1 の選択肢の値）。
 
-GTM、go-to-market、positioning（ポジショニング）、adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
+GTM、go-to-market、positioning（ポジショニング）、adoption and success table（導入と成功の表）は、3.0.0 までの版の語です。競合調査の文脈の positioning は、5.4 の「競合に対する位置づけ」と訳します。いまのスキルにはありません。過去の版を説明する文書でだけ、この表記で書きます。
 
 ### 5.6 Prototype、Validate、Handoff
 
@@ -437,12 +445,14 @@ GTM、go-to-market、positioning（ポジショニング）、adoption and succe
 |------|------|------|
 | AWS Quick Desktop | AWS Quick Desktop | |
 | Claude Cowork / Cowork | Claude Cowork / Cowork | |
+| Kiro Crew | Kiro Crew | |
 | skill / module / plugin | スキル / モジュール / プラグイン | |
 | import / snapshot | インポート / スナップショット | |
 | `.skill` file | `.skill` ファイル | Cowork 用のパッケージ |
 | chat / new chat | チャット / 新しいチャット | |
 | task / new task | タスク / 新しいタスク | Cowork で作業を始める単位 |
 | connect a folder to a task | タスクに接続する | Cowork でフォルダを作業フォルダにする操作 |
+| the chat's project folder / the project button in the message box | チャットのプロジェクトフォルダ / メッセージ欄のプロジェクトボタン | Kiro Crew でフォルダを作業フォルダにする操作。画面の表記は未確認（4.4） |
 | Space | スペース | AWS Quick のスペース。データの置き場所として使える |
 | working folder | 作業フォルダ | |
 | scratch folder | 作業用フォルダ | サンプルをコピーして使うフォルダ |
@@ -479,7 +489,7 @@ AnyCompany Air（航空会社）:
 | airport desk | 空港カウンター | |
 | travel agency | 旅行会社 | |
 | "the AnyCompany tax" | 「AnyCompany 税」 | 顧客の言い回しなので引用として訳す |
-| the head of digital's assistant / an assistant in the flow（代替便を勧める製品の AI 機能） | 振替アシスタント | 初出で（デジタル部門長が提案した、代替便を勧める AI 機能）。AI アシスタント（2.3）と区別するため、この機能は必ず「振替アシスタント」と書く。初出の文がそのまま機能の説明になっている場合は、補足を省いてよい |
+| the head of digital's assistant / an assistant in the flow（代替便を勧めるプロダクトの AI 機能） | 振替アシスタント | 初出で（デジタル部門長が提案した、代替便を勧める AI 機能）。AI アシスタント（2.3）と区別するため、この機能は必ず「振替アシスタント」と書く。初出の文がそのまま機能の説明になっている場合は、補足を省いてよい |
 | Corporate accounts（顧客セグメント） | 法人顧客 | 役の Head of corporate accounts は「法人営業部長」 |
 | airport gate | 搭乗口 | 採点の「ゲート」と区別する |
 | payment timeouts | 決済のタイムアウト | |

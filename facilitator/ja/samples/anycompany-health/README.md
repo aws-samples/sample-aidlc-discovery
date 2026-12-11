@@ -11,7 +11,7 @@ AI-DLC Discovery 用の架空のサンプルです。医療保険会社の加入
 
 ## 実行方法
 
-1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-health`）へのアクセスを許可する。AWS Quick Desktop では、**設定**（Settings）、**マイコンピュータ**（My computer）、**ローカルフォルダ**（Local folders）の順に開いて追加し、Claude Cowork では新しいタスクに接続する。
+1. AI アシスタント（AWS Quick または Claude Cowork）にこのフォルダ（`samples/anycompany-health`）へのアクセスを許可する。AWS Quick Desktop では、**設定**（Settings）、**マイコンピュータ**（My computer）、**ローカルフォルダ**（Local folders）の順に開いて追加し、Claude Cowork では新しいタスクに接続し、Kiro Crew では自分のフォルダにコピーして、メッセージ欄のプロジェクトボタンで、チャットのプロジェクトフォルダに設定する。
 2. Discovery を開始する。
    ```text
    AI-DLC Discovery を開始してください。プロジェクト: member-portal。
