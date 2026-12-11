@@ -8,9 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [3.2.1] — 2026-12-11
+
 ### Added
 
 - **Go-to-market, back as an optional skill** (`discovery-gtm`). After a commit decision, Discovery asks once whether the team wants a go-to-market plan, with a recommendation; after a pivot or park it does not ask. The new `gtm` config key sets this: `ask` (the default; unattended runs skip the plan), `always` (draft it without asking), or `never` (do not offer it). The plan, `validate/gtm.md`, holds only what no other artifact covers: the positioning line from the press release, how to reach the first adopters, the business model and pricing hypothesis, the launch stages (each waits for a success criterion from the risk review), and what sales, support, and marketing need before the limited release. It links to the first adopters, the viability check, the success criteria, the adoption owner, and the stop rule instead of writing them again, the repetition that got it removed in 3.1.0. It runs once instead of in two modes. When it exists, the brief adds its positioning, launch stages, and pricing to section 8 and its open hypotheses to section 14; the brief stays complete without it. `run_e2e.py --gtm always` drafts the plan in the workshop and team legs, and check D16 tests that the plan exists only when the key and the decision call for it, with its five parts. The run-sheet, the dry run (now 30 minutes for Validate), and the AnyCompany Air and Health notes, in English and Japanese, say when the question comes, when the plan is worth the time, and what a good plan looks like for each sample.
+
+### What's Changed
+* ci: Move the workflow actions to their Node.js 24 versions by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/29
+* docs(ja): Follow the guidelines in the competitor and Kiro Crew text by @Yukinobu-Mine in https://github.com/aws-samples/sample-aidlc-discovery/pull/30
+* feat(gtm): Bring back go-to-market as an optional skill by @hjgraca in https://github.com/aws-samples/sample-aidlc-discovery/pull/32
+
+
+**Full Changelog**: https://github.com/aws-samples/sample-aidlc-discovery/compare/v3.2.0...v3.2.1
 
 ---
 

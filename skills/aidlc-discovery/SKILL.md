@@ -22,7 +22,7 @@ inputs:
     default: production
 depends-on: [discovery-signals, discovery-personas, discovery-use-case-scoring, discovery-working-backwards, discovery-prototype, discovery-validate, discovery-handoff]
 tools: [file_read, file_write, run_python, open_in_session_tab]
-version: "3.2.0"
+version: "3.2.1"
 license: MIT-0
 ---
 

@@ -23,7 +23,7 @@ inputs:
     type: string
     default: review
 tools: [file_read, run_python, file_write]
-version: "3.2.0"
+version: "3.2.1"
 license: MIT-0
 ---
 

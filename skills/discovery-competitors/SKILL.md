@@ -10,7 +10,7 @@ patterns:
   - pattern: '(?i)\bwho (?:are|is) our competitors?\b'
     confidence: 0.85
 tools: [web_search, url_fetch, file_read, file_write]
-version: "3.2.0"
+version: "3.2.1"
 license: MIT-0
 ---
 
