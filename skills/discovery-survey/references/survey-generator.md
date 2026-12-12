@@ -159,7 +159,7 @@ Choose the output that matches how the survey will be distributed. You can produ
 
 ### Option 1: Embeddable HTML Form
 
-Build a self-contained, styled HTML form from the JSON configuration using [`../templates/survey-iframe.html`](../templates/survey-iframe.html) as the base template. Inject the questions into it.
+Build a self-contained, styled HTML form from the JSON configuration using [`../templates/survey-iframe.html`](../templates/survey-iframe.html) as the base template. Inject the questions into it, and fill every `{{...}}` placeholder. Write the text ones in the language of the questions, so the respondent sees one language: the title, the description, the submit button, the success message, and the line under it that says the response has been recorded (`{{RECORDED_MESSAGE}}`). Set `{{LANG}}` to that language's tag, such as `en` or `ja`.
 
 Deliverables:
 

@@ -5,7 +5,7 @@ One page per project, `discovery/{{project}}/journey.html`, that the room can fo
 ## Create it once, after Setup
 
 <!--slot:journey-create-shell-->1. Load `references/journey-shell.md` with `file_read`, and save its HTML code block to `discovery/{{project}}/journey.html` with `file_write`, exactly as it is. Never retype it from memory, shorten it, or reformat it.<!--/slot-->
-2. Run the update below, with Now set to Setup.
+2. Run the update below, with Now set to Setup, and `LANG` set to the project language as a language tag, such as `en` or `ja`. When the project language is not English, also set `STRINGS`: copy every key of `const STRINGS` in the shell and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Keep the phase names, the statuses, the evidence labels, and the decision values in English: they are not in `STRINGS`. Later updates leave both `None`, and keep these.
 <!--slot:journey-open-->3. Open `journey.html` with `open_in_session_tab`. Then tell<!--/slot--> the team in one line: "To put the journey on the room's screen, open `discovery/{{project}}/journey.html` from the working folder in a browser. Reload the page to see the latest step."
 
 ## Update it at every step
@@ -34,11 +34,14 @@ import datetime, hashlib, json, pathlib, re
 PROJECT = pathlib.Path("discovery/[project]")  # the project folder, as Python sees it
 SHELL = None  # where references/journey-shell.md is, if Python can read it; None otherwise
 NOW = {"phase": "Signals", "step": "[step]", "doing": "[what the team is doing now]", "next": "[the next step]"}
+LANG = None  # first update only: the project language as a tag, such as "en" or "ja"; None keeps the last one
+STRINGS = None  # first update only, in a project language other than English: the shell's labels, translated
 
-SHAPE = "ff1c049975a8"
+SHAPE = "283221aad982"
 DATA = re.compile(r'(<script id="journey-data" type="application/json">)(.*?)(</script>)', re.S)
 page_file = PROJECT / "journey.html"
 page = page_file.read_text(encoding="utf-8") if page_file.is_file() else ""
+last = json.loads(m.group(2)) if (m := DATA.search(page)) and m.group(2).strip() else {}  # the last update's labels
 shape = "\n".join(line.rstrip() for line in DATA.sub(r"\1\3", page).strip().splitlines())
 if hashlib.sha256(shape.encode()).hexdigest()[:12] != SHAPE:
     if not SHELL:
@@ -58,7 +61,7 @@ for f in sorted(PROJECT.rglob("*")):
     rel = f.relative_to(PROJECT).as_posix()
     if f.is_file() and (f.suffix == ".md" or re.fullmatch(r"prototype/(v\d[^/]*|index)\.html", rel)):
         files[rel] = f.read_text(encoding="utf-8")
-data = {"project": PROJECT.name, "updated": stamp, "now": NOW, "files": files}
+data = {"project": PROJECT.name, "updated": stamp, "now": NOW, "files": files, "lang": LANG or last.get("lang") or "en", "strings": last.get("strings", {}) if STRINGS is None else STRINGS}
 blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 page_file.write_text(DATA.sub(lambda m: m.group(1) + blob + m.group(3), page, count=1), encoding="utf-8")
 print(f"Journey app updated: {len(files)} files, {page_file.stat().st_size // 1024} KB")
