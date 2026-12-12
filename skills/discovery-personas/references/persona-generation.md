@@ -53,7 +53,7 @@ For EACH of the {persona_count} segments, provide detailed analysis:
 10. **Representative Quotes**: Copy 3-4 EXACT quotes from the feedback
 11. **Journey Stage**: awareness/consideration/purchase/usage/support/advocacy
 12. **Workarounds**: How do they currently cope with problems?
-13. **Context Clues**: When/where do they use the product? Time constraints?
+13. **Context Clues**: When/where do they use the product? Time constraints? Which of the product's surfaces do they use, and on which device? Choose from these surfaces: {surfaces}
 
 Be specific and ground every insight in actual feedback data.
 ```
@@ -132,7 +132,7 @@ Create exactly {persona_count} personas with ALL 8 SECTIONS. Output ONLY valid J
     
     "context_environment": {
       "usage_context": "When and where they typically engage",
-      "devices": ["iPhone", "MacBook"],
+      "devices": ["[device]: [the surface, exactly as named in the surfaces list]"],
       "time_constraints": "How much time they have",
       "social_context": "Their work/social environment",
       "influencers": ["Who influences their decisions"]

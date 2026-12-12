@@ -50,6 +50,38 @@ def shell_html() -> str:
     return match.group(1)
 
 
+def shell_strings() -> dict[str, str]:
+    """The shell's own labels (const STRINGS in its script), by key, in English."""
+    m = re.search(r"const STRINGS = (\{.*?\n  \});", shell_html(), re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def _placeholders(text: str) -> set[str]:
+    return set(re.findall(r"\{(\w+)\}", text))
+
+
+def strings_problems(s: dict) -> list[str]:
+    """What is wrong with the translated shell labels of one version's settings."""
+    labels, lang = s.get("strings"), str(s.get("lang") or "en").lower()
+    if not labels and lang != "en" and not lang.startswith("en-"):
+        return [f"lang is {s.get('lang')!r}, but strings does not translate the shell's labels"]
+    if labels is None:
+        return []
+    if not isinstance(labels, dict) or not all(isinstance(v, str) for v in labels.values()):
+        return ["strings is not an object of strings"]
+    defaults, problems = shell_strings(), []
+    unknown = sorted(set(labels) - set(defaults))
+    if unknown:
+        problems.append("strings has keys the shell does not have: " + ", ".join(unknown[:5]))
+    missing = sorted(set(defaults) - set(labels))
+    if labels and missing:
+        problems.append("strings leaves out: " + ", ".join(missing[:5]))
+    changed = sorted(k for k, v in labels.items() if k in defaults and _placeholders(v) != _placeholders(defaults[k]))
+    if changed:
+        problems.append("strings changes the {placeholders} of: " + ", ".join(changed[:5]))
+    return problems
+
+
 def outside_edit_region(html: str) -> str:
     if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
         return ""
@@ -67,35 +99,197 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+ACTIONS = ("data-go", "data-set", "data-toggle", "data-inc", "data-dec")
+
+
+@dataclass
+class Element:
+    text: str
+    target: str | None
+    go: str | None
+    effect: tuple
+    classes: tuple
+    shows: tuple = ()  # the data-show conditions of the element and its ancestors
+    reads: tuple = ()  # the keys its data-show, data-current, and data-bind read
+    chunks: tuple = ()  # its text, piece by piece, each with the data-show conditions around it
+
+    def shown_text(self, st: dict) -> str:
+        """The element's text that the state st shows, as the replay reads it."""
+        return _norm("".join(t for t, conds in self.chunks if all(_matches(c, st) for c in conds)))
+
+
+def _truthy(v) -> bool:
+    return not (v is None or v is False or v == "" or v == 0 or v == "0" or v == "false")
+
+
+_MISSING = object()
+
+
+def _js_str(v) -> str:
+    """A state value as JavaScript's String() writes it, so that a condition compares as the shell does."""
+    if v is _MISSING:
+        return "undefined"
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
+def _js_num(v) -> float | int:
+    """A state value as the shell's Number(v) || 0 reads it."""
+    if isinstance(v, bool):
+        return int(v)
+    if isinstance(v, (int, float)):
+        return v
+    try:
+        n = float(str(v).strip()) if v is not None and str(v).strip() else 0
+    except ValueError:
+        return 0
+    return int(n) if n == n and n.is_integer() else (n if n == n else 0)
+
+
+def _cond(spec: str) -> tuple[bool, str, str | None]:
+    """A data-show or data-current condition, as the shell reads it: (negated, key, value or None)."""
+    spec = spec.strip()
+    neg = spec.startswith("!")
+    rest = spec[1:].strip() if neg else spec
+    key, eq, value = rest.partition("=")
+    return neg, key.strip(), value.strip() if eq else None
+
+
+def _clash(a: str, b: str) -> bool:
+    """Two conditions that can never hold at once, as the shell's clash() reads them."""
+    (xn, xk, xv), (yn, yk, yv) = _cond(a), _cond(b)
+    if xk != yk:
+        return False
+    if not xn and not yn and xv is not None and yv is not None:
+        return xv != yv
+    if xn != yn and xv == yv:
+        return True
+    neg_value, pos_value = (xv, yv) if xn else (yv, xv)
+    # a missing or null key is falsy, yet reads as "undefined" or "null"
+    return xn != yn and neg_value is None and _truthy(pos_value) and pos_value not in ("null", "undefined")
+
+
+def _exclusive(a: tuple, b: tuple) -> bool:
+    """Two elements' data-show conditions (their own and their ancestors') never all hold at once."""
+    return any(_clash(x, y) for x in a for y in b)
+
+
+def _matches(spec: str, st: dict) -> bool:
+    neg, key, value = _cond(spec)
+    hit = _truthy(st.get(key)) if value is None else _js_str(st.get(key, _MISSING)) == value
+    return hit != neg
+
+
+def _act(effect: tuple, st: dict) -> None:
+    """Apply a clicked element's data-set, data-toggle, data-inc, and data-dec to the state, as the shell does."""
+    for k, v in effect:
+        if k == "data-set":
+            for pair in v.split(";"):
+                key, eq, value = pair.partition("=")
+                if eq and key:  # as the shell: any text before the "=", even blank
+                    st[key.strip()] = value.strip()
+        elif k == "data-toggle":
+            st[v] = not _truthy(st.get(v))
+        elif k == "data-inc":
+            st[v] = _js_num(st.get(v)) + 1
+        elif k == "data-dec":
+            st[v] = max(0, _js_num(st.get(v)) - 1)
+
+
+def _set_keys(effect: tuple) -> set[str]:
+    keys = set()
+    for k, v in effect:
+        if k == "data-set":
+            keys |= {p.partition("=")[0].strip() for p in v.split(";") if "=" in p and p.partition("=")[0].strip()}
+        elif k in ("data-toggle", "data-inc", "data-dec"):
+            keys.add(v.strip())
+    return keys
+
+
+def _reads(a: dict) -> tuple:
+    """The keys an element's data-show, data-current, and data-bind read."""
+    reads = tuple(_cond(a[k])[1] for k in ("data-show", "data-current") if a.get(k) is not None)
+    return reads + ((a["data-bind"].strip(),) if a.get("data-bind") is not None else ())
+
+
 class _Screens(HTMLParser):
-    """Every element of each screen template: its text, and the data-go of the element or its nearest ancestor."""
+    """Every element of each screen template, by (screen, surface); the attributes and the CSS of each frame template."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.screens: dict[str, list[tuple[str, str | None]]] = {}
-        self.screen: str | None = None
+        self.screens: dict[tuple[str, str], list[Element]] = {}
+        self.styles: dict[str, str] = {}
+        self.frames: dict[str, list[dict]] = {}  # the attributes of every element in each frame template
+        self.key: tuple[str, str] | None = None
+        self.surface: str | None = None
+        self.in_style = False
         self.stack: list[dict] = []
 
+    def _element(self, a: dict, text: list) -> Element:
+        shows = tuple(x["a"]["data-show"] for x in self.stack if x["a"].get("data-show") is not None)
+        return Element(
+            text=_norm("".join(t for t, _ in text) or a.get("aria-label") or ""), target=a.get("data-target"),
+            go=a.get("data-go"), effect=tuple((k, a[k]) for k in ACTIONS if k in a),
+            classes=tuple((a.get("class") or "").split()), shows=shows, reads=_reads(a), chunks=tuple(text))
+
     def handle_starttag(self, tag: str, attrs: list) -> None:
-        a = dict(attrs)
+        a = {k: (v if v is not None else "") for k, v in attrs}
         if tag == "template" and "data-screen" in a:
-            self.screen, self.stack = a.get("id") or "", []
-            self.screens[self.screen] = []
-        elif self.screen is not None and tag not in VOID:
-            self.stack.append({"go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None), "text": []})
+            self.key, self.stack = (a.get("data-screen") or "", a.get("data-surface") or ""), []
+            self.screens[self.key] = []
+        elif tag == "template" and "data-surface" in a:
+            self.surface = a["data-surface"] or ""
+            self.styles.setdefault(self.surface, "")
+            self.frames.setdefault(self.surface, [])
+        elif tag == "style" and (self.key or self.surface is not None):
+            self.in_style = True
+        elif self.key is not None and tag in VOID:
+            # A void element (an input, an image) has no end tag: record it now, inside its ancestors' conditions.
+            self.stack.append({"a": a, "text": []})
+            self.screens[self.key].append(self._element(a, []))
+            self.stack.pop()
+        elif self.key is not None:
+            self.stack.append({"a": a, "text": []})
+        elif self.surface is not None:
+            self.frames[self.surface].append(a)
 
     def handle_endtag(self, tag: str) -> None:
-        if self.screen is None:
-            return
-        if tag == "template":
-            self.screen = None
-        elif tag not in VOID and self.stack:
-            e = self.stack.pop()
-            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"]))
+        if tag == "style":
+            self.in_style = False
+        elif tag == "template":
+            self.key, self.surface = None, None
+        elif self.key is not None and tag not in VOID and self.stack:
+            e = self.stack[-1]
+            element = self._element(e["a"], e["text"])
+            self.stack.pop()
+            self.screens[self.key].append(element)
 
     def handle_data(self, data: str) -> None:
+        if self.in_style:
+            if self.surface is not None:
+                self.styles[self.surface] += data
+            elif self.key is not None:
+                self.styles.setdefault("screen:" + "/".join(self.key), "")
+                self.styles["screen:" + "/".join(self.key)] += data
+            return
+        conds = tuple(x["a"]["data-show"] for x in self.stack if x["a"].get("data-show") is not None)
         for e in self.stack:
-            e["text"].append(data)
+            e["text"].append((data, conds))
+
+
+def settings(html: str) -> dict | None:
+    """The PROTOTYPE settings of a prototype version; None when the block is missing or not JSON."""
+    m = re.search(r'<script id="prototype-settings">\s*const PROTOTYPE\s*=\s*(.*?);?\s*</script>', html, re.S)
+    try:
+        value = json.loads(m.group(1)) if m else None
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
 
 
 def walkthroughs(html: str) -> list | None:
@@ -107,43 +301,179 @@ def walkthroughs(html: str) -> list | None:
         return None
 
 
-def walk_problems(html: str) -> list[str]:
-    """Steps that do not fit the screens, the way the Personas view checks them."""
-    walks = walkthroughs(html)
-    if walks is None:
-        return ["the persona-walkthroughs block is missing or not JSON"]
+def _parse(html: str) -> _Screens:
     parser = _Screens()
     parser.feed(html)
-    screens = parser.screens
+    return parser
 
-    def find(screen: str, text: str) -> tuple[bool, str | None]:
-        want, elements = _norm(text), screens.get(screen, [])
-        pool = [e for e in elements if e[0] == want] or [e for e in elements if want in e[0]]
-        return (True, min(pool, key=lambda e: len(e[0]))[1]) if pool else (False, None)
+
+def _surface_ids(s: dict) -> list[str]:
+    return [v.get("id") for v in s.get("surfaces") or [] if isinstance(v, dict)]
+
+
+def walk_problems(html: str) -> list[str]:
+    """Steps that do not fit the screens of the persona's surface, the way the Personas view checks them."""
+    walks, s = walkthroughs(html), settings(html)
+    if walks is None:
+        return ["the persona-walkthroughs block is missing or not JSON"]
+    if s is None:
+        return ["the prototype-settings block is missing or not JSON"]
+    screens = _parse(html).screens
+    flow = {x.get("id") for x in s.get("flow") or [] if isinstance(x, dict)}
+    surfaces = _surface_ids(s)
+    primary = s.get("primarySurface") if s.get("primarySurface") in surfaces else (surfaces[0] if surfaces else "")
+
+    def visible(e: Element, state: dict) -> bool:
+        return all(_matches(c, state) for c in e.shows)
+
+    def find(elements: list[Element], text: str, state: dict) -> bool:
+        """Whether the screen shows the text in this state: only visible elements and their visible text."""
+        # without spaces, as the shell compares: a card's lines are separate elements with no space between them
+        want = re.sub(r"\s", "", _norm(text))
+        shown = [re.sub(r"\s", "", e.shown_text(state)) for e in elements if visible(e, state)]
+        return any(t == want for t in shown) or any(want in t for t in shown)
 
     problems = []
     for w in walks:
         steps = w.get("steps") or []
+        surface = (s.get("personaSurfaces") or {}).get(w.get("id"), primary)
+        if surface not in surfaces:
+            problems.append(f"{w.get('id')}: no surface {surface!r}")
+            continue
+        state = dict(s.get("state") or {})  # the state before each step, as the replay draws it
         for i, st in enumerate(steps):
             where, screen = f"{w.get('id')} step {i + 1}", st.get("screen", "")
             nxt = steps[i + 1].get("screen") if i + 1 < len(steps) else None
-            if screen not in screens:
-                problems.append(f"{where}: no screen {screen!r}")
+            if screen not in flow or (screen, surface) not in screens:
+                problems.append(f"{where}: no screen {screen!r} in {surface}")
                 continue
+            elements = screens[(screen, surface)]
             if st.get("mood") not in MOODS:
                 problems.append(f"{where}: mood {st.get('mood')!r}")
-            if st.get("look") and not find(screen, st["look"])[0]:
-                problems.append(f"{where}: {st['look']!r} is not on {screen}")
+            if "tap" in st:
+                problems.append(f"{where}: 'tap' is from the earlier shell; record the clicked element as 'target'")
+            if st.get("look") and not st.get("lookTarget") and not find(elements, st["look"], state):
+                problems.append(f"{where}: {st['look']!r} is not on {screen} in {surface}")
+            looked = [e for e in elements if st.get("lookTarget") and e.target == st["lookTarget"]]
+            looked.sort(key=lambda e: not visible(e, state))  # an id may appear once per state: take the shown one
+            if st.get("lookTarget") and not looked:
+                problems.append(f"{where}: no element {st['lookTarget']!r} on {screen} in {surface}")
+            elif looked and not visible(looked[0], state):
+                problems.append(f"{where}: {st['lookTarget']!r} is hidden at this step on {screen} in {surface}")
             goes_to = screen
-            if st.get("tap"):
-                found, go = find(screen, st["tap"])
-                if not found:
-                    problems.append(f"{where}: {st['tap']!r} is not on {screen}")
+            if st.get("target"):
+                hit = sorted((e for e in elements if e.target == st["target"]), key=lambda e: not visible(e, state))
+                if not hit:
+                    problems.append(f"{where}: no element {st['target']!r} on {screen} in {surface}")
                     continue
-                goes_to = go if go in screens else screen
+                if not visible(hit[0], state):
+                    problems.append(f"{where}: {st['target']!r} is hidden at this step on {screen} in {surface}")
+                _act(hit[0].effect, state)
+                goes_to = hit[0].go if hit[0].go in flow else screen
             if nxt is not None and nxt != goes_to:
                 problems.append(f"{where}: leads to {goes_to}, but the next step is on {nxt}")
     return problems
+
+
+def surface_problems(html: str, first: dict | None = None) -> tuple[list[str], list[str]]:
+    """What breaks the surface rules in one version, and notes that do not fail it.
+
+    Every surface has a template for every screen; every clickable element has a data-target; from each
+    screen every surface goes to the same screens; the test moment screen marks at least one element
+    in every surface; every persona walks a surface that exists; no CSS styles the class test-moment; a frame
+    template has no interactions; every template is for a screen in flow and a surface; every data-go leads to
+    a screen in flow; no condition reads a key that nothing sets; and the surfaces and which persona walks
+    which are those of v1 (``first``).
+    """
+    s = settings(html)
+    if s is None:
+        return ["the prototype-settings block is missing or not JSON"], []
+    parsed = _parse(html)
+    flow = [x.get("id") for x in s.get("flow") or [] if isinstance(x, dict)]
+    surfaces = _surface_ids(s)
+    problems, notes = [], []
+    if not flow:
+        problems.append("no screens in flow")
+    if not surfaces:
+        problems.append("no surfaces")
+    reserved = [v for v in surfaces if v in ("flow", "replay")]
+    if reserved:
+        problems.append("reserved surface id: " + ", ".join(reserved))
+    if s.get("primarySurface") not in surfaces:
+        problems.append(f"primary surface {s.get('primarySurface')!r} is not a surface")
+    missing_frames = [v for v in surfaces if v not in parsed.styles]
+    if missing_frames:
+        problems.append("no frame template: " + ", ".join(missing_frames))
+    stray_frames = [v for v in parsed.styles if not v.startswith("screen:") and v not in surfaces]
+    if stray_frames:
+        problems.append("frame template for a surface not in surfaces: " + ", ".join(stray_frames))
+    stray = [f"{sc}/{v}" for sc, v in parsed.screens if sc not in flow or v not in surfaces]
+    if stray:
+        problems.append("screen template for a screen not in flow or a surface not in surfaces: " + ", ".join(stray[:3]))
+    acting = sorted(v for v, attrs in parsed.frames.items() if any(k in a for a in attrs for k in ACTIONS))
+    if acting:
+        problems.append("frame template with data-go, data-set, data-toggle, data-inc, or data-dec "
+                        "(put interactions in the screens): " + ", ".join(acting))
+    for persona, v in (s.get("personaSurfaces") or {}).items():
+        if v not in surfaces:
+            problems.append(f"{persona} walks {v!r}, which is not a surface")
+    styled = sorted(k for k, css in parsed.styles.items() if "test-moment" in css)
+    if styled:
+        problems.append("CSS styles the reserved class test-moment: " + ", ".join(styled))
+    elements_all = [e for elements in parsed.screens.values() for e in elements]
+    # Per surface: a key a surface reads must be in state or set by a click in that surface's own screens.
+    for v in sorted({sv for _, sv in parsed.screens} | set(parsed.frames)):
+        own = [e for (_, sv), elements in parsed.screens.items() if sv == v for e in elements]
+        known = set(s.get("state") or {}) | {k for e in own for k in _set_keys(e.effect)}
+        reads = {k for e in own for k in e.reads} | {k for a in parsed.frames.get(v, []) for k in _reads(a)}
+        unset = sorted(reads - known)
+        if unset:
+            problems.append(f"in {v}, data-show, data-current, or data-bind reads a key that nothing in {v} sets: " + ", ".join(unset[:5]))
+    tm = (s.get("testMoment") or {}).get("screen")
+    if tm not in flow:
+        problems.append(f"test moment screen {tm!r} is not in flow")
+    for screen in flow:
+        goes: dict[str, set] = {}
+        for v in surfaces:
+            elements = parsed.screens.get((screen, v))
+            if elements is None:
+                problems.append(f"no {screen!r} screen in {v}")
+                continue
+            clickable = [e for e in elements if e.effect]
+            unnamed = [e.text or "(no text)" for e in clickable if not e.target]
+            if unnamed:
+                problems.append(f"{screen} in {v}: clickable without data-target: " + ", ".join(unnamed[:3]))
+            dangling = sorted({e.go for e in elements if e.go is not None and e.go not in flow})
+            if dangling:
+                problems.append(f"{screen} in {v}: data-go to a screen not in flow: " + ", ".join(dangling))
+            named = [e.target for e in elements if e.target]  # clickable or looked at: lookTarget names one element too
+            for t in sorted({t for t in named if named.count(t) > 1}):
+                copies = [e for e in elements if e.target == t]
+                pairs = [(a, b) for i, a in enumerate(copies) for b in copies[i + 1:]]
+                if any(not _exclusive(a.shows, b.shows) for a, b in pairs):
+                    problems.append(f"{screen} in {v}: the data-target {t!r} is on two elements that can show at once")
+            goes[v] = {e.go for e in elements if e.go is not None}
+            marked = any("test-moment" in e.classes for e in elements)
+            if screen == tm and not marked:
+                problems.append(f"{screen} in {v}: no class=\"test-moment\" element on the test moment screen")
+            elif screen != tm and marked:
+                notes.append(f"{screen} in {v} marks test-moment, but it is not the test moment screen")
+        # The surfaces share one flow: from each screen, every surface goes to the same screens. How a surface
+        # gets there (which elements, in which states) and what else its clicks change may differ.
+        every = set().union(*goes.values()) if goes else set()
+        differ = sorted(g for g in every if any(g not in x for x in goes.values()))
+        if differ:
+            where = "; ".join(f"{g} only from {', '.join(v for v, x in goes.items() if g in x)}" for g in differ[:3])
+            problems.append(f"{screen}: the surfaces do not go to the same screens ({where})")
+    problems += strings_problems(s)
+    if first is not None:
+        if (first.get("strings"), first.get("lang")) != (s.get("strings"), s.get("lang")):
+            problems.append("the shell's labels (strings or lang) differ from v1")
+        if _surface_ids(first) != surfaces:
+            problems.append("the surfaces differ from v1")
+        if (first.get("personaSurfaces") or {}) != (s.get("personaSurfaces") or {}):
+            problems.append("which persona walks which surface differs from v1")
+    return problems, notes
 
 
 def section(text: str, heading: str) -> str:
@@ -238,6 +568,12 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     checks.append(Check("D21", "Every persona's walk is recorded in the prototype and fits its screens",
                         bool(walked) and not unwalked and not bad_steps,
                         "; ".join((["not walked: " + ", ".join(unwalked)] if unwalked else []) + bad_steps[:3])))
+    first = settings(read(versions[0])) if versions else None
+    found = [(p.name, surface_problems(read(p), first)) for p in versions]
+    var_bad = [f"{name}: {x}" for name, (bad, _) in found for x in bad]
+    var_notes = [f"{name}: {x}" for name, (_, note) in found for x in note]
+    checks.append(Check("D22", "Every version keeps v1's surfaces, and every surface has the same screens and flow",
+                        bool(versions) and not var_bad, "; ".join(var_bad[:3] or var_notes[:2])))
     decision = read(d / "validate" / "decision.md").lower()
     checks.append(Check("D15", "Decision is commit, pivot, or park", bool(re.search(r"\*\*decision:\*\*\s*\**\s*(commit|pivot|park)", decision, re.I))))
     checks.append(gtm_check(workspace, d, decision))

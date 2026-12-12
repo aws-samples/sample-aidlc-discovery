@@ -324,10 +324,14 @@ class MethodContractTests(unittest.TestCase):
         for section in ("## The product", "## The team", "## The business metric", "## Ideas we already have", "## The data"):
             self.assertIn(section, page)
         self.assertIn("Which direction is good", page)  # setup never assumes the direction
+        for field in ("Where customers use it", "How it looks", "discovery/design/"):
+            self.assertIn(field, page)  # the prototype's surfaces and design come from the page
         self.assertIn("discovery/kickoff.md", page)
         entry = self.read("skills/aidlc-discovery/SKILL.md")
         self.assertIn("discovery/kickoff.md", entry)
         self.assertIn("templates/kickoff.md", entry)
+        for row in ("## Surfaces", "| Surface | Device | Who uses it | Design | Status |", "Design for every surface"):
+            self.assertIn(row, entry)
         self.assertNotIn("scenario", entry.lower())
         ja = self.read("facilitator/ja/kickoff.md")
         self.assertEqual(page.count("\n## "), ja.count("\n## "))  # the translation keeps every section
@@ -385,10 +389,36 @@ class PrototypeTemplateTests(unittest.TestCase):
                 self.assertNotRegex(text, r"(?:src|href)=[\"']https?://")
                 self.assertNotIn("innerHTML", text)
 
+    def test_compare_labels_are_all_listed(self) -> None:
+        text = self.html("prototype-compare.md")
+        labels = set(re.findall(r'^    "(\w+)": "', text.split("const STRINGS = {", 1)[1].split("};", 1)[0], re.M))
+        used = set(re.findall(r'\bt\("(\w+)"', text))
+        self.assertTrue(used)
+        self.assertEqual(set(), used - labels, "a label the compare page uses is not in STRINGS")
+        self.assertEqual(set(), labels - used, "a label in STRINGS is never used")
+
     def test_shell_provides_the_views(self) -> None:
         text = self.html("prototype-shell.md")
-        for needle in ('href="#/flow"', 'href="#/mobile"', 'href="#/desktop"', 'href="#/replay"', 'id="tm"', "data-screen", "data-test-moment"):
+        # The names the skill text and tests/e2e/checks.py rely on
+        for needle in ('href="#/flow"', 'href="#/replay"', 'id="tm"', "P.surfaces", "P.primarySurface", "P.personaSurfaces",
+                       "data-screen-slot", "data-target", "test-moment"):
             self.assertIn(needle, text)
+        # The earlier shell's fixed views and test moment attribute stay gone
+        for gone in ('href="#/mobile"', 'href="#/desktop"', "data-test-moment"):
+            self.assertNotIn(gone, text)
+
+    def test_presets_are_frame_templates_with_a_theme_block(self) -> None:
+        text = (self.REFS / "surface-presets.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"````html\n(.*?)````", text, re.S)
+        self.assertEqual(2, len(blocks))
+        for surface, block in zip(("mobile", "desktop"), blocks):
+            with self.subTest(preset=surface):
+                self.assertTrue(block.startswith(f'<template data-surface="{surface}" data-width="'))
+                self.assertEqual(1, block.count("data-screen-slot"))
+                self.assertEqual(1, block.count("<style data-theme></style>"))
+                self.assertNotRegex(block, r"(?:src|href|url)\s*[=(]\s*[\"']?https?://")
+                self.assertNotIn("<script", block)
+                self.assertNotIn("test-moment", block)
 
     def test_walkthroughs_start_empty_inside_the_edit_region(self) -> None:
         text = self.html("prototype-shell.md")

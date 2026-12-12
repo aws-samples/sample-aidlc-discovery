@@ -50,7 +50,6 @@
 - データ入力、ステータスの値: `production`、`signal-briefs`、`synthetic`、Complete、In progress、Not started、Deferred、Saved、Draft、Missing
 - 成果物テンプレートの見出し、値の前のラベル（`Verdict:`、`**Decision:**` など）、テンプレートが定める表の見出し、選択肢の値（`GREEN | AMBER | RED` など）
 - ファイル名、フォルダ名、パス、コマンド
-- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）、ジャーニーページ（Discovery journey、Now）
 
 書き方の規則:
 
@@ -393,11 +392,17 @@ adoption and success table（導入と成功の表）は、3.0.0 までの版の
 
 | 原文 | 表記 | メモ |
 |------|------|------|
-| clickable prototype | 操作できるプロトタイプ | 画面をタップやクリックで移動できる試作品。「prototype」だけのときは「プロトタイプ」 |
+| clickable prototype | 操作できるプロトタイプ | 画面をクリックで移動できる試作品。「prototype」だけのときは「プロトタイプ」 |
 | screen plan | 画面構成案 | |
-| test moment | test moment | トグル「Show test moment」に合わせて英語。初出で（前提を検証する場面） |
-| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名は英語のまま |
-| Personas view / replay | Personas ビュー / 再生 | タブ名は英語のまま。各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する |
+| test moment | test moment | 英語のまま。初出で（前提を検証する場面）。日本語のプロトタイプでは、トグル「Show test moment」はシェルの文言として訳される |
+| Flow board / Flow view | Flow ボード / Flow ビュー | 主要な提供形態の枠で全画面を横に並べる。タブ名などシェルの文言は、プロジェクト言語が英語以外のとき、プロトタイプの設定 `strings` でその言語に訳される。訳はエージェントが決めるので、文書ではこの表記で呼ぶ |
+| surface | 提供形態 | プロダクトが顧客に提供する画面の種類と場所（例: スマホのアプリ、PC の Web サイト、空港のキオスク）。顧客はそれを device（端末）で使う。端末によって見た目が違えば別の提供形態にする。メールや電話窓口のように専用の画面がない提供形態は、プロトタイプでどのような画面として表すかを決める。プロトタイプでは、同じ画面とフローを提供形態ごとの見た目で示す。タブ名は、設定 `surfaces` の `label` をプロジェクト言語で表示する。`PROJECT.md` の Surfaces の表から作った提供形態は、表の名前を使う |
+| primary surface | 主要な提供形態 | Flow ビューで使う提供形態 |
+| device | 端末 | 顧客が提供形態を使う機器（スマートフォン、ノート PC など）。ペルソナの「Devices」の欄 |
+| frame template | 枠テンプレート | 提供形態ごとの、端末の枠と CSS |
+| screen template | 画面テンプレート | 1 つの画面の、1 つの提供形態での中身 |
+| preset | プリセット | リポジトリに用意した枠テンプレート。Mobile と Desktop |
+| Personas view / replay | Personas ビュー / 再生 | 各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する。タブ名やボタンの文言は、Flow board / Flow view と同じく `strings` で訳される。シェルが出す Replay check と Prototype check のメッセージは英語のまま |
 | click-through | 試用 | チームがプロトタイプを一通り操作して確かめること。動詞は「一通り操作してみる」。例: 「At your click-through, say only "Looks good."」は「試用では『よさそうです』とだけ言う」 |
 | persona critique | ペルソナによる講評 | 各ペルソナがプロトタイプを操作し、その立場から感想と使い始める見込みを述べること。成果物 `persona-critique.md` |
 | iteration / version | イテレーション / バージョン | v1、v2 はそのまま |

@@ -18,6 +18,20 @@
 - **Who pays, if not the users:** [such as "employers" or "the IT department"; or "the users"]
 - **Why now:** [what makes this the moment: a budget, a deadline, a competitor, a target; or "nothing special"]
 
+**Where customers use it, and how it looks**
+
+> One row for each way the product reaches its customers: the phone app, the website on a laptop, a kiosk in a shop, the screen in a car. If the website looks different on a phone and on a laptop, give each its own row. A way with no screen of its own, such as a phone line, an email, or a text message, can have a row too: the prototype then decides how to show it as a screen, such as the email in a mail app or the call as the menu the caller hears. The prototype gets one view for each row used by the people the idea it tests is for; a row only other people use is left out, with the reason.
+>
+> "How it looks" points to the look the prototype should copy for that row, so it looks like your product and not like a generic app. Links to Figma, a design system site, or a brand guide are fine. The assistant often cannot open a link that needs a sign-in, so we recommend you also save screenshots of the main screens, or exports of the design, in `discovery/design/`. Remove customer names and other personal data from screenshots first. A row with nothing gets the look of the other rows; with nothing anywhere, the prototype uses a plain, neutral look.
+>
+> Example: "The app, on a phone | most customers, on the sofa in the evening | screenshots in `discovery/design/app/`". "The website, on a laptop | some customers | none".
+
+| Where customers use it (and on which device) | Who uses it there | How it looks |
+|----------------------------------------------|-------------------|--------------|
+| | | |
+
+For all of them: [a design system or brand guide that covers every row; or "none"]
+
 ## The team
 
 > Who will be in the room, and what each person thinks the main problem is today. Ask each person, not only the product owner, and write their answer in their words, even when people disagree. Disagreement is useful: the data settles it.

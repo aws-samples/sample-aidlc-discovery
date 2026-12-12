@@ -184,7 +184,10 @@ The PRD features ranked P0, P1, P2, one line each.
 ## 11. Prototype screens and user flows
 The chosen version (from `prototype/versions.md`), each screen as text (purpose,
 main elements, actions), then the core flow as numbered steps, from the
-prototype notes, and one line on how the versions evolved. Note an in-codebase prototype
+prototype notes, and one line on how the versions evolved. The screens are described
+once: every surface has them and the same flow. Then list the surfaces from the prototype notes
+(each one, preset or generated and from what, for whom, which is primary, and what differs from the others, as the notes split it: the sample it shows, and
+any feature only it has), and which persona walked which. Note an in-codebase prototype
 branch if one exists, and that it is disposable.
 
 ## 12. Current product

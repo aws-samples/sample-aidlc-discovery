@@ -35,7 +35,7 @@ Save each persona as its own file, `discovery/[project]/working-backwards/person
 
 ## Context & Environment
 - **Usage Context:** [When and where]
-- **Devices:** [List]
+- **Devices:** [device]: [the surface, as named in the Surfaces table of PROJECT.md]; [the same pair for each other device the person uses the product on]
 - **Time Pressure:** [How much time the person has]
 - **Influencers:** [Who influences their decisions]
 

@@ -6,7 +6,7 @@
 python3 -m unittest discover tests
 ```
 
-They check the skills, the bundle that `scripts/build.py` produces, the samples and their generators, and the end-to-end checks themselves on a synthetic workspace. CI runs them on every push.
+They check the skills, the bundle that `scripts/build.py` produces, the samples and their generators, and the end-to-end checks themselves on a synthetic workspace, including, with node installed, that the checks read a prototype's conditions and clicks as its shell does. CI runs them on every push.
 
 ## Build comparison (free, when the build changes)
 
@@ -51,9 +51,11 @@ Measured cost per sample: the `workshop`, `mismatch`, and `missing-prd` legs tog
 
 Checks:
 
-- **D (mechanics):** required artifacts, the brief's 15 sections, links, no emails or CRM identifiers, `.gitignore`, no scripts, prototypes built from the shell, versions logged, the critique in `prototype/`, every persona's walk recorded in the prototype and fitting its screens, the decision, the optional go-to-market plan only when the `gtm` key and the decision call for it, team expectations written before the analysis, `next-steps.md` with its Now, Next, Later roadmap.
+- **D (mechanics):** required artifacts, the brief's 15 sections, links, no emails or CRM identifiers, `.gitignore`, no scripts, prototypes built from the shell, versions logged, the critique in `prototype/`, every persona's walk recorded in the prototype and fitting the screens of their surface (each clicked element shown in the state the earlier clicks set), every version keeping v1's surfaces with every screen in every surface and the same places to go from each screen, no id on two elements that can show at once, the shell's labels translated when the prototype's language is not English, no clicks in a frame template, no link to a screen outside the flow, no condition on a key that nothing in its surface sets, the decision, the optional go-to-market plan only when the `gtm` key and the decision call for it, team expectations written before the analysis, `next-steps.md` with its Now, Next, Later roadmap.
 - **O (outcome):** graded against the `expectations` block in `facilitator/<sample>.md`: the top signal, the distractor failing the gate, and the use case taken forward. For samples with telemetry, also the Say and do table (O04), the telemetry trap not ranked first (O05), a telemetry-only signal (O06), and the feasibility evidence from telemetry (O07). Alternative phrasings are separated by `|`.
 - **N (negative)** and **T (team)**, for those legs.
+
+The D checks grade versions built from the current shell. A working folder that still holds versions built from an earlier shell fails D11, and, for the shell that recorded walks with `tap`, D21 and D22 too.
 
 Each run writes `.e2e/<timestamp>/` with every workspace, transcript, and cost, plus `report.md`. Calls are billed to the AWS account the Claude Code CLI uses, and `--budget-usd` caps every call.
 

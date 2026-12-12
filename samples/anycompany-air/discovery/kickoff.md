@@ -10,6 +10,15 @@ Filled in by the AnyCompany Air digital team before the Discovery workshop. AnyC
 - **Who pays, if not the users:** for corporate travel, about 40 companies on annual contracts, a third of revenue, managed by the corporate account team. Their travellers book through their company's travel agency or directly.
 - **Why now:** the digital team has budget for one significant improvement next half-year.
 
+**Where customers use it, and how it looks**
+
+| Where customers use it (and on which device) | Who uses it there | How it looks |
+|----------------------------------------------|-------------------|--------------|
+| The app, on a phone | Frequent flyers, and leisure travellers managing their trips | none |
+| The website, on a computer | Leisure travellers booking, and corporate travellers who book directly | none |
+
+For all of them: none
+
 ## The team
 
 | Role | What they believe the main problem is |

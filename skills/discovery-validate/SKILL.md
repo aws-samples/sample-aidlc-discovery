@@ -43,7 +43,7 @@ Validate answers: what could make this fail, and how will we know it worked? The
 - **Validate**: The prototype and the persona critique exist
 - **On failure**: If the persona critique is missing, ask **discovery-prototype** to finish its critique and iteration first; the critique is the main evidence for the first two risks
 
-Then re-walk the iterated prototype with the primary personas, only for the findings the iteration changed: did the change fix it? Keep it short, and record it in the risk review. Record each re-walk in the iterated version's `persona-walkthroughs` block too, in the format its comment shows, so the team can watch in the Personas view whether the fix worked. The critique judged the first build; Validate judges the one the team will hand off.
+Then re-walk the iterated prototype with the primary personas, each in their own surface (`personaSurfaces`), only for the findings the iteration changed: did the change fix it? Also re-walk where `notes.md` lists a change of look that touched a critique finding. Keep it short, and record it in the risk review. Record each re-walk in the iterated version's `persona-walkthroughs` block too, in the format its comment shows (`target` is the `data-target` of the element clicked), so the team can watch in the Personas view whether the fix worked. The critique judged the first build; Validate judges the one the team will hand off.
 
 ### Step 2: Four risks
 - **Mode**: `agentic`
@@ -55,7 +55,7 @@ Then re-walk the iterated prototype with the primary personas, only for the find
 | Risk | The question | Main evidence |
 |------|--------------|---------------|
 | **Valuable** | Will customers want it enough to change what they do today? | The critique's pain and switching answers; the signals' frequency and severity |
-| **Usable** | Can each persona complete the core flow without help? | The critique's walk-through and the re-walk of the iterated version |
+| **Usable** | Can each persona complete the core flow without help? | The critique's walk-through and the re-walk of the iterated version, judged per surface: a persona may get stuck in one surface and not in another |
 | **Feasible** | Is there a known path to build it with the team's data, product, and platform? | The engineering lead; the PRD's dependencies. Name unknowns, not an architecture |
 | **Viable** | Does it work for the business? | The viability check below, with an owner role for each area |
 

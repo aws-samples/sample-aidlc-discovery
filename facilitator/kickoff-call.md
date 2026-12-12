@@ -54,6 +54,8 @@ Your goal is a filled-in page, in the team's words, and no surprises on the day.
 **Ask:**
 - "In one sentence, what does the product do, and for whom?"
 - "Who are the main groups of users? Roughly what share is each?"
+- "On which screens do customers use it, and on which devices? A phone app, the website on a laptop, a kiosk?"
+- "Do you have screenshots of the product, a design system, or Figma files we can work from? Screenshots in `discovery/design/` work best."
 - "Does someone else pay for it, such as an employer or a buyer in another team?"
 - "Why now? Is there a budget, a deadline, or a target behind this?"
 

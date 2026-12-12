@@ -10,6 +10,15 @@ Filled in by the AnyCompany Health digital team before the Discovery workshop. A
 - **Who pays, if not the users:** the employer groups, which brokers sell and service. The HR account team reviews the largest 180 each year.
 - **Why now:** the app has a 2.9-star rating, and the director of digital member experience has asked for budget to rebuild it.
 
+**Where customers use it, and how it looks**
+
+| Where customers use it (and on which device) | Who uses it there | How it looks |
+|----------------------------------------------|-------------------|--------------|
+| The app, on a phone | Members | none |
+| The web portal, on a computer | Members checking claims and finding doctors, and HR teams and brokers at their desks | none |
+
+For all of them: none
+
 ## The team
 
 | Role | What they believe the main problem is |
