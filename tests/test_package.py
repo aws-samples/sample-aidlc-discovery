@@ -374,6 +374,13 @@ class PrototypeTemplateTests(unittest.TestCase):
         self.assertEqual(1, len(blocks), f"{name} must hold exactly one HTML code block")
         return blocks[0]
 
+    def test_the_compare_page_sandboxes_each_version(self) -> None:
+        text = self.html("prototype-compare.md")
+        sandbox, src = text.find('frame.setAttribute("sandbox", "allow-scripts")'), text.find("frame.src =")
+        self.assertNotEqual(-1, sandbox)
+        self.assertLess(sandbox, src, "set the sandbox before src, so the first load is sandboxed")
+        self.assertNotIn("allow-same-origin", text)
+
     def test_shells_have_one_edit_region_and_no_external_requests(self) -> None:
         for name in ("prototype-shell.md", "prototype-compare.md"):
             text = self.html(name)

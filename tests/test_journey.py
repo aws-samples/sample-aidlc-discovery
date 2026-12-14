@@ -72,6 +72,13 @@ class ShellTests(unittest.TestCase):
         found = re.search(r'^SHAPE = "([0-9a-f]{12})"$', UPDATE, re.M).group(1)
         self.assertEqual(expected, found, "the shell changed: set SHAPE in references/journey-app.md to " + expected)
 
+    def test_the_prototype_frame_is_sandboxed(self) -> None:
+        # A prototype's scripts must not reach the page, which holds every project file.
+        frames = re.findall(r'^.*el\("iframe".*$', SHELL, re.M)
+        self.assertEqual(1, len(frames))
+        self.assertIn('sandbox: "allow-scripts"', frames[0])
+        self.assertNotIn("allow-same-origin", SHELL)
+
     def test_shell_is_self_contained_and_empty(self) -> None:
         self.assertNotRegex(SHELL, r'<(script|link|img|iframe)[^>]+(src|href)="https?:')
         self.assertEqual("", DATA.search(SHELL).group(2))

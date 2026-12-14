@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Prototypes run in a sandbox.** The journey page and `compare.html` embed each prototype version in an iframe with `sandbox="allow-scripts"`. Before, the journey page's iframe shared the page's origin, so a script in a prototype could read every project file in the page's data, such as the customer quotes and the brief. The prototype now runs in its own origin, and works as before: its views, screens, and buttons need only its own scripts. A project already under way gets the new journey shell at its next update. Closes #37.
+
 ---
 
 ## [3.2.1] — 2026-12-11

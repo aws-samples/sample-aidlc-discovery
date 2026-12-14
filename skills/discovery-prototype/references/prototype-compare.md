@@ -69,7 +69,9 @@ const COMPARE = {
     const h = el("h2", "", v.version + (v.version === C.chosen ? " · chosen" : "")), link = el("a", "", "open alone");
     link.href = v.file + "#/flow"; link.target = "_blank";
     head.append(h, el("p", "", v.change), link);
-    const frame = el("iframe"); frame.title = v.version; frame.loading = "lazy"; frame.src = v.file + "#/flow";
+    const frame = el("iframe"); frame.title = v.version; frame.loading = "lazy";
+    frame.setAttribute("sandbox", "allow-scripts");  // before src: scripts only, in the version's own origin
+    frame.src = v.file + "#/flow";
     col.append(head, frame); grid.append(col);
     return { v, frame, link };
   });
