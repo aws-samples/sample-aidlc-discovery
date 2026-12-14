@@ -50,6 +50,7 @@
 - データ入力、ステータスの値: `production`、`signal-briefs`、`synthetic`、Complete、In progress、Not started、Deferred、Saved、Draft、Missing
 - 成果物テンプレートの見出し、値の前のラベル（`Verdict:`、`**Decision:**` など）、テンプレートが定める表の見出し、選択肢の値（`GREEN | AMBER | RED` など）
 - ファイル名、フォルダ名、パス、コマンド
+- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）
 
 書き方の規則:
 

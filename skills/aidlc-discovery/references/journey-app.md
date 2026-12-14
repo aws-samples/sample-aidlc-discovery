@@ -5,7 +5,7 @@ One page per project, `discovery/{{project}}/journey.html`, that the room can fo
 ## Create it once, after Setup
 
 <!--slot:journey-create-shell-->1. Load `references/journey-shell.md` with `file_read`, and save its HTML code block to `discovery/{{project}}/journey.html` with `file_write`, exactly as it is. Never retype it from memory, shorten it, or reformat it.<!--/slot-->
-2. Run the update below, with Now set to Setup, and `LANG` set to the project language as a language tag, such as `en` or `ja`. When the project language is not English, also set `STRINGS`: copy every key of `const STRINGS` in the shell and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Keep the phase names, the statuses, the evidence labels, and the decision values in English: they are not in `STRINGS`. Later updates leave both `None`, and keep these.
+2. Run the update below, with Now set to Setup, and `LANG` set to the project language as a language tag, such as `en` or `ja`. When the project language is not English, also set `STRINGS` in this same update, so the page never declares the language and still shows English labels: copy every key of `const STRINGS` in the shell and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Keep the phase names, the statuses, the evidence labels, and the decision values in English: they are not in `STRINGS`. Later updates leave both `None`, and keep these.
 <!--slot:journey-open-->3. Open `journey.html` with `open_in_session_tab`. Then tell<!--/slot--> the team in one line: "To put the journey on the room's screen, open `discovery/{{project}}/journey.html` from the working folder in a browser. Reload the page to see the latest step."
 
 ## Update it at every step
@@ -41,15 +41,15 @@ SHAPE = "283221aad982"
 DATA = re.compile(r'(<script id="journey-data" type="application/json">)(.*?)(</script>)', re.S)
 page_file = PROJECT / "journey.html"
 page = page_file.read_text(encoding="utf-8") if page_file.is_file() else ""
-last = json.loads(m.group(2)) if (m := DATA.search(page)) and m.group(2).strip() else {}  # the last update's labels
+try: last = json.loads(DATA.search(page).group(2))  # the last update's labels
+except (AttributeError, ValueError): last = {}  # no data, or broken data: start again
 shape = "\n".join(line.rstrip() for line in DATA.sub(r"\1\3", page).strip().splitlines())
 if hashlib.sha256(shape.encode()).hexdigest()[:12] != SHAPE:
     if not SHELL:
         raise SystemExit("journey.html is missing or is not the shell: copy the shell again")
     page = re.search(r"```html\n(.*)\n```", pathlib.Path(SHELL).read_text(encoding="utf-8"), re.S).group(1)
 stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-pm = PROJECT / "PROJECT.md"
-if pm.is_file():  # keep the Now line in PROJECT.md, so a new chat can resume at this step
+if (pm := PROJECT / "PROJECT.md").is_file():  # keep the Now line in PROJECT.md, so a new chat can resume at this step
     text, line = pm.read_text(encoding="utf-8"), f"Now: {NOW['phase']}, {NOW['step']}. Next: {NOW['next']}. Updated {stamp}."
     for where in (r"^Now: .*$", r"^Project language: .*$", r"^# .*$"):  # replace the line, or add it after one of these
         text, n = re.subn(where, lambda m: line if m.group(0).startswith("Now: ") else m.group(0) + "\n" + line, text, count=1, flags=re.M)

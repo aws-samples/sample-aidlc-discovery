@@ -173,6 +173,14 @@ class UpdateTests(unittest.TestCase):
         self.update()  # a later update leaves LANG and STRINGS at None
         self.assertEqual(("ja", labels), (self.data()["lang"], self.data()["strings"]))
 
+    def test_broken_data_is_written_again(self) -> None:
+        self.update()
+        page = self.page_file.read_text(encoding="utf-8")
+        self.page_file.write_text(DATA.sub(lambda m: m.group(1) + '{"project": "de' + m.group(3), page), encoding="utf-8")
+        result = self.update(shell=False)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(("demo", "en"), (self.data()["project"], self.data()["lang"]))
+
     def test_reads_only_the_project_artifacts(self) -> None:
         (self.project / "prototype").mkdir()
         for name in ("v1.html", "index.html", "compare.html"):

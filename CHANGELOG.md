@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **The journey page and the survey in the project language.** In a project language other than English, the journey page shows its headings and buttons in that language: the first update sets the language and the translated labels, and later updates keep them. Phase names, statuses, evidence labels, and decision values stay in English, as in the other artifacts. The survey's message after sending, and the language its page declares, follow the language of the questions. A project whose journey page was created before this version keeps English labels, because the labels are set only when the page is first created. Closes #35.
+
 ---
 
 ## [3.2.1] — 2026-12-11
