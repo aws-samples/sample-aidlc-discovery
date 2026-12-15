@@ -50,7 +50,6 @@
 - データ入力、ステータスの値: `production`、`signal-briefs`、`synthetic`、Complete、In progress、Not started、Deferred、Saved、Draft、Missing
 - 成果物テンプレートの見出し、値の前のラベル（`Verdict:`、`**Decision:**` など）、テンプレートが定める表の見出し、選択肢の値（`GREEN | AMBER | RED` など）
 - ファイル名、フォルダ名、パス、コマンド
-- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）、ジャーニーページ（Discovery journey、Now）
 
 書き方の規則:
 
@@ -193,8 +192,8 @@ P0、P1、P2（優先度）、p95（95 パーセンタイル）のように表�
 | Lunch / Break | 昼休み / 休憩 | |
 | checkpoint | チェックポイント | フェーズの終わりにスキルが止まる地点 |
 | progress board | 進捗ボード | |
-| journey page / journey app / the journey（`journey.html`） | ジャーニーページ | 初出で「ジャーニーページ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため |
-| Now banner | **Now** の欄 | ジャーニーページの、いまのステップと次のステップを示す欄 |
+| journey page / journey app / the journey（`journey.html`） | ジャーニーページ | 初出で「ジャーニーページ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため。ページの見出しやボタンの文言は、プロジェクト言語が英語以外のとき、ページのデータの `strings` で訳される。フェーズ名、状態、エビデンスラベル、意思決定の値は英語のまま（2 章） |
+| Now banner | **Now** の欄 | ジャーニーページの、いまのステップと次のステップを示す欄。日本語のページでは見出しが訳されるが、訳は実行ごとに変わりうるので、文書ではこの表記で呼ぶ |
 | follow-up（7-day など） | フォローアップ（7 日後など） | |
 | build | 開発 | 「the build starts from」は「開発の出発点になる」 |
 | project language | プロジェクト言語 | |
