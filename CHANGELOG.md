@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **The prototype's labels in the project language.** In a project language other than English, a prototype shows the tabs, buttons, and notes the shell draws around its screens, such as Flow, Mobile, Show test moment, and Play, in that language, and `compare.html` does the same. Each version sets its language in `lang` and translates the shell's labels in `strings`; a later version keeps v1's language, and may correct a translation. The Replay check messages stay in English. Check D22 tests that each prototype page sets its language and translates every label, keeping each placeholder. A version built before this one keeps its English labels. Closes #39, part of #33.
+
 ---
 
 ## [3.2.1] — 2026-12-11

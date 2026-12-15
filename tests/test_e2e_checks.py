@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 import tempfile
 import time
@@ -212,6 +214,49 @@ class ChecksTests(unittest.TestCase):
                 v1.write_text(good.replace(old, new), encoding="utf-8")
                 self.assertIn(expected, " ".join(checks.walk_problems(v1.read_text(encoding="utf-8"))))
                 self.assertIn("D21", self.failed())
+
+    def test_the_shell_labels_are_all_listed_and_used(self) -> None:
+        for ref in (checks.SHELL_REF, checks.COMPARE_REF):
+            with self.subTest(ref.name):
+                labels, shell = checks.shell_strings(ref), checks.shell_html(ref)
+                used = set(re.findall(r'\bt\("(\w+)"', shell))
+                self.assertTrue(used)
+                self.assertEqual(set(), used - set(labels), "a label the page uses is not in STRINGS")
+                self.assertEqual(set(), set(labels) - used, "a label in STRINGS is never used")
+
+    def test_translated_labels_must_be_whole_and_keep_the_language(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        labels = checks.shell_strings()
+        whole = {k: "訳 " + " ".join("{%s}" % n for n in sorted(checks._placeholders(v))) for k, v in labels.items()}
+
+        def ja(value: object, lang: str = "ja") -> str:
+            return good.replace('lang: "en",', f'lang: "{lang}",').replace("strings: {}", "strings: " + json.dumps(value, ensure_ascii=False))
+
+        self.assertEqual([], checks.label_problems(ja(whole), labels))
+        self.assertEqual([], checks.label_problems(ja({}, "en-GB"), labels))
+        cases = {"leaves out: back": ja({k: v for k, v in whole.items() if k != "back"}),
+                 "keys the shell does not have: extra": ja({**whole, "extra": "x"}),
+                 "changes the {placeholders} of: step": ja({**whole, "step": "ステップ {n}"}),
+                 "lang is ja, but strings is empty": ja({}),
+                 "strings is not JSON": good.replace("strings: {}", "strings: { back: '戻る' }"),
+                 "lang is missing": good.replace('lang: "en",', "")}
+        for expected, html in cases.items():
+            with self.subTest(expected):
+                self.assertIn(expected, " ".join(checks.label_problems(html, labels)))
+                v2.write_text(html, encoding="utf-8")
+                self.assertIn("D22", self.failed())
+        self.assertIn("lang is ja, but v1's is en", " ".join(checks.label_problems(ja(whole), labels, "en")))
+        fixed = {**whole, "back": "前へ"}  # a later version may fix a translation
+        self.assertEqual([], checks.label_problems(ja(fixed), labels, "ja"))
+
+    def test_the_compare_page_labels_are_checked(self) -> None:
+        compare = self.d / "prototype" / "compare.html"
+        page = checks.shell_html(checks.COMPARE_REF)
+        compare.write_text(page, encoding="utf-8")
+        self.assertNotIn("D22", self.failed())
+        compare.write_text(page.replace('lang: "en",', 'lang: "ja",'), encoding="utf-8")
+        self.assertIn("D22", self.failed())
 
     def test_a_persona_who_did_not_walk_fails(self) -> None:
         (self.d / "working-backwards" / "personas" / "lena.md").write_text("# Lena\n", encoding="utf-8")

@@ -1,6 +1,6 @@
 # Prototype compare page
 
-`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the `COMPARE` settings in the marked edit region near the end: one entry per version file, oldest first, and `chosen` once Validate picks a version.
+`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the `COMPARE` settings in the marked edit region near the end: one entry per version file, oldest first, `chosen` once Validate picks a version, and `lang` and `strings` as in the prototype's settings. In a project language other than English, `strings` translates every key of the page's `STRINGS` list, keeping each `{placeholder}`; write `flowTab`, `mobileTab`, and `desktopTab` as the prototype's `strings` translates them, so the page names the views as the prototype does.
 
 ````html
 <!doctype html>
@@ -52,7 +52,9 @@ const COMPARE = {
   versions: [
     { version: "v1", file: "v1.html", change: "First build from the screen plan" },
     { version: "v2", file: "v2.html", change: "What changed, and the finding behind it" }
-  ]
+  ],
+  lang: "en",   // the project language, as in the prototype's settings
+  strings: {}   // in a project language other than English: every key of STRINGS below, translated, as JSON
 };
 </script>
 <!-- ============================== EDIT ABOVE ============================== -->
@@ -61,12 +63,35 @@ const COMPARE = {
 (function () {
   const C = COMPARE, grid = document.getElementById("grid");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  document.title = `${C.product}: prototype versions`;
-  document.getElementById("title").textContent = `${C.product}: prototype versions`;
-  document.getElementById("meta").textContent = C.versions.length + " versions" + (C.chosen ? ` · chosen for the handoff: ${C.chosen}` : "");
+  // The page's own labels. COMPARE.strings replaces any of them, in the project language; {name} is filled in.
+  const STRINGS = {
+    "title": "{product}: prototype versions",
+    "versions": "{n} versions",
+    "chosenFor": "chosen for the handoff: {version}",
+    "chosen": "chosen",
+    "openAlone": "open alone",
+    "views": "View",
+    "flowTab": "Flow",
+    "mobileTab": "Mobile",
+    "desktopTab": "Desktop"
+  };
+  const t = (key, vars) => {
+    const own = C.strings && typeof C.strings[key] === "string" ? C.strings[key] : STRINGS[key];
+    return String(own == null ? key : own).replace(/\{(\w+)\}/g, (m, n) => (vars && vars[n] != null ? String(vars[n]) : m));
+  };
+  const views = document.querySelector(".views");
+  document.documentElement.lang = C.lang || "en";
+  document.title = t("title", { product: C.product });
+  document.getElementById("title").textContent = t("title", { product: C.product });
+  document.getElementById("meta").textContent = [t("versions", { n: C.versions.length })]
+    .concat(C.chosen ? [t("chosenFor", { version: C.chosen })] : []).join(" · ");
+  views.setAttribute("aria-label", t("views"));
+  views.querySelector('[data-view="flow"]').textContent = t("flowTab");
+  views.querySelector('[data-view="mobile"]').textContent = t("mobileTab");
+  views.querySelector('[data-view="desktop"]').textContent = t("desktopTab");
   const frames = C.versions.map((v) => {
     const col = el("section", "col" + (v.version === C.chosen ? " chosen" : "")), head = el("header");
-    const h = el("h2", "", v.version + (v.version === C.chosen ? " · chosen" : "")), link = el("a", "", "open alone");
+    const h = el("h2", "", v.version + (v.version === C.chosen ? " · " + t("chosen") : "")), link = el("a", "", t("openAlone"));
     link.href = v.file + "#/flow"; link.target = "_blank";
     head.append(h, el("p", "", v.change), link);
     const frame = el("iframe"); frame.title = v.version; frame.loading = "lazy"; frame.src = v.file + "#/flow";

@@ -54,7 +54,7 @@ Plan the core user flow as 4 to 8 screens: the entry point, the steps of the mai
 Build every version from the shell, never from scratch and never by editing an earlier version's layout:
 
 1. Load `references/prototype-shell.md` and `references/html-prototype.md` with `file_read`. The shell is the single HTML code block in `prototype-shell.md`; copy all of it.
-2. Write the new version as an exact copy of that code block, changing **only** the region between the `EDIT BELOW` and `EDIT ABOVE` markers: the `PROTOTYPE` settings (product, version, tagline, URL, clock, theme, test moment, starting state) and one `<template data-screen>` per planned screen, 4 to 8, plus an optional `<template data-desktop>` for a screen that needs its own wide layout. Leave `WALKTHROUGHS` empty: the persona critique fills it in.
+2. Write the new version as an exact copy of that code block, changing **only** the region between the `EDIT BELOW` and `EDIT ABOVE` markers: the `PROTOTYPE` settings (product, version, tagline, URL, clock, theme, test moment, starting state, the project language, and, in a project language other than English, the shell's labels translated) and one `<template data-screen>` per planned screen, 4 to 8, plus an optional `<template data-desktop>` for a screen that needs its own wide layout. Leave `WALKTHROUGHS` empty: the persona critique fills it in.
 3. Keep everything outside the markers exactly as it is in the shell. The shell already provides the Flow, Mobile, Desktop, and Personas views, the phone and browser frames, the routes (`#/flow`, `#/mobile/screen-id`, `#/desktop/screen-id`, `#/replay/persona-id/step`), steppers, the Show test moment toggle, and the persona replay. Those are what make it a professional prototype, so never remove or rebuild them.
 
 Put the design into the screens: the persona's real content, the states, one failure state, and the element under test marked with `class="test-moment"` on the screen that has `data-test-moment`. Adjust the look through `theme` (for example the accent color), not by editing the shell's styles.
@@ -94,7 +94,7 @@ Every build or iteration is a **new version file**. Never overwrite a version: t
 
 In `versions.md`, add one row per version: what changed, why (the critique finding, the team's reaction, or the request), and who asked. In `notes.md`, keep the screens, the core flow, and the test moment up to date for the current version. Handoff uses both for the brief's prototype section.
 
-Once there are two versions or more, write `prototype/compare.html` from `references/prototype-compare.md`, changing only its `COMPARE` list between the markers: one entry per version with its file and the change from `versions.md`, and `chosen` once Validate picks one. It shows the versions side by side on the Flow, Mobile, or Desktop view.
+Once there are two versions or more, write `prototype/compare.html` from `references/prototype-compare.md`, changing only its `COMPARE` list between the markers: one entry per version with its file and the change from `versions.md`, `chosen` once Validate picks one, and the language and labels as in the prototype. It shows the versions side by side on the Flow, Mobile, or Desktop view.
 
 ### Optional: In-codebase prototype
 When the working folder is the product's own repository and the harness can run code, the team can ask for a disposable prototype in the real product: follow `references/codebase-prototype.md`. It is never <!--only:quick-->offered in AWS Quick, and never <!--/only-->started without the team asking.

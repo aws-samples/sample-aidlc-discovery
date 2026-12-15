@@ -145,7 +145,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   <nav class="tabs" aria-label="Views">
     <a href="#/flow" data-view="flow">Flow</a><a href="#/mobile" data-view="mobile">Mobile</a><a href="#/desktop" data-view="desktop">Desktop</a><a href="#/replay" data-view="replay" id="tab-replay" hidden>Personas</a>
   </nav>
-  <label class="toggle"><input type="checkbox" id="tm"> Show test moment</label>
+  <label class="toggle"><input type="checkbox" id="tm"> <span id="tm-label">Show test moment</span></label>
 </header>
 <main>
   <section class="view" id="view-flow">
@@ -154,7 +154,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   </section>
   <section class="view" id="view-mobile"><div class="stage">
     <div class="phone"><div class="screen-area"><div class="notch"></div><div class="statusbar"><span class="clock"></span><span>●●● 5G ▮</span></div><div class="content live" id="mobile"></div><div class="home"></div></div></div>
-    <aside class="side"><h3>The flow</h3><ol id="steps-m"></ol><div class="tm-note"></div></aside>
+    <aside class="side"><h3 id="steps-title">The flow</h3><ol id="steps-m"></ol><div class="tm-note"></div></aside>
   </div></section>
   <section class="view" id="view-desktop">
     <div class="browser"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="url" id="url"></span></div>
@@ -169,7 +169,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
       <div class="rp-bubble" id="rp-bubble" aria-live="polite"></div>
       <div class="rp-controls"><button id="rp-prev">← Back</button><button id="rp-play">Play</button><button id="rp-next">Next →</button></div>
       <ol class="rp-steps" id="rp-steps"></ol>
-      <p class="small muted">A replay of the persona critique on the real screens. Synthetic personas, not customers.</p>
+      <p class="small muted" id="rp-note">A replay of the persona critique on the real screens. Synthetic personas, not customers.</p>
     </aside>
   </div></section>
 </main>
@@ -184,7 +184,10 @@ const PROTOTYPE = {
   clock: "9:41",
   theme: {},                 // optional token overrides, for example { "--accent": "#1f5fa8" }
   testMoment: "What the team wants to learn on the highlighted screen.",
-  state: { qty: 2 }          // starting values for steppers: data-inc / data-dec / data-bind
+  state: { qty: 2 },         // starting values for steppers: data-inc / data-dec / data-bind
+  lang: "en",                // the project language, as a language tag, such as "en" or "ja"
+  strings: {}                // in a project language other than English, the shell's labels: every key of
+                             // const STRINGS in the script below, translated, as JSON; keep each {placeholder}
 };
 </script>
 <!--
@@ -239,17 +242,75 @@ const WALKTHROUGHS = [];
   const fill = (target, tpl) => { target.replaceChildren(tpl.content.cloneNode(true)); bind(target); };
   const bind = (root) => root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = state[b.dataset.bind]));
 
-  document.title = `${P.product}: prototype ${P.version}`;
+  // The shell's own labels. PROTOTYPE.strings replaces any of them, in the project language;
+  // {name} is filled in. The Replay check messages stay in English.
+  const STRINGS = {
+    "title": "{product}: prototype {version}",
+    "meta": "{version} · prototype on fictional data",
+    "views": "Views",
+    "flowTab": "Flow",
+    "mobileTab": "Mobile",
+    "desktopTab": "Desktop",
+    "personasTab": "Personas",
+    "showTestMoment": "Show test moment",
+    "flowScreens": "{n} screens",
+    "flowTestMoment": "tick \"Show test moment\" to see what this prototype tests",
+    "flowPersonas": "open Personas to watch {n} personas walk through it",
+    "testMoment": "Test moment: {note}",
+    "screenList": "The flow",
+    "personas": "Personas",
+    "back": "← Back",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next →",
+    "moodOk": "Fine",
+    "moodHesitate": "Hesitates",
+    "moodStuck": "Stuck",
+    "moodGaveUp": "Gives up",
+    "dayOne": "Day one: {score}/10",
+    "stuckCount": "{n} stuck",
+    "neverStuck": "never stuck",
+    "step": "Step {n} of {total} · {screen}",
+    "say": "“{say}”",
+    "taps": "Taps “{label}”: {result}.",
+    "goesTo": "goes to {screen}",
+    "changesNumber": "changes the number",
+    "deadTap": "nothing happens, it is not linked to a screen",
+    "looksOnly": "Looks, does not tap.",
+    "stopsHere": "Stops here.",
+    "finding": "Finding {n} in the persona critique",
+    "stepTaps": "{n}. {screen}: taps “{label}”",
+    "stepLooks": "{n}. {screen}: looks at “{look}”",
+    "stepStops": "{n}. {screen}: stops",
+    "replayNote": "A replay of the persona critique on the real screens. Synthetic personas, not customers."
+  };
+  const t = (key, vars) => {
+    const own = P.strings && typeof P.strings[key] === "string" ? P.strings[key] : STRINGS[key];
+    return String(own == null ? key : own).replace(/\{(\w+)\}/g, (m, n) => (vars && vars[n] != null ? String(vars[n]) : m));
+  };
+
+  document.documentElement.lang = P.lang || "en";
+  document.title = t("title", { product: P.product, version: P.version });
   $("#theme").textContent = ":root{" + Object.entries(P.theme || {}).map(([k, v]) => `${k}:${v}`).join(";") + "}";
   $("#product").textContent = P.product;
-  $("#meta").textContent = `${P.version} · prototype on fictional data`;
+  $("#meta").textContent = t("meta", { version: P.version });
+  $(".tabs").setAttribute("aria-label", t("views"));
+  $('.tabs a[data-view="flow"]').textContent = t("flowTab");
+  $('.tabs a[data-view="mobile"]').textContent = t("mobileTab");
+  $('.tabs a[data-view="desktop"]').textContent = t("desktopTab");
+  $("#tab-replay").textContent = t("personasTab");
+  $("#tm-label").textContent = t("showTestMoment");
+  $("#steps-title").textContent = t("screenList");
+  $("#rp-people").setAttribute("aria-label", t("personas"));
+  $("#rp-prev").textContent = t("back"); $("#rp-next").textContent = t("next"); $("#rp-play").textContent = t("play");
+  $("#rp-note").textContent = t("replayNote");
   $("#flow-title").textContent = P.tagline;
   const W = typeof WALKTHROUGHS === "undefined" ? [] : WALKTHROUGHS;
   $("#tab-replay").hidden = !W.length;
-  $("#flow-sub").textContent = `${screens.length} screens · tick "Show test moment" to see what this prototype tests`
-    + (W.length ? ` · open Personas to watch ${W.length} personas walk through it` : "");
+  $("#flow-sub").textContent = [t("flowScreens", { n: screens.length }), t("flowTestMoment")]
+    .concat(W.length ? [t("flowPersonas", { n: W.length })] : []).join(" · ");
   $$(".clock").forEach((c) => (c.textContent = P.clock || "9:41"));
-  $$(".tm-note").forEach((n) => (n.textContent = "Test moment: " + P.testMoment));
+  $$(".tm-note").forEach((n) => (n.textContent = t("testMoment", { note: P.testMoment })));
 
   function phone(screen) {
     const p = el("div", "phone"), a = el("div", "screen-area"), bar = el("div", "statusbar"), c = el("div", "content");
@@ -282,7 +343,7 @@ const WALKTHROUGHS = [];
   }
 
   // Persona replay: each persona's walk through the flow, recorded by the persona critique.
-  const MOOD = { ok: ["Fine", "rp-ok"], hesitate: ["Hesitates", "rp-warn"], stuck: ["Stuck", "rp-bad"], "gave-up": ["Gives up", "rp-bad"] };
+  const MOOD = { ok: [t("moodOk"), "rp-ok"], hesitate: [t("moodHesitate"), "rp-warn"], stuck: [t("moodStuck"), "rp-bad"], "gave-up": [t("moodGaveUp"), "rp-bad"] };
   const mood = (m) => MOOD[m] || MOOD.ok;
   const title = (id) => (byId[id] || { title: id }).title;
   const norm = (t) => String(t || "").replace(/[“”"]/g, "").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
@@ -294,13 +355,13 @@ const WALKTHROUGHS = [];
     const pool = exact.length ? exact : all.filter((e) => norm(e.textContent).includes(want));
     return pool.find((e) => !pool.some((o) => o !== e && e.contains(o))) || null;
   }
-  function tapResult(t) {
-    const go = t.closest("[data-go]");
-    if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: `goes to ${title(go.dataset.go)}` };
-    if (t.closest("[data-inc], [data-dec]")) return { text: "changes the number" };
-    return { dead: true, text: "nothing happens, it is not linked to a screen" };
+  function tapResult(e) {
+    const go = e.closest("[data-go]");
+    if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: t("goesTo", { screen: title(go.dataset.go) }) };
+    if (e.closest("[data-inc], [data-dec]")) return { text: t("changesNumber") };
+    return { dead: true, text: t("deadTap") };
   }
-  function stopPlay() { clearInterval(timer); timer = null; $("#rp-play").textContent = "Play"; }
+  function stopPlay() { clearInterval(timer); timer = null; $("#rp-play").textContent = t("play"); }
   function showStep() {
     const w = W[rp.p], list = w.steps || [];
     rp.s = Math.min(Math.max(rp.s, 0), Math.max(list.length - 1, 0));
@@ -310,7 +371,7 @@ const WALKTHROUGHS = [];
       const b = el("button", "rp-person"), stops = (x.steps || []).filter((y) => y.mood === "stuck" || y.mood === "gave-up").length;
       b.dataset.rp = i; b.setAttribute("aria-pressed", String(i === rp.p));
       b.append(el("b", "", x.name), el("span", "small muted", x.role || ""),
-        el("span", "small", `Day one: ${x.score != null ? x.score : "–"}/10 · ${stops ? stops + " stuck" : "never stuck"}`));
+        el("span", "small", t("dayOne", { score: x.score != null ? x.score : "–" }) + " · " + (stops ? t("stuckCount", { n: stops }) : t("neverStuck"))));
       return b;
     }));
     const ph = phone(s); ph.classList.add("rp-phone", ring);
@@ -324,21 +385,21 @@ const WALKTHROUGHS = [];
     if (focus) c.scrollTop += focus.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 3;
 
     const meta = el("div", "rp-meta");
-    meta.append(el("span", "rp-mood", label), el("span", "small muted", `Step ${rp.s + 1} of ${list.length} · ${s.title}`));
-    const parts = [meta, el("p", "rp-say", st.say ? `“${st.say}”` : "")];
+    meta.append(el("span", "rp-mood", label), el("span", "small muted", t("step", { n: rp.s + 1, total: list.length, screen: s.title })));
+    const parts = [meta, el("p", "rp-say", st.say ? t("say", { say: st.say }) : "")];
     if (!byId[st.screen]) checks.push(`There is no screen “${st.screen}”.`);
     if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
     if (st.tap && !tap) checks.push(`“${st.tap}” is not on this screen.`);
     if (tap) {
       const r = tapResult(tap);
-      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), `Taps “${st.tap}”: ${r.text}.`));
+      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: st.tap, result: r.text })));
       if (next && r.to && next.screen !== r.to) checks.push(`This tap goes to ${title(r.to)}, but the next step is on ${title(next.screen)}.`);
       if (next && r.dead && next.screen !== s.id) checks.push(`This tap leads nowhere, but the next step is on ${title(next.screen)}.`);
     } else if (!st.tap) {
-      parts.push(el("div", "small rp-tap", next ? "Looks, does not tap." : "Stops here."));
+      parts.push(el("div", "small rp-tap", next ? t("looksOnly") : t("stopsHere")));
       if (next && next.screen !== s.id) checks.push(`Nothing is tapped, but the next step is on ${title(next.screen)}.`);
     }
-    if (st.finding) parts.push(el("div", "small rp-finding", `Finding ${st.finding} in the persona critique`));
+    if (st.finding) parts.push(el("div", "small rp-finding", t("finding", { n: st.finding })));
     if (checks.length) parts.push(el("div", "small rp-check", "Replay check: " + checks.join(" ")));
     $("#rp-bubble").className = "rp-bubble " + ring;
     $("#rp-bubble").replaceChildren(...parts);
@@ -346,7 +407,8 @@ const WALKTHROUGHS = [];
     $("#rp-steps").replaceChildren(...list.map((x, i) => {
       const li = el("li"), b = el("button", mood(x.mood)[1]);
       b.dataset.rpStep = i; if (i === rp.s) b.setAttribute("aria-current", "step");
-      b.append(el("span", "rp-dot"), el("span", "", `${i + 1}. ${title(x.screen)}: ${x.tap ? `taps “${x.tap}”` : x.look ? `looks at “${x.look}”` : "stops"}`));
+      b.append(el("span", "rp-dot"), el("span", "", x.tap ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: x.tap })
+        : x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
       li.append(b); return li;
     }));
     $("#rp-prev").disabled = rp.s === 0; $("#rp-next").disabled = rp.s >= list.length - 1;
@@ -358,7 +420,7 @@ const WALKTHROUGHS = [];
   $("#rp-play").addEventListener("click", () => {
     if (timer) return stopPlay();
     if (rp.s >= (W[rp.p].steps || []).length - 1) { rp.s = 0; showStep(); }
-    $("#rp-play").textContent = "Pause";
+    $("#rp-play").textContent = t("pause");
     timer = setInterval(() => (rp.s >= (W[rp.p].steps || []).length - 1 ? stopPlay() : stepBy(1)), 3500);
   });
   document.addEventListener("keydown", (e) => {

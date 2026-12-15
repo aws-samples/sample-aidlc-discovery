@@ -395,9 +395,9 @@ adoption and success table（導入と成功の表）は、3.0.0 までの版の
 |------|------|------|
 | clickable prototype | 操作できるプロトタイプ | 画面をタップやクリックで移動できる試作品。「prototype」だけのときは「プロトタイプ」 |
 | screen plan | 画面構成案 | |
-| test moment | test moment | トグル「Show test moment」に合わせて英語。初出で（前提を検証する場面） |
-| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名は英語のまま |
-| Personas view / replay | Personas ビュー / 再生 | タブ名は英語のまま。各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する |
+| test moment | test moment | 英語のまま。初出で（前提を検証する場面）。日本語のプロトタイプでは、トグル「Show test moment」はシェルの文言として訳される |
+| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名などシェルの文言は、プロジェクト言語が英語以外のとき、プロトタイプの設定 `strings` でその言語に訳される。訳はエージェントが決めるので、文書ではこの表記で呼ぶ |
+| Personas view / replay | Personas ビュー / 再生 | 各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する。タブ名やボタンの文言は、Flow board と同じく `strings` で訳される。シェルが出す Replay check のメッセージは英語のまま |
 | click-through | 試用 | チームがプロトタイプを一通り操作して確かめること。動詞は「一通り操作してみる」。例: 「At your click-through, say only "Looks good."」は「試用では『よさそうです』とだけ言う」 |
 | persona critique | ペルソナによる講評 | 各ペルソナがプロトタイプを操作し、その立場から感想と使い始める見込みを述べること。成果物 `persona-critique.md` |
 | iteration / version | イテレーション / バージョン | v1、v2 はそのまま |
