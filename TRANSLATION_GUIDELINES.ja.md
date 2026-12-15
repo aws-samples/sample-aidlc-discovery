@@ -50,7 +50,6 @@
 - データ入力、ステータスの値: `production`、`signal-briefs`、`synthetic`、Complete、In progress、Not started、Deferred、Saved、Draft、Missing
 - 成果物テンプレートの見出し、値の前のラベル（`Verdict:`、`**Decision:**` など）、テンプレートが定める表の見出し、選択肢の値（`GREEN | AMBER | RED` など）
 - ファイル名、フォルダ名、パス、コマンド
-- 固定の UI 文字列: プロトタイプのシェル（Flow、Mobile、Desktop、Personas、Show test moment）、ジャーニーページ（Discovery journey、Now）
 
 書き方の規則:
 
@@ -193,8 +192,8 @@ P0、P1、P2（優先度）、p95（95 パーセンタイル）のように表�
 | Lunch / Break | 昼休み / 休憩 | |
 | checkpoint | チェックポイント | フェーズの終わりにスキルが止まる地点 |
 | progress board | 進捗ボード | |
-| journey page / journey app / the journey（`journey.html`） | ジャーニーページ | 初出で「ジャーニーページ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため |
-| Now banner | **Now** の欄 | ジャーニーページの、いまのステップと次のステップを示す欄 |
+| journey page / journey app / the journey（`journey.html`） | ジャーニーページ | 初出で「ジャーニーページ（`journey.html`）」。「ジャーニー」だけで書かない。カスタマージャーニーやテレメトリーのジャーニーと区別するため。ページの見出しやボタンの文言は、プロジェクト言語が英語以外のとき、ページのデータの `strings` で訳される。フェーズ名、状態、エビデンスラベル、意思決定の値は英語のまま（2 章） |
+| Now banner | **Now** の欄 | ジャーニーページの、いまのステップと次のステップを示す欄。日本語のページでは見出しが訳されるが、訳は実行ごとに変わりうるので、文書ではこの表記で呼ぶ |
 | follow-up（7-day など） | フォローアップ（7 日後など） | |
 | build | 開発 | 「the build starts from」は「開発の出発点になる」 |
 | project language | プロジェクト言語 | |
@@ -395,9 +394,9 @@ adoption and success table（導入と成功の表）は、3.0.0 までの版の
 |------|------|------|
 | clickable prototype | 操作できるプロトタイプ | 画面をタップやクリックで移動できる試作品。「prototype」だけのときは「プロトタイプ」 |
 | screen plan | 画面構成案 | |
-| test moment | test moment | トグル「Show test moment」に合わせて英語。初出で（前提を検証する場面） |
-| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名は英語のまま |
-| Personas view / replay | Personas ビュー / 再生 | タブ名は英語のまま。各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する |
+| test moment | test moment | 英語のまま。初出で（前提を検証する場面）。日本語のプロトタイプでは、トグル「Show test moment」はシェルの文言として訳される |
+| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名などシェルの文言は、プロジェクト言語が英語以外のとき、プロトタイプの設定 `strings` でその言語に訳される。訳はエージェントが決めるので、文書ではこの表記で呼ぶ |
+| Personas view / replay | Personas ビュー / 再生 | 各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する。タブ名やボタンの文言は、Flow board と同じく `strings` で訳される。シェルが出す Replay check のメッセージは英語のまま |
 | click-through | 試用 | チームがプロトタイプを一通り操作して確かめること。動詞は「一通り操作してみる」。例: 「At your click-through, say only "Looks good."」は「試用では『よさそうです』とだけ言う」 |
 | persona critique | ペルソナによる講評 | 各ペルソナがプロトタイプを操作し、その立場から感想と使い始める見込みを述べること。成果物 `persona-critique.md` |
 | iteration / version | イテレーション / バージョン | v1、v2 はそのまま |

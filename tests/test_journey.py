@@ -89,9 +89,20 @@ class ShellTests(unittest.TestCase):
         for gone in ("location.reload", "setInterval", "fetch("):
             self.assertNotIn(gone, SHELL)
 
+    def test_every_label_is_listed_and_used(self) -> None:
+        block = re.search(r"const STRINGS = (\{.*?\n  \});", SHELL, re.S)
+        listed, code = set(json.loads(block.group(1))), SHELL.replace(block.group(0), "")
+        phases = re.search(r"const PHASES = \[(.*?)\n  \];", SHELL, re.S).group(1)
+        used = set(re.findall(r'\bt\("([\w-]+)"', code))
+        used |= {k for k in listed if f'"{k}"' in code} | {"question." + pid for pid in re.findall(r'^    \["([a-z-]+)", "', phases, re.M)}
+        self.assertEqual(set(), used - listed, "a label the page uses is not in STRINGS")
+        self.assertEqual(set(), listed - used, "a label in STRINGS is never used")
+        self.assertIn('t("question." + p.id)', code)
+
     def test_update_script_is_short(self) -> None:
-        # The assistant types it at every step in AWS Quick: keep it small.
-        self.assertLessEqual(len(UPDATE.splitlines()), 36)
+        # The assistant types it at every step in AWS Quick, so what it costs is the characters, not
+        # the lines: write readable lines, and keep the whole script small. 2,800 leaves some room.
+        self.assertLessEqual(len(UPDATE), 2800, f"the update script is {len(UPDATE)} characters: make it shorter")
 
     @unittest.skipUnless(NODE, "node not installed")
     def test_app_script_compiles(self) -> None:
@@ -159,6 +170,24 @@ class UpdateTests(unittest.TestCase):
         self.page_file.write_text(SHELL.replace("var(--nav)", "var(--navy)", 1), encoding="utf-8")
         self.assertNotEqual(0, self.update(shell=False).returncode)
         self.assertEqual(0, self.update().returncode)  # with the shell path, it writes a fresh copy
+
+    def test_the_first_update_sets_the_labels_and_later_ones_keep_them(self) -> None:
+        self.update()
+        self.assertEqual(("en", {}), (self.data()["lang"], self.data()["strings"]))
+        labels = {"now": "いま", "next": "次: {next}"}
+        code = lambda: UPDATE.replace("LANG = None", 'LANG = "ja"').replace("STRINGS = None", "STRINGS = " + json.dumps(labels, ensure_ascii=False))
+        first = code().replace('pathlib.Path("discovery/[project]")', f"pathlib.Path({str(self.project)!r})")
+        self.assertEqual(0, subprocess.run([sys.executable, "-c", first], capture_output=True, text=True).returncode)
+        self.update()  # a later update leaves LANG and STRINGS at None
+        self.assertEqual(("ja", labels), (self.data()["lang"], self.data()["strings"]))
+
+    def test_broken_data_is_written_again(self) -> None:
+        self.update()
+        page = self.page_file.read_text(encoding="utf-8")
+        self.page_file.write_text(DATA.sub(lambda m: m.group(1) + '{"project": "de' + m.group(3), page), encoding="utf-8")
+        result = self.update(shell=False)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(("demo", "en"), (self.data()["project"], self.data()["lang"]))
 
     def test_reads_only_the_project_artifacts(self) -> None:
         (self.project / "prototype").mkdir()

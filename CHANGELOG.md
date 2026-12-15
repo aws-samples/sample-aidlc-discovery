@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **The journey page and the survey in the project language.** In a project language other than English, the journey page shows its headings and buttons in that language: the first update sets the language and the translated labels, and later updates keep them. Phase names, statuses, evidence labels, and decision values stay in English, as in the other artifacts. The survey's message after sending, and the language its page declares, follow the language of the questions. A project whose journey page was created before this version keeps English labels, because the labels are set only when the page is first created. Closes #35.
+- **The prototype's labels in the project language.** In a project language other than English, a prototype shows the tabs, buttons, and notes the shell draws around its screens, such as Flow, Mobile, Show test moment, and Play, in that language, and `compare.html` does the same. Each version sets its language in `lang` and translates the shell's labels in `strings`; a later version keeps v1's language, and may correct a translation. The Replay check messages stay in English. Check D22 tests that each prototype page sets its language and translates every label, keeping each placeholder. A version built before this one keeps its English labels. Closes #39, part of #33.
+
 ### Fixed
 
 - **Prototypes run in a sandbox.** The journey page and `compare.html` embed each prototype version in an iframe with `sandbox="allow-scripts"`. Before, the journey page's iframe shared the page's origin, so a script in a prototype could read every project file in the page's data, such as the customer quotes and the brief. The prototype now runs in its own origin, and works as before: its views, screens, and buttons need only its own scripts. A project already under way gets the new journey shell at its next update. Closes #37.

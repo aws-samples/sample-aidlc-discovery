@@ -170,13 +170,14 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
 (function () {
   /* collect:begin */
   // Reading the project: the page renders the raw files itself.
+  // Each phase: its folder, its name, and the files it writes. Its question is in STRINGS.
   const PHASES = [
-    ["signals", "Signals", "What are customers telling us?", ["team-expectations.md", "signal-summary.md", "hypotheses.md"]],
-    ["working-backwards", "Working Backwards", "Which problem first, for whom, and how would we announce it?",
+    ["signals", "Signals", ["team-expectations.md", "signal-summary.md", "hypotheses.md"]],
+    ["working-backwards", "Working Backwards",
       ["personas/", "use-case-scoring.md", "working-backwards.md", "feature-description.md", "prfaq.md", "prd.md", "riskiest-assumption.md"]],
-    ["prototype", "Prototype", "What would it look like?", ["notes.md", "persona-critique.md", "versions.md"]],
-    ["validate", "Validate", "What could make it fail, and how will we know it worked?", ["risk-review.md", "prioritization.md", "decision.md"]],
-    ["handoff", "Handoff", "What does the build start from?", ["discovery-brief.md", "next-steps.md"]],
+    ["prototype", "Prototype", ["notes.md", "persona-critique.md", "versions.md"]],
+    ["validate", "Validate", ["risk-review.md", "prioritization.md", "decision.md"]],
+    ["handoff", "Handoff", ["discovery-brief.md", "next-steps.md"]],
   ];
   const STATUSES = ["Complete", "In progress", "Not started", "Deferred"];
   const KEY = { "Known": "known", "Assumed": "assumed", "Needs evidence": "needs" };
@@ -370,7 +371,7 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
   function collect(raw) {
     const F = raw.files || {}, pmd = F["PROJECT.md"] || "", board = phaseBoard(pmd), totals = { known: 0, assumed: 0, needs: 0 }, byPath = {};
     const names = Object.keys(F);
-    const phases = PHASES.map(([pid, name, question, expected]) => {
+    const phases = PHASES.map(([pid, name, expected]) => {
       const docs = [], seen = new Set(), paths = [];
       for (const e of expected) {
         if (e.endsWith("/")) {
@@ -392,7 +393,7 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
       const started = present.length > 0 || (pid === "prototype" && names.some((n) => /^prototype\/v\d[^/]*\.html$/.test(n)));
       let status = info.status || (docs.length && present.length === docs.length ? "Complete" : started ? "In progress" : "Not started");
       if (status === "Not started" && started) status = "In progress";
-      return { id: pid, name, question, status, key: info.key || "", docs };
+      return { id: pid, name, status, key: info.key || "", docs };
     });
     const num = (n) => +(stem(n).replace(/\D/g, "") || 0);
     const versions = names.filter((n) => /^prototype\/v\d[^/]*\.html$/.test(n)).sort((a, b) => num(a) - num(b));
@@ -419,6 +420,52 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
   }
   const D = collect(RAW);
   const $ = (s) => document.querySelector(s);
+  // The page's own labels. The data's "strings" replaces any of them, in the project language;
+  // {name} is filled in. Phase names, statuses, evidence labels, and decision values stay in English.
+  const STRINGS = {
+    "updated": "Updated {time}",
+    "now": "Now",
+    "next": "Next: {next}",
+    "demo": "Demonstration run on sample data",
+    "phases": "Discovery phases",
+    "all": "All",
+    "overview": "Overview",
+    "whereItStands": "Where it stands",
+    "question.signals": "What are customers telling us?",
+    "question.working-backwards": "Which problem first, for whom, and how would we announce it?",
+    "question.prototype": "What would it look like?",
+    "question.validate": "What could make it fail, and how will we know it worked?",
+    "question.handoff": "What does the build start from?",
+    "decision": "Decision: {value}.",
+    "decisionWith": "Decision: {value}, {line}.",
+    "conditions": "Conditions before the build",
+    "unattended": "Unattended run: the recommended decision is recorded, not confirmed by a team.",
+    "underWay": "{phase} is under way.",
+    "comesNext": "{phase} comes next.",
+    "allComplete": "All five phases are complete.",
+    "know": "What we know",
+    "dontKnow": "What we don't know",
+    "assume": "What we're assuming",
+    "claims": "How the claims in the documents are labelled",
+    "evidenceBar": "{known} Known, {assumed} Assumed, {needs} Needs evidence",
+    "clickable": "Clickable prototype",
+    "openPrototypeOne": "Open the prototype (1 version)",
+    "openPrototype": "Open the prototype ({n} versions)",
+    "documents": "Documents",
+    "notWritten": "{title} (not written yet)",
+    "missingDoc": "{path} has not been written yet. It is part of the {phase} phase; ask the assistant to run that step.",
+    "prototype": "Prototype",
+    "prototypeVersions": "Prototype versions",
+    "prototypeTitle": "Prototype {id}",
+    "current": "current"
+  };
+  const fill = (text, vars, wrap) => text.replace(/\{([\w.-]+)\}/g, (m, n) => (vars && vars[n] != null ? wrap(String(vars[n])) : m));
+  const own = (key) => (RAW.strings && typeof RAW.strings[key] === "string" ? RAW.strings[key] : STRINGS[key] == null ? key : STRINGS[key]);
+  const t = (key, vars) => fill(own(key), vars, (v) => v);
+  const escHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const th = (key, html) => fill(escHtml(own(key)), html, (v) => v);  // the label escaped, the values already HTML
+  const question = (p) => t("question." + p.id);
+  document.documentElement.lang = RAW.lang || "en";
   const el = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);
     Object.entries(attrs || {}).forEach(([k, v]) => (k === "html" ? (e.innerHTML = v) : k === "text" ? (e.textContent = v) : e.setAttribute(k, v)));
@@ -432,30 +479,31 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
     const total = ev ? ev.known + ev.assumed + ev.needs : 0;
     if (!total) return null;
     const b = el("div", { class: cls || "bar", role: "img",
-      "aria-label": `${ev.known} Known, ${ev.assumed} Assumed, ${ev.needs} Needs evidence` });
+      "aria-label": t("evidenceBar", ev) });
     ["known", "assumed", "needs"].forEach((k) => ev[k] && b.append(el("span", { class: k, style: `width:${(100 * ev[k]) / total}%` })));
     return b;
   };
 
   $("#title").textContent = D.title;
   document.title = D.title;
-  $("#updated").textContent = "Updated " + D.updated;
+  $("#updated").textContent = t("updated", { time: D.updated });
   if (D.now && (D.now.phase || D.now.step)) {
     const n = $("#now"); n.classList.add("on");
-    n.append(el("span", { class: "tag", text: "Now" }), el("span", { class: "where", text: [D.now.phase, D.now.step].filter(Boolean).join(" \u00b7 ") }));
+    n.append(el("span", { class: "tag", text: t("now") }), el("span", { class: "where", text: [D.now.phase, D.now.step].filter(Boolean).join(" \u00b7 ") }));
     if (D.now.doing) n.append(el("span", { class: "doing", text: D.now.doing }));
-    if (D.now.next) n.append(el("span", { class: "next", text: "Next: " + D.now.next }));
+    if (D.now.next) n.append(el("span", { class: "next", text: t("next", { next: D.now.next }) }));
   }
-  if (D.demo) $("#demo").replaceWith(el("span", { class: "demo", text: "Demonstration run on sample data" }));
+  if (D.demo) $("#demo").replaceWith(el("span", { class: "demo", text: t("demo") }));
   const product = D.facts.find((f) => /product/i.test(f.k));
   const cap = (h) => h.replace(/^([a-z])/, (c) => c.toUpperCase());
   D.facts.forEach((f) => (f.v = cap(f.v)));
   if (product) $("#product").innerHTML = product.v;
 
   const track = $("#track");
+  track.setAttribute("aria-label", t("phases"));
   track.append(el("button", { class: "station home", "data-view": "overview", "data-status": "Complete" },
-    el("span", { class: "dot", text: "All" }), el("span", { class: "name", text: "Overview" }),
-    el("span", { class: "status", text: "Where it stands" })));
+    el("span", { class: "dot", text: t("all") }), el("span", { class: "name", text: t("overview") }),
+    el("span", { class: "status", text: t("whereItStands") })));
   D.phases.forEach((p, i) => track.append(el("button", { class: "station", "data-view": p.id, "data-status": p.status },
     el("span", { class: "dot", text: String(i + 1) }), el("span", { class: "name", text: p.name }),
     el("span", { class: "status", text: p.status }), p.key ? el("span", { class: "key", text: p.key }) : null)));
@@ -471,29 +519,29 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
     const v = el("div", { class: "verdict" });
     if (D.decision && D.decision.value) {
       v.className += " decision-" + D.decision.value;
-      v.append(el("p", { class: "state", html: `Decision: <span class="word">${D.decision.value}</span>${D.decision.line ? ", " + D.decision.line.replace(/[.]$/, "") : ""}.` }));
+      v.append(el("p", { class: "state", html: th(D.decision.line ? "decisionWith" : "decision", { value: `<span class="word">${D.decision.value}</span>`, line: (D.decision.line || "").replace(/[.]$/, "") }) }));
       if (D.decision.why) v.append(el("p", { html: D.decision.why }));
       if (D.decision.conditions && D.decision.conditions.length) {
-        v.append(el("h3", { class: "cond", text: "Conditions before the build" }));
+        v.append(el("h3", { class: "cond", text: t("conditions") }));
         const ul = el("ul", { class: "cond" }); D.decision.conditions.forEach((c) => ul.append(el("li", { html: c }))); v.append(ul);
       }
-      if (D.decision.unattended) v.append(el("p", { class: "note", text: "Unattended run: the recommended decision is recorded, not confirmed by a team." }));
+      if (D.decision.unattended) v.append(el("p", { class: "note", text: t("unattended") }));
     } else if (current) {
-      v.append(el("p", { class: "state", text: `${current.name} ${current.status === "In progress" ? "is under way" : "comes next"}.` }));
-      v.append(el("p", { text: current.question }));
+      v.append(el("p", { class: "state", text: t(current.status === "In progress" ? "underWay" : "comesNext", { phase: current.name }) }));
+      v.append(el("p", { text: question(current) }));
     } else {
-      v.append(el("p", { class: "state", text: "All five phases are complete." }));
+      v.append(el("p", { class: "state", text: t("allComplete") }));
     }
     pane.append(v);
     if (D.carried && Object.keys(D.carried).length) {
       const L = el("div", { class: "ledger" });
-      [["know", "What we know", "var(--known)"], ["dont", "What we don't know", "var(--needs)"], ["assume", "What we're assuming", "var(--assumed)"]]
+      [["know", t("know"), "var(--known)"], ["dont", t("dontKnow"), "var(--needs)"], ["assume", t("assume"), "var(--assumed)"]]
         .forEach(([k, h, c]) => D.carried[k] && L.append(el("div", { style: `--k:${c}` }, el("h3", { text: h }), el("p", { html: D.carried[k] }))));
       pane.append(L);
     }
     const ev = D.evidence, total = ev.known + ev.assumed + ev.needs;
     if (total) {
-      const w = el("div", { class: "weight" }, el("h3", { text: "How the claims in the documents are labelled" }), bar(ev, "big"));
+      const w = el("div", { class: "weight" }, el("h3", { text: t("claims") }), bar(ev, "big"));
       const legend = el("div", { class: "legend" });
       [["known", "Known"], ["assumed", "Assumed"], ["needs", "Needs evidence"]].forEach(([k, n]) =>
         legend.append(el("span", { html: `<span class="ev ev-${k}">${n}</span> <b>${ev[k]}</b>` })));
@@ -507,18 +555,18 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
   }
 
   function rail(phase) {
-    const r = $("#rail"); r.replaceChildren(el("h2", { text: phase.name }), el("p", { class: "question", text: phase.question }));
+    const r = $("#rail"); r.replaceChildren(el("h2", { text: phase.name }), el("p", { class: "question", text: question(phase) }));
     if (phase.id === "prototype" && D.prototypes.length) {
-      r.append(el("p", { class: "sub", text: "Clickable prototype" }));
+      r.append(el("p", { class: "sub", text: t("clickable") }));
       r.append(el("ul", {}, el("li", {}, el("button", { "data-proto": (D.prototypes.find((p) => p.current) || D.prototypes.at(-1)).id,
         "aria-current": String(state.view === "prototype" && state.proto !== null) },
-        el("span", { class: "doc-title", text: `Open the prototype (${D.prototypes.length} version${D.prototypes.length > 1 ? "s" : ""})` })))));
-      r.append(el("p", { class: "sub", text: "Documents" }));
+        el("span", { class: "doc-title", text: D.prototypes.length > 1 ? t("openPrototype", { n: D.prototypes.length }) : t("openPrototypeOne") })))));
+      r.append(el("p", { class: "sub", text: t("documents") }));
     }
     const ul = el("ul");
     phase.docs.forEach((d) => ul.append(el("li", { class: d.status === "Missing" ? "missing" : "" },
       el("button", { "data-doc": d.path, "aria-current": String(state.doc === d.path) },
-        el("span", { class: "doc-title", text: d.status === "Missing" ? `${d.title} (not written yet)` : d.title }),
+        el("span", { class: "doc-title", text: d.status === "Missing" ? t("notWritten", { title: d.title }) : d.title }),
         el("span", { class: "doc-path", text: d.path }), bar(d.ev)))));
     r.append(ul);
   }
@@ -528,20 +576,20 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
     state.doc = path; state.proto = null;
     if (!d) return;
     if (d.status === "Missing") {
-      pane.replaceChildren(el("p", { class: "empty", text: `${d.path} has not been written yet. It is part of the ${D.phases.find((p) => p.id === d.phase).name} phase; ask the assistant to run that step.` }));
+      pane.replaceChildren(el("p", { class: "empty", text: t("missingDoc", { path: d.path, phase: D.phases.find((p) => p.id === d.phase).name }) }));
     } else pane.replaceChildren(el("article", { class: "doc", html: d.html }));
   }
 
   function showProto(id) {
     const pane = $("#pane"), p = D.prototypes.find((x) => x.id === id) || D.prototypes.at(-1);
     state.proto = p.id; state.doc = null;
-    const vs = el("div", { class: "versions", role: "group", "aria-label": "Prototype versions" });
+    const vs = el("div", { class: "versions", role: "group", "aria-label": t("prototypeVersions") });
     D.prototypes.forEach((x) => vs.append(el("button", { "data-proto": x.id, "aria-pressed": String(x.id === p.id) },
-      document.createTextNode(x.id), x.current ? el("span", { class: "cur", text: "current" }) : null)));
+      document.createTextNode(x.id), x.current ? el("span", { class: "cur", text: t("current") }) : null)));
     // Scripts only: the prototype runs in its own origin and cannot reach this page or its data.
-    const frame = el("iframe", { class: "proto", title: `Prototype ${p.id}`, sandbox: "allow-scripts" });
+    const frame = el("iframe", { class: "proto", title: t("prototypeTitle", { id: p.id }), sandbox: "allow-scripts" });
     frame.srcdoc = p.html;
-    pane.replaceChildren(el("div", { class: "proto-head" }, el("h1", { text: "Prototype" }), vs), frame);
+    pane.replaceChildren(el("div", { class: "proto-head" }, el("h1", { text: t("prototype") }), vs), frame);
   }
 
   function go(view, opts) {
