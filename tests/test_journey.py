@@ -83,8 +83,9 @@ class ShellTests(unittest.TestCase):
             self.assertNotIn(gone, SHELL)
 
     def test_update_script_is_short(self) -> None:
-        # The assistant types it at every step in AWS Quick: keep it small.
-        self.assertLessEqual(len(UPDATE.splitlines()), 36)
+        # The assistant types it at every step in AWS Quick, so what it costs is the characters, not
+        # the lines: write readable lines, and keep the whole script small. 2,800 leaves some room.
+        self.assertLessEqual(len(UPDATE), 2800, f"the update script is {len(UPDATE)} characters: make it shorter")
 
     @unittest.skipUnless(NODE, "node not installed")
     def test_app_script_compiles(self) -> None:
