@@ -251,6 +251,73 @@ def unsafe_problems(html: str) -> list[str]:
     return list(dict.fromkeys(parser.problems))
 
 
+FRAMES = ("mobile", "desktop")
+FRAME_CLICKS = ("data-go", "data-inc", "data-dec")
+
+
+class _Frames(HTMLParser):
+    """Each frame template of an edit region: its size, its slots, its clicks, and its CSS."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.frames: list[dict] = []
+        self.frame: dict | None = None
+        self.depth = 0
+        self.in_style = False
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        if tag == "template":
+            if self.frame is not None:
+                self.depth += 1
+            elif "data-frame" in a:
+                self.frame = {"id": a.get("data-frame") or "", "width": a.get("data-width"), "height": a.get("data-height"),
+                              "slots": 0, "clicks": [], "css": []}
+                self.frames.append(self.frame)
+            return
+        if self.frame is None:
+            return
+        if "data-screen-slot" in a:
+            self.frame["slots"] += 1
+        self.frame["clicks"] += [f"{n} on <{tag}>" for n in FRAME_CLICKS if n in a]
+        self.in_style = tag == "style"
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "template" and self.frame is not None:
+            if self.depth:
+                self.depth -= 1
+            else:
+                self.frame = None
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if self.frame is not None and self.in_style:
+            self.frame["css"].append(data)
+
+
+def frame_problems(html: str) -> list[str]:
+    """What is wrong with a version's frame templates, which the shell draws each screen in."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ["no single edit region"]
+    parser = _Frames()
+    parser.feed(html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)])
+    problems, ids = [], [f["id"] for f in parser.frames]
+    problems += [f"no {fid} frame template" for fid in FRAMES if fid not in ids]
+    problems += [f"{fid} has more than one frame template" for fid in FRAMES if ids.count(fid) > 1]
+    problems += [f"a frame template the shell does not use: {fid!r}" for fid in dict.fromkeys(ids) if fid not in FRAMES]
+    for f in parser.frames:
+        if f["id"] not in FRAMES:
+            continue
+        for side in ("width", "height"):
+            if not re.fullmatch(r"[1-9]\d*", (f[side] or "").strip()):
+                problems.append(f"the {f['id']} frame has no data-{side} in pixels")
+        if f["slots"] != 1:
+            problems.append(f"the {f['id']} frame has {f['slots']} data-screen-slot elements, not one")
+        problems += [f"the {f['id']} frame has {c}: clicks go in the screens" for c in f["clicks"][:3]]
+    return problems
+
+
 def section(text: str, heading: str) -> str:
     """The body of the first heading that starts with `heading` (after any numbering), else the first that contains it."""
     for prefix in (r"(?:\d+\.\s*)?", r"[^\n]*"):
@@ -334,6 +401,9 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     unsafe = [f"{p.name}: {x}" for p in versions for x in unsafe_problems(read(p))]
     checks.append(Check("D23", "Prototype versions load nothing from the web and run no script of their own",
                         bool(versions) and not unsafe, "; ".join(unsafe[:3])))
+    bad_frames = [f"{p.name}: {x}" for p in versions for x in frame_problems(read(p))]
+    checks.append(Check("D24", "Prototype versions have a Mobile and a Desktop frame template the shell can draw",
+                        bool(versions) and not bad_frames, "; ".join(bad_frames[:3])))
     index = read(proto / "index.html")
     checks.append(Check("D12", "index.html is one of the versions", any(index == read(p) for p in versions)))
     checks.append(Check("D13", "versions.md logs the versions", bool(versions) and all(p.stem in read(proto / "versions.md") for p in versions)))

@@ -222,6 +222,25 @@ class ChecksTests(unittest.TestCase):
                 v2.write_text(bad, encoding="utf-8")
                 self.assertIn("D23", self.failed())
 
+    def test_frame_templates_must_fit_the_shell(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        self.assertEqual([], checks.frame_problems(good))
+        desktop = '<template data-frame="desktop" data-width="1100" data-height="700">'
+        slot = '<div class="content" data-screen-slot></div><div class="home">'
+        cases = {"no desktop frame template": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
+                 "a frame template the shell does not use: 'laptop'": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
+                 "the desktop frame has no data-height in pixels": good.replace(desktop, desktop.replace(' data-height="700"', '')),
+                 "the mobile frame has 2 data-screen-slot elements, not one": good.replace(slot, '<div data-screen-slot></div>' + slot),
+                 "the mobile frame has 0 data-screen-slot elements, not one": good.replace(slot, slot.replace(" data-screen-slot", "")),
+                 "the mobile frame has data-go on <div>: clicks go in the screens": good.replace(slot, slot.replace("data-screen-slot", 'data-screen-slot data-go="start"'))}
+        for expected, html in cases.items():
+            with self.subTest(expected):
+                self.assertEqual(1, good.count(desktop))
+                self.assertIn(expected, checks.frame_problems(html))
+                v2.write_text(html, encoding="utf-8")
+                self.assertIn("D24", self.failed())
+
     def test_a_walk_that_does_not_fit_the_screens_fails(self) -> None:
         v1 = self.d / "prototype" / "v1.html"
         good = v1.read_text(encoding="utf-8")
