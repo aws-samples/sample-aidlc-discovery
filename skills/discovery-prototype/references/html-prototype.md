@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like a real product: a user flow of several screens, shown on a phone and in a desktop browser, that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
+Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like the team's real product: a user flow of several screens, shown on a phone and in a desktop browser, that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
 
 ## Start from the shell
 
@@ -31,7 +31,7 @@ A **Show test moment** toggle highlights the screen and element where the riskie
 
 The look of the screens lives in two **frame templates** in the edit region: `<template data-frame="mobile">`, the phone, and `<template data-frame="desktop">`, the browser window. Each holds the frame, the CSS every screen uses in that view, and one element with `data-screen-slot`, where the shell puts each screen. The shell draws each frame in a shadow root of its own: its CSS applies only inside the frame, it never changes the shell's top bar or tabs, and the shell's CSS never reaches it. Every view uses them: the Flow board and the persona replay show the Mobile frame, the Mobile and Desktop views their own.
 
-The shell comes with the **Mobile and Desktop presets** as its frame templates. With a preset:
+When the team gave a design, or the current-product map shows the product's look, write both frame templates from it with `frame-template.md`, even for a phone or a desktop browser, so the prototype looks like the team's product. Otherwise, keep the **Mobile and Desktop presets** the shell comes with. With a preset:
 
 - **Change only these:** its `<style data-theme>` block, to adjust the colors and fonts, for example `:host { --accent: #1f5fa8; }`; the time in the phone's status bar; the product name in the browser's site header; and the address in `data-url`. Leave the rest of the preset as it is.
 - **Use its building blocks:** `s-title`, `s-sub`, `card`, `row`, `pill ok|warn|bad`, `btn`, `btn secondary`, `stepper`, `muted`, `small`.
@@ -39,13 +39,14 @@ The shell comes with the **Mobile and Desktop presets** as its frame templates. 
 
 Every frame template, a preset or not:
 
+- **CSS variables on `:host`, never on `:root`,** and no `@media` rules on the window's width: in a shadow root, `:root` matches nothing, and a width query follows the browser window, not the frame.
 - **Size.** `data-width` and `data-height` are the frame's full size in pixels. The shell scales the frame down to fit the window, down to half size, so draw it at full size and draw everything inside that box.
 - **No clicks in the frame.** `data-go`, `data-inc`, and `data-dec` go in the screens, never in the frame template: the persona replay looks for what a persona taps only in the screens. Navigation the product shows on every screen, such as a tab bar, goes into each screen template. Keep it where the product shows it while the rest of the screen scrolls, for example with `position: sticky`, so a long screen never pushes it out of the frame.
 - **Reserved.** Never style the class `test-moment`: the shell highlights it, and marks the persona's taps, on top of the design.
 - **Accessible:** text contrast of at least 4.5:1, visible focus (`:focus-visible`), readable at 100% zoom, and an `aria-label` on every icon with no text. Where the team's product follows a stricter standard, follow it.
 - **Calm motion only:** short fades or slides, respecting `prefers-reduced-motion`.
 
-<!--only:quick-->In AWS Quick, also follow the bundled `html_design` skill's design principles where they apply.
+<!--only:quick-->In AWS Quick, also follow the bundled `html_design` skill's design principles where they do not conflict with the team's design.
 <!--/only-->
 ## Technical rules
 
@@ -66,38 +67,6 @@ Every frame template, a preset or not:
 - Set `PROTOTYPE.lang` to the project language as a language tag, such as `en` or `ja`.
 - **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into `PROTOTYPE.strings`, as JSON, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
 
-## Prompt template
-
-### System prompt
-```
-You are a senior product designer and front-end prototyper. You build polished, clickable product prototypes as a single self-contained HTML file, the way a product team shows a concept to its sponsor. You define a small design system before designing screens, and you design every screen for the persona's real context.
-```
-
-### User prompt template
-```
-Build the prototype described below as one self-contained index.html.
-
-## Screens and flow (confirmed by the team)
-{screen_plan}
-
-## The riskiest assumption and the test moment
-{riskiest_assumption}
-
-## PRD (P0 and P1 requirements)
-{prd_content}
-
-## PR/FAQ (headline, benefit, voice)
-{prfaq_content}
-
-## Personas and signals (context and realistic content)
-{research_content}
-
-## Design standards (optional)
-{design_standards}
-
-Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop views; a Show test moment toggle; one screen per flow step with real states; working hash-route navigation; realistic content; a design system defined as CSS custom properties. Output only the HTML file.
-```
-
 ## Flow
 
 1. **Plan the screens with the team** (Step 1 of the skill): the flow, one line per screen, and the test moment.
@@ -116,6 +85,7 @@ Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop
 | The test moment is on the core flow, and every screen before it is a step of the main task, with no detour | Yes |
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
-| Both frame templates have their size and one `data-screen-slot`, and no clicks | Yes |
+| The look follows the team's design or its current product, and the team confirmed it, when there is one | Yes |
+| Both frame templates have their size and one `data-screen-slot`, no clicks, and no `:root` or window-width `@media` | Yes |
 | Text contrast of at least 4.5:1 and visible focus, in both views | Yes |
 | A preset's own rules (one accent color, 44-pixel tap targets) | With a preset |

@@ -233,7 +233,13 @@ class ChecksTests(unittest.TestCase):
                  "the desktop frame has no data-height in pixels": good.replace(desktop, desktop.replace(' data-height="700"', '')),
                  "the mobile frame has 2 data-screen-slot elements, not one": good.replace(slot, '<div data-screen-slot></div>' + slot),
                  "the mobile frame has 0 data-screen-slot elements, not one": good.replace(slot, slot.replace(" data-screen-slot", "")),
-                 "the mobile frame has data-go on <div>: clicks go in the screens": good.replace(slot, slot.replace("data-screen-slot", 'data-screen-slot data-go="start"'))}
+                 "the mobile frame has data-go on <div>: clicks go in the screens": good.replace(slot, slot.replace("data-screen-slot", 'data-screen-slot data-go="start"')),
+                 "the desktop frame's CSS uses :root, which matches nothing in its shadow root: use :host":
+                     good.replace(desktop + "\n    <style data-theme>\n      :host {", desktop + "\n    <style data-theme>\n      :root {"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame":
+                     good.replace("      .muted { color: var(--muted); } .small { font-size: 13px; }\n    </style>\n    <div class=\"phone\">",
+                                  "      @media (max-width: 600px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">")}
+        self.assertEqual([], checks.frame_problems(good.replace("</style>", "@media (prefers-reduced-motion: reduce) { * { animation: none; } } /* :root */</style>", 1)))
         for expected, html in cases.items():
             with self.subTest(expected):
                 self.assertEqual(1, good.count(desktop))

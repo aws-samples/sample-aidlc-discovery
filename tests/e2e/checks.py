@@ -315,6 +315,11 @@ def frame_problems(html: str) -> list[str]:
         if f["slots"] != 1:
             problems.append(f"the {f['id']} frame has {f['slots']} data-screen-slot elements, not one")
         problems += [f"the {f['id']} frame has {c}: clicks go in the screens" for c in f["clicks"][:3]]
+        css = re.sub(r"/\*.*?\*/", "", "".join(f["css"]), flags=re.S)
+        if re.search(r":root\b", css):
+            problems.append(f"the {f['id']} frame's CSS uses :root, which matches nothing in its shadow root: use :host")
+        if re.search(r"@media[^{]*\(\s*(?:min-|max-)?width\s*:", css, re.I):
+            problems.append(f"the {f['id']} frame's CSS has an @media rule on the window's width, which does not follow the frame")
     return problems
 
 
