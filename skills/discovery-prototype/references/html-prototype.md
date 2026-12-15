@@ -54,6 +54,8 @@ Design the prototype as a product team would show it to its sponsor:
 - Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in `PROTOTYPE.state`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
 - A screen that needs a different wide layout gets a second `<template data-desktop="same-id">`.
+- Set `PROTOTYPE.lang` to the project language as a language tag, such as `en` or `ja`.
+- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into `PROTOTYPE.strings`, as JSON, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
 
 ## Prompt template
 
@@ -104,5 +106,6 @@ Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop
 | Every screen is reachable by clicking, and back works | Yes |
 | The test moment is on the core flow, and every screen before it is a step of the main task, with no detour | Yes |
 | Realistic content, no placeholder text | Yes |
+| `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
 | One accent color, consistent type and spacing | Yes |
 | Contrast and tap-target sizes meet the accessibility rules | Yes |

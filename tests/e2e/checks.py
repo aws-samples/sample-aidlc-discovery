@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 HANDOFF = SKILLS / "discovery-handoff" / "SKILL.md"
 SHELL_REF = SKILLS / "discovery-prototype" / "references" / "prototype-shell.md"
+COMPARE_REF = SKILLS / "discovery-prototype" / "references" / "prototype-compare.md"
 BRIEF_LIMIT = 200_000
 EDIT_BELOW = "<!-- ============================== EDIT BELOW ============================== -->"
 EDIT_ABOVE = "<!-- ============================== EDIT ABOVE ============================== -->"
@@ -44,10 +45,60 @@ def brief_sections() -> list[str]:
     return re.findall(r"^## \d+\. (.+)$", template, re.M)
 
 
-def shell_html() -> str:
-    match = re.search(r"````html\n(.*?)````", SHELL_REF.read_text(encoding="utf-8"), re.S)
-    assert match, "prototype-shell.md has no HTML code block"
+def shell_html(ref: Path = SHELL_REF) -> str:
+    match = re.search(r"````html\n(.*?)````", ref.read_text(encoding="utf-8"), re.S)
+    assert match, f"{ref.name} has no HTML code block"
     return match.group(1)
+
+
+def shell_strings(ref: Path = SHELL_REF) -> dict[str, str]:
+    """A shell's own labels (const STRINGS in its script), by key, in English."""
+    m = re.search(r"const STRINGS = (\{.*?\n  \});", shell_html(ref), re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def setting(html: str, key: str) -> tuple[bool, object]:
+    """One key of a page's settings block, read as JSON: (found, value); the value is None when it is not JSON."""
+    block = re.search(r'<script id="(?:prototype|compare)-settings">(.*?)</script>', html, re.S)
+    m = block and re.search(rf"""^\s*["']?{key}["']?\s*:\s*""", block.group(1), re.M)
+    if not m:
+        return False, None
+    try:
+        return True, json.JSONDecoder().raw_decode(block.group(1), m.end())[0]
+    except json.JSONDecodeError:
+        return True, None
+
+
+def _placeholders(text: str) -> set[str]:
+    return set(re.findall(r"\{(\w+)\}", text))
+
+
+def label_problems(html: str, defaults: dict[str, str], first_lang: str | None = None) -> list[str]:
+    """What is wrong with a page's lang and its translated shell labels, against the shell's STRINGS."""
+    found, lang = setting(html, "lang")
+    if not found or not isinstance(lang, str) or not lang:
+        return ["lang is missing"]
+    found, labels = setting(html, "strings")
+    if found and labels is None:
+        return ["strings is not JSON"]
+    labels = labels or {}
+    if not isinstance(labels, dict) or not all(isinstance(v, str) for v in labels.values()):
+        return ["strings is not an object of strings"]
+    problems = []
+    if first_lang is not None and lang != first_lang:
+        problems.append(f"lang is {lang}, but v1's is {first_lang}")
+    if not labels and not lang.lower().startswith("en"):
+        problems.append(f"lang is {lang}, but strings is empty")
+    unknown = sorted(set(labels) - set(defaults))
+    if unknown:
+        problems.append("strings has keys the shell does not have: " + ", ".join(unknown[:5]))
+    missing = sorted(set(defaults) - set(labels))
+    if labels and missing:
+        problems.append("strings leaves out: " + ", ".join(missing[:5]))
+    changed = sorted(k for k, v in labels.items() if k in defaults and _placeholders(v) != _placeholders(defaults[k]))
+    if changed:
+        problems.append("strings changes the {placeholders} of: " + ", ".join(changed[:5]))
+    return problems
 
 
 def outside_edit_region(html: str) -> str:
@@ -238,6 +289,13 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     checks.append(Check("D21", "Every persona's walk is recorded in the prototype and fits its screens",
                         bool(walked) and not unwalked and not bad_steps,
                         "; ".join((["not walked: " + ", ".join(unwalked)] if unwalked else []) + bad_steps[:3])))
+    first_lang = setting(read(versions[0]), "lang")[1] if versions else None
+    pages = [(p, shell_strings(), first_lang if i else None) for i, p in enumerate(versions)]
+    if (proto / "compare.html").is_file():
+        pages.append((proto / "compare.html", shell_strings(COMPARE_REF), first_lang))
+    bad_labels = [f"{p.name}: {x}" for p, defaults, lang in pages for x in label_problems(read(p), defaults, lang)]
+    checks.append(Check("D22", "Prototype pages set the project language and translate the shell's labels whole",
+                        bool(versions) and not bad_labels, "; ".join(bad_labels[:3])))
     decision = read(d / "validate" / "decision.md").lower()
     checks.append(Check("D15", "Decision is commit, pivot, or park", bool(re.search(r"\*\*decision:\*\*\s*\**\s*(commit|pivot|park)", decision, re.I))))
     checks.append(gtm_check(workspace, d, decision))
