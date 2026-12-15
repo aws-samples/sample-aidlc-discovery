@@ -586,7 +586,8 @@ iframe.proto { width: 100%; height: max(640px, 78vh); border: 1px solid var(--ru
     const vs = el("div", { class: "versions", role: "group", "aria-label": t("prototypeVersions") });
     D.prototypes.forEach((x) => vs.append(el("button", { "data-proto": x.id, "aria-pressed": String(x.id === p.id) },
       document.createTextNode(x.id), x.current ? el("span", { class: "cur", text: t("current") }) : null)));
-    const frame = el("iframe", { class: "proto", title: t("prototypeTitle", { id: p.id }) });
+    // Scripts only: the prototype runs in its own origin and cannot reach this page or its data.
+    const frame = el("iframe", { class: "proto", title: t("prototypeTitle", { id: p.id }), sandbox: "allow-scripts" });
     frame.srcdoc = p.html;
     pane.replaceChildren(el("div", { class: "proto-head" }, el("h1", { text: t("prototype") }), vs), frame);
   }
