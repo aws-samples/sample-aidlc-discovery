@@ -41,7 +41,8 @@ Design the prototype as a product team would show it to its sponsor:
 <!--/only-->
 ## Technical rules
 
-- **One file:** HTML, CSS, and JavaScript inline. No CDN, no external fonts or images, no build step. Images are inline SVG or CSS.
+- **One file:** HTML and CSS inline, with no build step. Load nothing from the web: no `http:`, `https:`, or `//` URL in `src`, `href`, CSS `url()`, or `@import`, even in a link the screen shows. Images are inline SVG, CSS, or `data:` URLs, and fonts are named in local font stacks. The prototype then works offline and sends nothing to another server.
+- **No script of your own:** the shell's script is the only code. The edit region has no `<script>` besides the settings and the walkthroughs, no `on...=` attribute such as `onclick`, and no `javascript:` URL; the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. A version opened on its own, outside the journey page, runs whatever scripts it holds.
 - **No backend:** all data is hard-coded sample content in a small JavaScript object.
 - **Works offline,** in Chrome, Edge, Safari, and Firefox, and on a phone browser.
 - **Size:** keep it under about 200 KB.
@@ -100,7 +101,7 @@ Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop
 
 | Check | Must |
 |-------|:----:|
-| One self-contained file, no external requests | Yes |
+| One self-contained file: no remote URL, and no script, `on...=` attribute, or `javascript:` URL in the edit region | Yes |
 | Flow, Mobile, and Desktop views all work, and open from `#/flow`, `#/mobile`, `#/desktop` | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |

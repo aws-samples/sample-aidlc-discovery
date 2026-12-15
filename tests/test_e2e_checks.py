@@ -200,6 +200,28 @@ class ChecksTests(unittest.TestCase):
         (self.d / "prototype" / "v2.html").write_text("<html><body>my own layout</body></html>", encoding="utf-8")
         self.assertIn("D11", self.failed())
 
+    def test_remote_files_and_scripts_in_the_edit_region_fail(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        self.assertEqual([], checks.unsafe_problems(good))
+        allowed = ('<img src="data:image/png;base64,AAAA" alt=""><a href="#top">Top</a>'
+                   '<div style="background: url(data:image/svg+xml,x)"></div><p>See https://example.com</p>')
+        self.assertEqual([], checks.unsafe_problems(good.replace('<div class="s-title">Hello</div>', allowed)))
+        cases = {"a <script> that is not a settings block": "<script>alert(1)</script>",
+                 "an onerror= attribute on <img>": '<img src="x.png" onerror="alert(1)">',
+                 "a remote URL in src on <img>": '<img src="https://example.com/a.png" alt="">',
+                 "a remote URL in href on <link>": '<link rel="stylesheet" href="//cdn.example.com/a.css">',
+                 "a remote URL in srcset on <img>": '<img srcset="a.png 1x, https://example.com/b.png 2x" alt="">',
+                 "a javascript: URL in href on <a>": '<a href="javascript:alert(1)">Go</a>',
+                 "a remote url() or @import in a <style>": "<style>@import url(https://fonts.example.com/a.css);</style>",
+                 "a remote URL in the style of <div>": '<div style="background-image: url(\'https://example.com/a.png\')"></div>'}
+        for expected, markup in cases.items():
+            with self.subTest(expected):
+                bad = good.replace('<div class="s-title">Hello</div>', '<div class="s-title">Hello</div>' + markup)
+                self.assertIn(expected, " ".join(checks.unsafe_problems(bad)))
+                v2.write_text(bad, encoding="utf-8")
+                self.assertIn("D23", self.failed())
+
     def test_a_walk_that_does_not_fit_the_screens_fails(self) -> None:
         v1 = self.d / "prototype" / "v1.html"
         good = v1.read_text(encoding="utf-8")

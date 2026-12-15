@@ -147,7 +147,7 @@ Current: v[N] | Chosen for the handoff: [v[N], or "not yet"]
 ### Don't
 - Build every P1 feature; the prototype tests an idea, not a release.
 - Stretch the phone layout to fill a desktop screen; design the desktop view for its width.
-- Add a backend, logins, or external libraries.
+- Add a backend, logins, external libraries, files from the web, or scripts of your own.
 - Polish before the first click-through.
 
 ### Common Failures

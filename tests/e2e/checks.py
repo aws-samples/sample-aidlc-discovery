@@ -197,6 +197,60 @@ def walk_problems(html: str) -> list[str]:
     return problems
 
 
+SETTINGS_BLOCKS = {"prototype-settings", "persona-walkthroughs"}
+URL_ATTRS = {"src", "href", "srcset", "action", "formaction", "poster", "data", "background", "xlink:href"}
+REMOTE = re.compile(r"^\s*(?:https?:|//)", re.I)
+SCRIPT_URL = re.compile(r"^\s*javascript:", re.I)
+CSS_REMOTE = re.compile(r"""url\(\s*['"]?\s*(?:https?:|//)|@import\s+(?:url\(\s*)?['"]?\s*(?:https?:|//)""", re.I)
+
+
+class _Unsafe(HTMLParser):
+    """What in an edit region loads from the web or runs a script of its own."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self.in_style = False
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        if tag == "script" and (a.get("id") not in SETTINGS_BLOCKS or "src" in a):
+            self.problems.append("a <script> that is not a settings block")
+        self.in_style = tag == "style"
+        for name, value in attrs:
+            value = value or ""
+            if name.startswith("on"):
+                self.problems.append(f"an {name}= attribute on <{tag}>")
+            elif name in URL_ATTRS and any(REMOTE.match(u.split()[0]) for u in value.split(",") if u.split()):
+                self.problems.append(f"a remote URL in {name} on <{tag}>: {value.strip()[:60]}")
+            elif name in URL_ATTRS and SCRIPT_URL.match(value):
+                self.problems.append(f"a javascript: URL in {name} on <{tag}>")
+            elif name == "style" and CSS_REMOTE.search(value):
+                self.problems.append(f"a remote URL in the style of <{tag}>")
+
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        self.handle_starttag(tag, attrs)
+        self.in_style = False
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_style and CSS_REMOTE.search(data):
+            self.problems.append("a remote url() or @import in a <style>")
+
+
+def unsafe_problems(html: str) -> list[str]:
+    """Remote files and scripts of its own in a version's edit region; the shell outside it is D11's."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ["no single edit region"]
+    region = html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)]
+    parser = _Unsafe()
+    parser.feed(region)
+    return list(dict.fromkeys(parser.problems))
+
+
 def section(text: str, heading: str) -> str:
     """The body of the first heading that starts with `heading` (after any numbering), else the first that contains it."""
     for prefix in (r"(?:\d+\.\s*)?", r"[^\n]*"):
@@ -277,6 +331,9 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     not_shell = [p.name for p in versions if outside_edit_region(read(p)) != shell_outside]
     checks.append(Check("D11", "Every prototype version is built from the shell", bool(versions) and not not_shell,
                         "no v*.html" if not versions else ", ".join(not_shell)))
+    unsafe = [f"{p.name}: {x}" for p in versions for x in unsafe_problems(read(p))]
+    checks.append(Check("D23", "Prototype versions load nothing from the web and run no script of their own",
+                        bool(versions) and not unsafe, "; ".join(unsafe[:3])))
     index = read(proto / "index.html")
     checks.append(Check("D12", "index.html is one of the versions", any(index == read(p) for p in versions)))
     checks.append(Check("D13", "versions.md logs the versions", bool(versions) and all(p.stem in read(proto / "versions.md") for p in versions)))
