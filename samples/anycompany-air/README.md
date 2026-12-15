@@ -6,6 +6,7 @@ This folder is laid out the way a real team's working folder is:
 
 - `discovery/kickoff.md`, the kickoff page the team filled in before the workshop: the product, the team and what each role believes, the business metric with its baseline, the five candidate use cases, and the data.
 - `discovery/data/`, the exports the team brings, with the telemetry in `discovery/data/telemetry/`.
+- `discovery/design/style-guide.md`, the style guide of the app and the website, which the prototype takes its look from.
 
 ## How to run it
 

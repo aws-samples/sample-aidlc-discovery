@@ -10,7 +10,8 @@ samples/<slug>/
 └── discovery/
     ├── kickoff.md          the kickoff page the team filled in, from skills/aidlc-discovery/templates/kickoff.md
     ├── data/               exports, for production-data samples
-    └── signal-briefs/      briefs and aggregates, for the Signal Brief sample
+    ├── signal-briefs/      briefs and aggregates, for the Signal Brief sample
+    └── design/             the team's design, for a sample that tests the generated look
 scripts/samples/<slug>.py   the generator that writes discovery/
 facilitator/<slug>.md       spoilers: the designed truths and what good looks like
 ```
@@ -21,7 +22,7 @@ The sample folder is the working folder a team gives the assistant access to, so
 
 A sample is laid out the way a customer's working folder is, so the skills take their context from the same page a real team fills in, and nothing in the skills is written for a sample. The page follows `skills/aidlc-discovery/templates/kickoff.md`, section for section:
 
-1. **The product**: the company and its size, the product, who uses it with rough shares, who pays, and why now.
+1. **The product**: the company and its size, the product, who uses it with rough shares, who pays, why now, and how it looks. At least one sample gives a design in `discovery/design/`, so the end-to-end runs test the prototype's generated look, and at least one says "none", so they test the presets.
 2. **The team**: four to six roles, each with what they believe before Discovery. At least one belief must be the loud request the data does not support.
 3. **The business metric** the team wants to move, with its baseline, the period it covers, and which direction is good (higher or lower).
 4. **Candidate use cases**, 3 to 5, each written as a problem: who has it, the problem, the evidence the team thinks it has, the business metric it moves, the owner, and the team's idea, if it has one.

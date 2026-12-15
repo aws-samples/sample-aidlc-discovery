@@ -288,7 +288,7 @@ Head of digital: agreed, disruption is the problem we work on. Thanks for the ch
 
 ## 4. Prototype (20 min)
 
-**Watch for:** a screen plan of 4 to 8 screens with a test moment (the cancellation alert, alternative flights, a one-tap confirmation), named against the journey step it is meant to change (alternatives viewed, where most sessions leave for Contact us), then a file that opens on a Flow board of phone frames with Flow, Mobile, and Desktop tabs. Click each tab.
+**Watch for:** a screen plan of 4 to 8 screens with a test moment (the cancellation alert, alternative flights, a one-tap confirmation), named against the journey step it is meant to change (alternatives viewed, where most sessions leave for Contact us), then a file that opens on a Flow board of phone frames with Flow, Mobile, and Desktop tabs. Click each tab. The kickoff page points to the style guide in `discovery/design/`, so the screens use its navy and blue, its top bar and flight cards, and the assistant asks once whether the Mobile and Desktop views look like your product.
 
 **Watch for, in v1:**
 - One file that opens on the Flow view with every screen side by side, and Mobile and Desktop tabs that switch. Click each tab; if a tab does nothing, see "When things go wrong" in `run-sheet.md`.

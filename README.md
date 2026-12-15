@@ -20,7 +20,7 @@ Discovery is the part of the AI-Driven Development Lifecycle (AI-DLC) that decid
 |-------|--------------|---------------------------|
 | 1. Signals | What are customers telling us? | The team's expectations, written first; a Signal Analysis Report; testable hypotheses |
 | 2. Working Backwards | Which problem first, for whom, and how would we announce it? | Personas; 3 to 5 use cases scored on six weighted dimensions; PR/FAQ; PRD; the riskiest assumption, with the first adopters who test it |
-| 3. Prototype | What would it look like? | A multi-screen prototype with Flow, Mobile, and Desktop views, critiqued by the personas; every iteration kept as a version |
+| 3. Prototype | What would it look like? | A multi-screen prototype in the look of the team's product, with Flow, Mobile, and Desktop views, critiqued by the personas; every iteration kept as a version |
 | 4. Validate | What could make it fail, and how will we know it worked? | Four risks (valuable, usable, feasible, viable), with a viability check; a pre-mortem; testable success criteria, an adoption owner, and when to stop; commit, pivot, or park |
 | 5. Handoff | What does the build start from? | The Discovery brief, and the next steps |
 

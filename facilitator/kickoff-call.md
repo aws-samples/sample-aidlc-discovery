@@ -56,6 +56,7 @@ Your goal is a filled-in page, in the team's words, and no surprises on the day.
 - "Who are the main groups of users? Roughly what share is each?"
 - "Does someone else pay for it, such as an employer or a buyer in another team?"
 - "Why now? Is there a budget, a deadline, or a target behind this?"
+- "Do you have screenshots of the product, a style guide, a design system, or Figma files we can work from? Screenshots in `discovery/design/` work best."
 
 Rough shares are fine. "About half" is useful; "we don't know" is a finding.
 
