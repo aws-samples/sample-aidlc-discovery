@@ -212,22 +212,38 @@ def walk_problems(html: str) -> list[str]:
 SETTINGS_BLOCKS = {"prototype-settings", "persona-walkthroughs"}
 URL_ATTRS = {"src", "href", "srcset", "action", "formaction", "poster", "data", "background", "xlink:href"}
 REMOTE = re.compile(r"^\s*(?:https?:|//)", re.I)
-SCRIPT_URL = re.compile(r"^\s*javascript:", re.I)
-CSS_REMOTE = re.compile(r"""url\(\s*['"]?\s*(?:https?:|//)|@import\s+(?:url\(\s*)?['"]?\s*(?:https?:|//)""", re.I)
+CSS_REMOTE = re.compile(r"""(?:url|image-set)\(\s*['"]?\s*(?:https?:|//)|@import\s*(?:url\(\s*)?['"]?\s*(?:https?:|//)""", re.I)
+
+
+def _script_url(value: str) -> bool:
+    """A javascript: URL as the browser reads it: leading spaces and controls ignored, tabs and newlines dropped."""
+    return re.sub(r"[\t\n\r]", "", value).lstrip("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0b\x0c\x0e\x0f"
+                                                  "\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f ").lower().startswith("javascript:")
 
 
 class _Unsafe(HTMLParser):
-    """What in an edit region loads from the web or runs a script of its own."""
+    """What in an edit region loads from the web or runs a script of its own.
+
+    The shell's Content-Security-Policy blocks every remote load and every iframe, object, and embed,
+    whatever the spelling; this parser warns early about the plausible cases. Scripts are allowed inline
+    for the settings, so the script problems are this parser's to find.
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.problems: list[str] = []
+        self.blocks: list[str] = []
         self.in_style = False
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         a = dict(attrs)
-        if tag == "script" and (a.get("id") not in SETTINGS_BLOCKS or "src" in a):
-            self.problems.append("a <script> that is not a settings block")
+        if tag == "script":
+            if a.get("id") not in SETTINGS_BLOCKS or "src" in a:
+                self.problems.append("a <script> that is not a settings block")
+            elif a["id"] in self.blocks:
+                self.problems.append(f'a second <script id="{a["id"]}">')
+            else:
+                self.blocks.append(a["id"])
         self.in_style = tag == "style"
         for name, value in attrs:
             value = value or ""
@@ -235,7 +251,7 @@ class _Unsafe(HTMLParser):
                 self.problems.append(f"an {name}= attribute on <{tag}>")
             elif name in URL_ATTRS and any(REMOTE.match(u.split()[0]) for u in value.split(",") if u.split()):
                 self.problems.append(f"a remote URL in {name} on <{tag}>: {value.strip()[:60]}")
-            elif name in URL_ATTRS and SCRIPT_URL.match(value):
+            elif name in URL_ATTRS and _script_url(value):
                 self.problems.append(f"a javascript: URL in {name} on <{tag}>")
             elif name == "style" and CSS_REMOTE.search(value):
                 self.problems.append(f"a remote URL in the style of <{tag}>")
@@ -250,7 +266,7 @@ class _Unsafe(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if self.in_style and CSS_REMOTE.search(data):
-            self.problems.append("a remote url() or @import in a <style>")
+            self.problems.append("a remote url(), image-set(), or @import in a <style>")
 
 
 def unsafe_problems(html: str) -> list[str]:

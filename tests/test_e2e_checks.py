@@ -208,20 +208,37 @@ class ChecksTests(unittest.TestCase):
         allowed = ('<img src="data:image/png;base64,AAAA" alt=""><a href="#top">Top</a>'
                    '<div style="background: url(data:image/svg+xml,x)"></div><p>See https://example.com</p>')
         self.assertEqual([], checks.unsafe_problems(good.replace('<div class="s-title">Hello</div>', allowed)))
-        cases = {"a <script> that is not a settings block": "<script>alert(1)</script>",
-                 "an onerror= attribute on <img>": '<img src="x.png" onerror="alert(1)">',
-                 "a remote URL in src on <img>": '<img src="https://example.com/a.png" alt="">',
-                 "a remote URL in href on <link>": '<link rel="stylesheet" href="//cdn.example.com/a.css">',
-                 "a remote URL in srcset on <img>": '<img srcset="a.png 1x, https://example.com/b.png 2x" alt="">',
-                 "a javascript: URL in href on <a>": '<a href="javascript:alert(1)">Go</a>',
-                 "a remote url() or @import in a <style>": "<style>@import url(https://fonts.example.com/a.css);</style>",
-                 "a remote URL in the style of <div>": '<div style="background-image: url(\'https://example.com/a.png\')"></div>'}
-        for expected, markup in cases.items():
-            with self.subTest(expected):
+        cases = [("a <script> that is not a settings block", "<script>alert(1)</script>"),
+                 ('a second <script id="prototype-settings">', '<script id="prototype-settings">const X = 1;</script>'),
+                 ("an onerror= attribute on <img>", '<img src="x.png" onerror="alert(1)">'),
+                 ("a remote URL in src on <img>", '<img src="https://example.com/a.png" alt="">'),
+                 ("a remote URL in href on <link>", '<link rel="stylesheet" href="//cdn.example.com/a.css">'),
+                 ("a remote URL in srcset on <img>", '<img srcset="a.png 1x, https://example.com/b.png 2x" alt="">'),
+                 ("a javascript: URL in href on <a>", '<a href="javascript:alert(1)">Go</a>'),
+                 ("a javascript: URL in href on <a>", '<a href=" java\tscript:alert(1)">Go</a>'),
+                 ("a remote url(), image-set(), or @import in a <style>", "<style>@import url(https://fonts.example.com/a.css);</style>"),
+                 ("a remote url(), image-set(), or @import in a <style>", '<style>@import"https://fonts.example.com/a.css";</style>'),
+                 ("a remote url(), image-set(), or @import in a <style>", '<style>.hero { background: image-set("https://example.com/a.png" 1x); }</style>'),
+                 ("a remote URL in the style of <div>", '<div style="background-image: url(\'https://example.com/a.png\')"></div>')]
+        for expected, markup in cases:
+            with self.subTest(markup):
                 bad = good.replace('<div class="s-title">Hello</div>', '<div class="s-title">Hello</div>' + markup)
                 self.assertIn(expected, " ".join(checks.unsafe_problems(bad)))
                 v2.write_text(bad, encoding="utf-8")
                 self.assertIn("D23", self.failed())
+
+    def test_the_shell_blocks_every_remote_load(self) -> None:
+        # The policy sits in the shell's <head>, outside the edit region, so D11 keeps it in every version.
+        head = checks.shell_html().split("<style>", 1)[0]
+        policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', head)
+        self.assertTrue(policy, "the shell has no Content-Security-Policy before its first <style>")
+        rules = dict((d.split()[0], d.split()[1:]) for d in policy.group(1).split(";") if d.strip())
+        self.assertEqual(["'none'"], rules["default-src"])
+        for name in ("frame-src", "base-uri", "form-action"):
+            self.assertEqual(["'none'"], rules[name], name)
+        self.assertEqual(["data:"], rules["img-src"])
+        self.assertNotIn("font-src", rules)  # fonts are named, never embedded or loaded
+        self.assertTrue(all("http" not in v and "*" not in v for vs in rules.values() for v in vs))
 
     def test_frame_templates_must_fit_the_shell(self) -> None:
         v2 = self.d / "prototype" / "v2.html"

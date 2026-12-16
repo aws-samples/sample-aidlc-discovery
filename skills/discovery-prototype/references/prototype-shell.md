@@ -7,6 +7,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
@@ -20,7 +21,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   Keep everything else as it is. The shell provides the Flow, Mobile, Desktop, and
   Personas views, the screen list, navigation, steppers, the test moment toggle,
   and the persona replay.
-  One self-contained file: no external requests.
+  One self-contained file: no external requests. The Content-Security-Policy above makes
+  the browser block every request to another server, and every iframe, object, and embed.
 -->
 <style>
   :root {
