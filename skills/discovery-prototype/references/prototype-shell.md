@@ -399,6 +399,9 @@ const WALKTHROUGHS = [];
     box.querySelectorAll("[data-url]").forEach((u) => (u.textContent = "https://" + String(u.dataset.url).replace(/\/?$/, "/") + s.id));
     const css = el("style"); css.textContent = INNER;
     root.append(box, css);
+    // Enter in a form field submits the form, which would reload the page and lose the persona's
+    // state. A submit event does not leave the shadow root, so each frame stops its own.
+    root.addEventListener("submit", (e) => e.preventDefault());
     host.dataset.frame = fid; host.dataset.screen = s.id; host.fit = opts.fit;
     host.toggleAttribute("data-live", !!opts.live); host.toggleAttribute("data-still", !opts.live);
     host.toggleAttribute("data-tm", document.body.classList.contains("tm-on"));
