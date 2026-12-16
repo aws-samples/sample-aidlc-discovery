@@ -27,7 +27,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <style>
   :root {
     --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
-    --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #9a6400;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00;
     --radius: 14px; --space: 8px; --shadow: 0 10px 30px rgba(29, 27, 24, .12);
     --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -181,7 +181,7 @@ const WALKTHROUGHS = [];
     <style data-theme>
       :host {
         --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
-        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #9a6400; --radius: 14px;
+        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00; --radius: 14px;
         --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
         --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       }
@@ -216,7 +216,7 @@ const WALKTHROUGHS = [];
     <style data-theme>
       :host {
         --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
-        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #9a6400; --radius: 14px;
+        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00; --radius: 14px;
         --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
         --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       }
@@ -363,7 +363,7 @@ const WALKTHROUGHS = [];
     :host { display: block; position: relative; flex: 0 0 auto; overflow: hidden; border-radius: 0 !important; }
     .vp-scale { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
     .vp-missing { padding: 16px; color: #b3261e; background: #fff; font: 13px/1.4 system-ui, sans-serif; }
-    :host([data-tm]) .test-moment { outline: 3px dashed #9a6400 !important; outline-offset: 4px; border-radius: 8px; }
+    :host([data-tm]) .test-moment { outline: 3px dashed #8a5a00 !important; outline-offset: 4px; border-radius: 8px; }
     .rp-target, .rp-look { position: relative; outline: 3px solid var(--rp, #2e7d4f) !important; outline-offset: 3px; border-radius: 10px; }
     .rp-look { outline-style: dashed !important; }
     .rp-target::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
