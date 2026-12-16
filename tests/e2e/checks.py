@@ -110,6 +110,11 @@ def outside_edit_region(html: str) -> str:
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 MOODS = {"ok", "hesitate", "stuck", "gave-up"}
+# Elements whose end tag HTML lets you leave out: which open element a new one ends, and the elements it stops at.
+IMPLIED_END = {"li": ("li",), "dt": ("dt", "dd"), "dd": ("dt", "dd"), "option": ("option",),
+               "tr": ("tr",), "td": ("td", "th"), "th": ("td", "th")}
+IMPLIED_SCOPE = {"li": ("ul", "ol", "menu"), "dt": ("dl",), "dd": ("dl",), "option": ("select", "datalist", "optgroup"),
+                 "tr": ("table", "thead", "tbody", "tfoot"), "td": ("tr", "table"), "th": ("tr", "table")}
 
 
 def _norm(text: str) -> str:
@@ -119,11 +124,11 @@ def _norm(text: str) -> str:
 
 
 class _Screens(HTMLParser):
-    """Every element of each screen template: its text, and the data-go of the element or its nearest ancestor."""
+    """Every element of each screen template: its text, the data-go of the element or its nearest ancestor, and its data-target."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.screens: dict[str, list[tuple[str, str | None]]] = {}
+        self.screens: dict[str, list[tuple[str, str | None, str | None]]] = {}
         self.screen: str | None = None
         self.stack: list[dict] = []
 
@@ -133,16 +138,38 @@ class _Screens(HTMLParser):
             self.screen, self.stack = a.get("id") or "", []
             self.screens[self.screen] = []
         elif self.screen is not None and tag not in VOID:
-            self.stack.append({"go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None), "text": []})
+            # As the browser does: an <li>, <td>, or <option> left open ends where the next one starts.
+            for open_tag in IMPLIED_END.get(tag, ()):
+                if self._open(open_tag, stop=IMPLIED_SCOPE[tag]):
+                    self._close(open_tag)
+                    break
+            self.stack.append({"tag": tag, "go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None),
+                               "target": a.get("data-target"), "text": []})
+
+    def _open(self, tag: str, stop: tuple[str, ...]) -> bool:
+        for e in reversed(self.stack):
+            if e["tag"] == tag:
+                return True
+            if e["tag"] in stop:
+                return False
+        return False
+
+    def _close(self, tag: str) -> None:
+        """End the innermost open element with this tag, and every element still open inside it."""
+        while self.stack:
+            e = self.stack.pop()
+            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"], e["target"]))
+            if e["tag"] == tag:
+                return
 
     def handle_endtag(self, tag: str) -> None:
         if self.screen is None:
             return
         if tag == "template":
+            self._close("template")
             self.screen = None
-        elif tag not in VOID and self.stack:
-            e = self.stack.pop()
-            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"]))
+        elif tag not in VOID and any(e["tag"] == tag for e in self.stack):  # a stray end tag closes nothing
+            self._close(tag)
 
     def handle_data(self, data: str) -> None:
         for e in self.stack:
@@ -167,12 +194,18 @@ def walk_problems(html: str) -> list[str]:
     parser.feed(html)
     screens = parser.screens
 
-    def find(screen: str, text: str) -> tuple[bool, str | None]:
+    def find(screen: str, text: str) -> bool:
         want, elements = _norm(text), screens.get(screen, [])
-        pool = [e for e in elements if e[0] == want] or [e for e in elements if want in e[0]]
-        return (True, min(pool, key=lambda e: len(e[0]))[1]) if pool else (False, None)
+        return any(want in e[0] for e in elements)
+
+    def targets(screen: str, target: str) -> list:
+        return [e for e in screens.get(screen, []) if e[2] == target]
 
     problems = []
+    for screen, elements in screens.items():
+        ids = [e[2] for e in elements if e[2]]
+        for target in sorted({t for t in ids if ids.count(t) > 1}):
+            problems.append(f"the data-target {target!r} is on {ids.count(target)} elements of {screen}")
     for w in walks:
         steps = w.get("steps") or []
         for i, st in enumerate(steps):
@@ -183,17 +216,235 @@ def walk_problems(html: str) -> list[str]:
                 continue
             if st.get("mood") not in MOODS:
                 problems.append(f"{where}: mood {st.get('mood')!r}")
-            if st.get("look") and not find(screen, st["look"])[0]:
+            if "tap" in st:
+                problems.append(f"{where}: name what is tapped in tapTarget, not tap")
+            if st.get("lookTarget"):
+                if not targets(screen, st["lookTarget"]):
+                    problems.append(f"{where}: no element {st['lookTarget']!r} on {screen}")
+            elif st.get("look") and not find(screen, st["look"]):
                 problems.append(f"{where}: {st['look']!r} is not on {screen}")
             goes_to = screen
-            if st.get("tap"):
-                found, go = find(screen, st["tap"])
-                if not found:
-                    problems.append(f"{where}: {st['tap']!r} is not on {screen}")
+            if st.get("tapTarget"):
+                tapped = targets(screen, st["tapTarget"])
+                if not tapped:
+                    problems.append(f"{where}: no element {st['tapTarget']!r} on {screen}")
                     continue
-                goes_to = go if go in screens else screen
+                goes_to = tapped[0][1] if tapped[0][1] in screens else screen
             if nxt is not None and nxt != goes_to:
                 problems.append(f"{where}: leads to {goes_to}, but the next step is on {nxt}")
+    return problems
+
+
+SETTINGS_BLOCKS = {"prototype-settings", "persona-walkthroughs"}
+URL_ATTRS = {"src", "href", "srcset", "action", "formaction", "poster", "data", "background", "xlink:href"}
+REMOTE = re.compile(r"^\s*(?:https?:|//)", re.I)
+CSS_REMOTE = re.compile(r"""(?:url|image-set)\(\s*['"]?\s*(?:https?:|//)|@import\s*(?:url\(\s*)?['"]?\s*(?:https?:|//)""", re.I)
+
+
+def _script_url(value: str) -> bool:
+    """A javascript: URL as the browser reads it: leading spaces and controls ignored, tabs and newlines dropped."""
+    return re.sub(r"[\t\n\r]", "", value).lstrip("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0b\x0c\x0e\x0f"
+                                                  "\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f ").lower().startswith("javascript:")
+
+
+class _Unsafe(HTMLParser):
+    """What in an edit region loads from the web or runs a script of its own.
+
+    The shell's Content-Security-Policy blocks every remote load and every iframe, object, and embed,
+    whatever the spelling; this parser warns early about the plausible cases. Scripts are allowed inline
+    for the settings, so the script problems are this parser's to find.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self.blocks: list[str] = []
+        self.in_style = False
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        if tag == "script":
+            if a.get("id") not in SETTINGS_BLOCKS or "src" in a:
+                self.problems.append("a <script> that is not a settings block")
+            elif a["id"] in self.blocks:
+                self.problems.append(f'a second <script id="{a["id"]}">')
+            else:
+                self.blocks.append(a["id"])
+        self.in_style = tag == "style"
+        for name, value in attrs:
+            value = value or ""
+            if name.startswith("on"):
+                self.problems.append(f"an {name}= attribute on <{tag}>")
+            elif name in URL_ATTRS and any(REMOTE.match(u.split()[0]) for u in value.split(",") if u.split()):
+                self.problems.append(f"a remote URL in {name} on <{tag}>: {value.strip()[:60]}")
+            elif name in URL_ATTRS and _script_url(value):
+                self.problems.append(f"a javascript: URL in {name} on <{tag}>")
+            elif name == "style" and CSS_REMOTE.search(value):
+                self.problems.append(f"a remote URL in the style of <{tag}>")
+
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        self.handle_starttag(tag, attrs)
+        self.in_style = False
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_style and CSS_REMOTE.search(data):
+            self.problems.append("a remote url(), image-set(), or @import in a <style>")
+
+
+def unsafe_problems(html: str) -> list[str]:
+    """Remote files and scripts of its own in a version's edit region; the shell outside it is D11's."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ["no single edit region"]
+    region = html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)]
+    parser = _Unsafe()
+    parser.feed(region)
+    return list(dict.fromkeys(parser.problems))
+
+
+FRAMES = ("mobile", "desktop")
+FRAME_CLICKS = ("data-go", "data-inc", "data-dec")
+
+
+class _Frames(HTMLParser):
+    """Each frame template of an edit region: its size, its slots, its clicks, and its CSS; and the screens with a <style>."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.frames: list[dict] = []
+        self.frame: dict | None = None
+        self.depth = 0
+        self.in_style = False
+        self.screen: str | None = None
+        self.screen_styles: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        if tag == "template":
+            if self.frame is not None or self.screen is not None:
+                self.depth += 1
+            elif "data-frame" in a:
+                self.frame = {"id": a.get("data-frame") or "", "width": a.get("data-width"), "height": a.get("data-height"),
+                              "slots": 0, "clicks": [], "css": [], "media": []}
+                self.frames.append(self.frame)
+            elif "data-screen" in a or "data-desktop" in a:
+                self.screen = a.get("id") or a.get("data-desktop") or ""
+            return
+        if self.screen is not None:
+            if tag == "style":
+                self.screen_styles.append(self.screen)
+            return
+        if self.frame is None:
+            return
+        if "data-screen-slot" in a:
+            self.frame["slots"] += 1
+        self.frame["clicks"] += [f"{n} on <{tag}>" for n in FRAME_CLICKS if n in a]
+        self.in_style = tag == "style"
+        if tag == "style" and (a.get("media") or "").strip().lower() not in ("", "all"):
+            self.frame["media"].append(a["media"].strip())
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "template" and (self.frame is not None or self.screen is not None):
+            if self.depth:
+                self.depth -= 1
+            else:
+                self.frame = self.screen = None
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if self.frame is not None and self.in_style:
+            self.frame["css"].append(data)
+
+
+def frame_problems(html: str) -> list[str]:
+    """What is wrong with a version's frame templates, which the shell draws each screen in."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ["no single edit region"]
+    parser = _Frames()
+    parser.feed(html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)])
+    problems, ids = [], [f["id"] for f in parser.frames]
+    problems += [f"no {fid} frame template" for fid in FRAMES if fid not in ids]
+    problems += [f"{fid} has more than one frame template" for fid in FRAMES if ids.count(fid) > 1]
+    problems += [f"a frame template the shell does not use: {fid!r}" for fid in dict.fromkeys(ids) if fid not in FRAMES]
+    for f in parser.frames:
+        if f["id"] not in FRAMES:
+            continue
+        for side in ("width", "height"):
+            if not re.fullmatch(r"[1-9]\d*", (f[side] or "").strip()):
+                problems.append(f"the {f['id']} frame has no data-{side} in pixels")
+        if f["slots"] != 1:
+            problems.append(f"the {f['id']} frame has {f['slots']} data-screen-slot elements, not one")
+        problems += [f"the {f['id']} frame has {c}: clicks go in the screens" for c in f["clicks"][:3]]
+        css = re.sub(r"/\*.*?\*/", "", "".join(f["css"]), flags=re.S)
+        if re.search(r":root\b", css, re.I):
+            problems.append(f"the {f['id']} frame's CSS uses :root, which matches nothing in its shadow root: use :host")
+        page = sorted({name.lower() for sel in _selectors(css) for name in PAGE_ELEMENT.findall(sel)})
+        if page:
+            problems.append(f"the {f['id']} frame's CSS styles {' and '.join(page)}, which match nothing in its shadow root: use :host")
+        if any(WINDOW_WIDTH.search(q) for q in re.findall(r"@media([^{]*)\{", css, re.I) + f["media"]):
+            problems.append(f"the {f['id']} frame's CSS has an @media rule on the window's width, which does not follow the frame")
+    problems += [f"the screen {sid!r} has a <style>: put its CSS in the frame templates" for sid in dict.fromkeys(parser.screen_styles)]
+    return problems
+
+
+# A media feature on the window's width, in either syntax: (max-width: 600px), (width <= 900px), (600px < width).
+WINDOW_WIDTH = re.compile(r"(?:\(\s*(?:min-|max-)?(?:device-)?width\s*[:<>=]|[<>=]\s*(?:device-)?width\s*\))", re.I)
+# html or body as an element in a selector: the page's own elements, which a shadow root does not hold.
+PAGE_ELEMENT = re.compile(r"(?:^|[\s>+~(,])(html|body)(?=$|[\s.#:\[>+~,)])", re.I)
+
+
+def _selectors(css: str) -> list[str]:
+    """The selectors of a style sheet's rules, at any depth; not the preludes of at-rules or keyframe steps."""
+    found, inside_keyframes, depth = [], [], 0
+    for m in re.finditer(r"([^{};]*)([{}])", css):
+        prelude, brace = m.group(1).strip(), m.group(2)
+        if brace == "}":
+            depth -= 1
+            if inside_keyframes and inside_keyframes[-1] >= depth:
+                inside_keyframes.pop()
+            continue
+        if prelude.startswith("@"):
+            if re.match(r"@(?:-\w+-)?keyframes\b", prelude, re.I):
+                inside_keyframes.append(depth)
+        elif not inside_keyframes:
+            found.append(prelude)
+        depth += 1
+    return found
+
+
+def design_read(project_md: str) -> str:
+    """The Design row of PROJECT.md when it names a source that Setup or the Prototype phase could read, else ''."""
+    m = re.search(r"^\|\s*Design\s*\|([^|\n]*)\|", project_md, re.M | re.I)
+    cell = m.group(1).strip() if m else ""
+    return cell if re.search(r"\bread\b", cell, re.I) and not cell.lower().startswith("none") else ""
+
+
+def _frames_shape(html: str) -> str:
+    """A version's frame templates without what a preset may change: the theme block, the text, and the address."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ""
+    region = html[html.index(EDIT_BELOW): html.index(EDIT_ABOVE)]
+    m = re.search(r'<div id="frames"[^>]*>(.*?)<div id="screens"', region, re.S)
+    shape = re.sub(r"<!--.*?-->", "", m.group(1) if m else "", flags=re.S)
+    shape = re.sub(r"<style data-theme>.*?</style>", "", shape, flags=re.S)
+    parts = re.split(r"(<style[^>]*>.*?</style>)", shape, flags=re.S)  # keep the CSS, drop the text between tags
+    shape = "".join(x if x.startswith("<style") else re.sub(r">[^<]*<", "><", x) for x in parts)
+    return re.sub(r"\s+", " ", re.sub(r'data-url="[^"]*"', "data-url", shape)).strip()
+
+
+def look_problems(d: Path, versions: list[Path]) -> list[str]:
+    """When PROJECT.md records a design that was read: versions still on the presets, and a notes.md with no Look."""
+    if not design_read(read(d / "PROJECT.md")):
+        return []
+    presets = _frames_shape(shell_html())
+    problems = [f"{p.name}: the frame templates are still the presets" for p in versions if _frames_shape(read(p)) == presets]
+    look = section(read(d / "prototype" / "notes.md"), "Look").strip()
+    if not look or look.lower().startswith("preset"):
+        problems.append("notes.md has no Look section saying what was taken from the design")
     return problems
 
 
@@ -277,6 +528,15 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     not_shell = [p.name for p in versions if outside_edit_region(read(p)) != shell_outside]
     checks.append(Check("D11", "Every prototype version is built from the shell", bool(versions) and not not_shell,
                         "no v*.html" if not versions else ", ".join(not_shell)))
+    unsafe = [f"{p.name}: {x}" for p in versions for x in unsafe_problems(read(p))]
+    checks.append(Check("D23", "Prototype versions load nothing from the web and run no script of their own",
+                        bool(versions) and not unsafe, "; ".join(unsafe[:3])))
+    bad_frames = [f"{p.name}: {x}" for p in versions for x in frame_problems(read(p))]
+    checks.append(Check("D24", "Prototype versions have a Mobile and a Desktop frame template the shell can draw",
+                        bool(versions) and not bad_frames, "; ".join(bad_frames[:3])))
+    unlooked = look_problems(d, versions)
+    checks.append(Check("D25", "Prototype versions take their look from the team's design when one was read",
+                        bool(versions) and not unlooked, "; ".join(unlooked[:3])))
     index = read(proto / "index.html")
     checks.append(Check("D12", "index.html is one of the versions", any(index == read(p) for p in versions)))
     checks.append(Check("D13", "versions.md logs the versions", bool(versions) and all(p.stem in read(proto / "versions.md") for p in versions)))

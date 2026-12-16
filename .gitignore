@@ -18,3 +18,4 @@ dist/
 samples/*/discovery/*/
 !samples/*/discovery/data/
 !samples/*/discovery/signal-briefs/
+!samples/*/discovery/design/

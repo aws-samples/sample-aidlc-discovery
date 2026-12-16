@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like a real product: a user flow of several screens, shown on a phone and in a desktop browser, that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
+Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like the team's real product: a user flow of several screens, shown on a phone and in a desktop browser, that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
 
 ## Start from the shell
 
-Every version starts as a copy of `prototype-shell.md`. The shell is the product frame: the top bar, the three views, the phone and browser frames, routing, steppers, and the test moment toggle. You fill only the region between its `EDIT BELOW` and `EDIT ABOVE` markers: the settings and the screens. The persona critique later fills in the walkthroughs, in the same region. The rest of this page describes what the finished file does and how to write good screens.
+Every version starts as a copy of `prototype-shell.md`. The shell is the prototype's frame: the top bar, the views, the screen list, routing, steppers, and the test moment toggle. You fill only the region between its `EDIT BELOW` and `EDIT ABOVE` markers: the settings, the two frame templates, and the screens. The persona critique later fills in the walkthroughs, in the same region. The rest of this page describes what the finished file does and how to write good screens.
 
 ## What the file contains
 
@@ -27,67 +27,46 @@ A **Show test moment** toggle highlights the screen and element where the riskie
 - **Views in the address.** Opening the file with `#/flow`, `#/mobile`, or `#/desktop` shows that view, so `compare.html` can show each version on its Flow view.
 - **Realistic content** from the personas and the signals: real-looking product names, prices, times, and the persona's name. Never placeholder text.
 
-## Visual quality
+## The look: two frame templates
 
-Design the prototype as a product team would show it to its sponsor:
+The look of the screens lives in two **frame templates** in the edit region: `<template data-frame="mobile">`, the phone, and `<template data-frame="desktop">`, the browser window. Each holds the frame, the CSS every screen uses in that view, and one element with `data-screen-slot`, where the shell puts each screen. The shell draws each frame in a shadow root of its own: its CSS applies only inside the frame, it never changes the shell's top bar or tabs, and the shell's CSS never reaches it. Every view uses them: the Flow board and the persona replay show the Mobile frame, the Mobile and Desktop views their own.
 
-- **A small design system first,** as CSS custom properties at the top: one neutral palette with a single accent color, a type scale (a serif or a distinctive sans for headings, a system sans for body, using local font stacks only), a 4 or 8-pixel spacing scale, one corner radius, and one shadow. Use the team's design standards instead when it gave them.
-- **Device frames drawn in CSS:** a phone with rounded corners, status bar (time, signal, battery), and home indicator; a browser window with three dots, an address bar showing a plausible URL, and a tab.
-- **Hierarchy and restraint:** one primary action per screen, generous white space, clear headings, consistent icon style (inline SVG), no more than one accent color.
-- **Accessible:** text contrast of at least 4.5:1, tap targets of at least 44 pixels, visible focus, and readable at 100% zoom.
-- **Calm motion only:** short fades or slides between screens, respecting `prefers-reduced-motion`.
+When the team gave a design, or the current-product map shows the product's look, write both frame templates from it with `frame-template.md`, even for a phone or a desktop browser, so the prototype looks like the team's product. Otherwise, keep the **Mobile and Desktop presets** the shell comes with. With a preset:
 
-<!--only:quick-->In AWS Quick, also follow the bundled `html_design` skill's design principles where they apply.
+- **Change only these:** its `<style data-theme>` block, to adjust the colors and fonts, for example `:host { --accent: #1f5fa8; }`; the time in the phone's status bar; the product name in the browser's site header; and the address in `data-url`. Leave the rest of the preset as it is.
+- **Use its building blocks:** `s-title`, `s-sub`, `card`, `row`, `pill ok|warn|bad`, `btn`, `btn secondary`, `stepper`, `muted`, `small`.
+- **Its own rules:** one neutral palette with a single accent color; a serif for headings and a system sans for body, from local font stacks; one primary action per screen, generous white space, clear headings, a consistent icon style (inline SVG); tap targets of at least 44 pixels.
+
+Every frame template, a preset or not:
+
+- **CSS variables on `:host`, never on `:root`,** no rules on `html` or `body`, and no `@media` rules or `<style media>` on the window's width, in either syntax (`max-width: 600px`, `width <= 900px`): in a shadow root, `:root`, `html`, and `body` match nothing, and a width query follows the browser window, not the frame.
+- **Size.** `data-width` and `data-height` are the frame's full size in pixels. The shell scales the frame down to fit the window, down to half size, so draw it at full size and draw everything inside that box.
+- **No clicks in the frame.** `data-go`, `data-inc`, and `data-dec` go in the screens, never in the frame template: the persona replay looks for what a persona taps only in the screens. Navigation the product shows on every screen, such as a tab bar, goes into each screen template. Keep it where the product shows it while the rest of the screen scrolls, for example with `position: sticky`, so a long screen never pushes it out of the frame.
+- **Reserved.** Never style the class `test-moment`: the shell highlights it, and marks the persona's taps, on top of the design.
+- **Accessible:** text contrast of at least 4.5:1, visible focus (`:focus-visible`), readable at 100% zoom, and an `aria-label` on every icon with no text. Where the team's product follows a stricter standard, follow it.
+- **Calm motion only:** short fades or slides, respecting `prefers-reduced-motion`.
+
+<!--only:quick-->In AWS Quick, also follow the bundled `html_design` skill's design principles where they do not conflict with the team's design.
 <!--/only-->
 ## Technical rules
 
-- **One file:** HTML, CSS, and JavaScript inline. No CDN, no external fonts or images, no build step. Images are inline SVG or CSS.
-- **No backend:** all data is hard-coded sample content in a small JavaScript object.
+- **One file:** HTML and CSS inline, with no build step. Load nothing from the web: no `http:`, `https:`, or `//` URL in `src`, `href`, CSS `url()`, or `@import`, even in a link the screen shows. Images are inline SVG, CSS, or `data:` URLs, and fonts are named in local font stacks, never embedded. The prototype then works offline and sends nothing to another server. The shell's Content-Security-Policy makes the browser block anything loaded from the web, and every iframe, object, and embed, so such a file simply does not show.
+- **No script of your own:** the shell's script is the only code. The edit region has no `<script>` besides one settings block and one walkthroughs block, which hold only the `PROTOTYPE` object and the `WALKTHROUGHS` list, no `on...=` attribute such as `onclick`, and no `javascript:` URL; the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. A version opened on its own, outside the journey page, runs whatever scripts it holds.
+- **No backend:** all data is sample content written into the screens; `PROTOTYPE.state` holds only the steppers' starting values.
 - **Works offline,** in Chrome, Edge, Safari, and Firefox, and on a phone browser.
 - **Size:** keep it under about 200 KB.
 
 ## Writing screens for the shell
 
 - One `<template data-screen id="..." data-title="..." data-caption="...">` per step, in flow order. The title is the step name on the Flow board; the caption is one line on what the step proves.
-- Use the shell's building blocks: `s-title`, `s-sub`, `card`, `row`, `pill ok|warn|bad`, `btn`, `btn secondary`, `stepper`, `muted`, `small`.
+- Use the classes the frame templates style; with a preset, its building blocks. A screen has no `<style>` of its own: its CSS goes in the frame templates.
 - Link screens with `data-go="next-screen-id"` on any button or card.
+- Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
 - Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in `PROTOTYPE.state`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
 - A screen that needs a different wide layout gets a second `<template data-desktop="same-id">`.
 - Set `PROTOTYPE.lang` to the project language as a language tag, such as `en` or `ja`.
 - **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into `PROTOTYPE.strings`, as JSON, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
-
-## Prompt template
-
-### System prompt
-```
-You are a senior product designer and front-end prototyper. You build polished, clickable product prototypes as a single self-contained HTML file, the way a product team shows a concept to its sponsor. You define a small design system before designing screens, and you design every screen for the persona's real context.
-```
-
-### User prompt template
-```
-Build the prototype described below as one self-contained index.html.
-
-## Screens and flow (confirmed by the team)
-{screen_plan}
-
-## The riskiest assumption and the test moment
-{riskiest_assumption}
-
-## PRD (P0 and P1 requirements)
-{prd_content}
-
-## PR/FAQ (headline, benefit, voice)
-{prfaq_content}
-
-## Personas and signals (context and realistic content)
-{research_content}
-
-## Design standards (optional)
-{design_standards}
-
-Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop views; a Show test moment toggle; one screen per flow step with real states; working hash-route navigation; realistic content; a design system defined as CSS custom properties. Output only the HTML file.
-```
 
 ## Flow
 
@@ -100,12 +79,15 @@ Follow the structure in this reference: a top bar with Flow, Mobile, and Desktop
 
 | Check | Must |
 |-------|:----:|
-| One self-contained file, no external requests | Yes |
+| One self-contained file: no remote URL, and no script, `on...=` attribute, or `javascript:` URL in the edit region | Yes |
 | Flow, Mobile, and Desktop views all work, and open from `#/flow`, `#/mobile`, `#/desktop` | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |
+| Every clickable element has a `data-target` no other element on its screen has | Yes |
 | The test moment is on the core flow, and every screen before it is a step of the main task, with no detour | Yes |
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
-| One accent color, consistent type and spacing | Yes |
-| Contrast and tap-target sizes meet the accessibility rules | Yes |
+| The look follows the team's design or its current product, and the team confirmed it, when there is one | Yes |
+| Both frame templates have their size and one `data-screen-slot`, no clicks, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
+| Text contrast of at least 4.5:1 and visible focus, in both views | Yes |
+| A preset's own rules (one accent color, 44-pixel tap targets) | With a preset |

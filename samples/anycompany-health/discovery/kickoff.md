@@ -9,6 +9,7 @@ Filled in by the AnyCompany Health digital team before the Discovery workshop. A
 - **Who uses it:** members, about 420,000 people covered through employer group plans; employer HR teams, at about 1,900 companies from 50 to 5,000 employees; and brokers, at about 260 firms.
 - **Who pays, if not the users:** the employer groups, which brokers sell and service. The HR account team reviews the largest 180 each year.
 - **Why now:** the app has a 2.9-star rating, and the director of digital member experience has asked for budget to rebuild it.
+- **How it looks:** none
 
 ## The team
 

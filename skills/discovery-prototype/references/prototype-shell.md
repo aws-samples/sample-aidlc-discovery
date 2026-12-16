@@ -1,12 +1,13 @@
 # Prototype shell
 
-Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the `PROTOTYPE` settings, the persona walkthroughs, and the screen templates. Everything else stays exactly as it is: it provides the Flow, Mobile, Desktop, and Personas views, the phone and browser frames, routing, steppers, the test moment toggle, and the persona replay.
+Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the `PROTOTYPE` settings, the persona walkthroughs, the two frame templates, and the screen templates. Everything else stays exactly as it is: it provides the Flow, Mobile, Desktop, and Personas views, the screen list, routing, steppers, the test moment toggle, and the persona replay. The frame templates come with the Mobile and Desktop presets: keep them when the team gave no design, or write them from the team's design with `frame-template.md`.
 
 ````html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
@@ -14,17 +15,19 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   Copy this file to prototype/v[N].html. Edit ONLY:
     1. the PROTOTYPE settings in the script block with id "prototype-settings",
     2. the WALKTHROUGHS list in the script block with id "persona-walkthroughs"
-       (empty in a new version; the persona critique fills it in), and
-    3. the screen templates inside the element with id "screens".
+       (empty in a new version; the persona critique fills it in),
+    3. the two frame templates inside the element with id "frames", and
+    4. the screen templates inside the element with id "screens".
   Keep everything else as it is. The shell provides the Flow, Mobile, Desktop, and
-  Personas views, the device frames, navigation, steppers, the test moment toggle,
+  Personas views, the screen list, navigation, steppers, the test moment toggle,
   and the persona replay.
-  One self-contained file: no external requests.
+  One self-contained file: no external requests. The Content-Security-Policy above makes
+  the browser block every request to another server, and every iframe, object, and embed.
 -->
 <style>
   :root {
     --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
-    --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #9a6400;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00;
     --radius: 14px; --space: 8px; --shadow: 0 10px 30px rgba(29, 27, 24, .12);
     --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -32,92 +35,54 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font-body); }
   button { font: inherit; color: inherit; }
-  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: calc(var(--space) * 2);
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--space) * 2);
     padding: calc(var(--space) * 1.5) calc(var(--space) * 3); background: var(--surface); border-bottom: 1px solid var(--line); }
   .topbar h1 { margin: 0; font: 600 17px var(--font-head); }
   .topbar .meta { color: var(--muted); font-size: 13px; }
-  .tabs { display: flex; gap: 4px; margin-left: auto; background: var(--bg); padding: 4px; border-radius: 999px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; background: var(--bg); padding: 4px; border-radius: 999px; }
   .tabs a { padding: 6px 14px; border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 14px; }
   .tabs a[aria-current="page"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+  .tabs a[hidden] { display: none; }
   .toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
   main { padding: calc(var(--space) * 4) calc(var(--space) * 3); }
   .view { display: none; } .view.active { display: block; }
   .intro { max-width: 760px; margin: 0 auto calc(var(--space) * 4); text-align: center; }
   .intro h2 { font: 600 30px/1.2 var(--font-head); margin: 0 0 8px; }
   .intro p { color: var(--muted); margin: 0; }
-
-  /* Phone frame */
-  .phone { width: 300px; height: 620px; flex: 0 0 auto; background: #111; border-radius: 44px; padding: 12px; box-shadow: var(--shadow); position: relative; }
-  .screen-area { width: 100%; height: 100%; background: var(--surface); border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 96px; height: 24px; background: #111; border-radius: 0 0 14px 14px; z-index: 2; }
-  .statusbar { display: flex; justify-content: space-between; padding: 8px 22px 6px; font-size: 12px; font-weight: 600; }
-  .statusbar span:first-child { min-width: 60px; } .statusbar span:last-child { min-width: 60px; text-align: right; }
-  .phone .content { flex: 1; overflow-y: auto; padding: 8px 20px 20px; }
-  .home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 4px; background: var(--ink); opacity: .35; border-radius: 4px; }
+  .vhost { filter: drop-shadow(0 10px 24px rgba(29, 27, 24, .14)); }  /* follows the frame's own shape */
 
   /* Flow board */
   .flow { display: flex; gap: 28px; overflow-x: auto; padding: 8px 8px 32px; align-items: flex-start; }
-  .step { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-  .caption { width: 300px; }
+  .step { display: flex; flex-direction: column; gap: 12px; align-items: center; flex: 0 0 auto; }
   .caption b { display: block; font: 600 15px var(--font-head); }
   .caption span { color: var(--muted); font-size: 13px; }
   .arrow { align-self: center; color: var(--muted); font-size: 26px; }
-  .flow .content { pointer-events: none; }
 
-  /* Mobile view */
-  .stage { display: flex; justify-content: center; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
-  .side { max-width: 320px; }
+  /* Mobile and Desktop views: the screen list on the left, the frame on the right */
+  .v-stage { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .v-frame { display: flex; justify-content: safe center; min-width: 0; }
   .side h3 { font: 600 20px var(--font-head); margin: 0 0 6px; }
-  .side ol { padding-left: 20px; color: var(--muted); }
-  .side li.current { color: var(--ink); font-weight: 600; }
-
-  /* Browser frame */
-  .browser { max-width: 1100px; margin: 0 auto; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--line); }
-  .chrome { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #ece7df; border-bottom: 1px solid var(--line); }
-  .dots span { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
-  .dots span:nth-child(1) { background: #ec6a5e; } .dots span:nth-child(2) { background: #f4bf4f; } .dots span:nth-child(3) { background: #61c554; }
-  .url { flex: 1; background: var(--surface); border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
-  .page { display: grid; grid-template-columns: 220px 1fr; min-height: 560px; }
-  .page nav { border-right: 1px solid var(--line); padding: 20px; }
-  .brand { font: 600 16px var(--font-head); margin-bottom: 16px; }
-  .page nav a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; }
-  .page nav a.current { background: var(--bg); color: var(--ink); font-weight: 600; }
-  .page .content { padding: 32px 40px; max-width: 760px; }
-
-  /* Building blocks for screens */
-  .s-title { font: 600 24px/1.2 var(--font-head); margin: 12px 0 6px; }
-  .s-sub { color: var(--muted); margin: 0 0 16px; }
-  .card { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 10px; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--bg); color: var(--muted); }
-  .pill.ok { background: #e3efe7; color: var(--accent); } .pill.warn { background: #f7ead3; color: var(--warn); } .pill.bad { background: #f6dedc; color: var(--danger); }
-  .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-align: center; margin-top: 12px; min-height: 44px; }
-  .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  .stepper { display: inline-flex; align-items: center; gap: 10px; }
-  .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
-  [data-go] { cursor: pointer; }
-  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .side ol { list-style: none; margin: 0; padding: 0; }
+  .side ol a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; }
+  .side ol a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+  @media (max-width: 760px) {
+    .v-stage { grid-template-columns: minmax(0, 1fr); }
+    .side ol { display: flex; flex-wrap: wrap; gap: 4px; }
+  }
 
   /* Test moment */
-  .tm-on .test-moment { outline: 3px dashed var(--warn); outline-offset: 4px; border-radius: 8px; }
   .tm-note { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f7ead3; color: var(--warn); font-size: 13px; max-width: 300px; }
   .tm-on .tm-note { display: block; }
-  @media (prefers-reduced-motion: no-preference) { .live > * { animation: fade .18s ease-out; } }
-  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
   /* Persona replay */
-  .tabs a[hidden] { display: none; }
-  .rp-ok { --rp: #2e7d4f; } .rp-warn { --rp: #965a00; } .rp-bad { --rp: #c0392b; }  /* fixed, so moods read the same in every theme */
+  .rp-stage { display: flex; justify-content: center; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+  .rp-ok { --rp: #2e7d4f; } .rp-warn { --rp: #965a00; } .rp-bad { --rp: #c0392b; }  /* fixed, so moods read the same in every look */
   .rp-people { display: flex; flex-direction: column; gap: 8px; width: 220px; }
   .rp-person { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
   .rp-person[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .rp-phone .content { pointer-events: none; }
-  .rp-target, .rp-look { position: relative; outline: 3px solid var(--rp); outline-offset: 3px; border-radius: 10px; }
-  .rp-look { outline-style: dashed; }
-  .rp-target::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
-    border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid #fff; box-shadow: 0 0 0 2px var(--rp); pointer-events: none; }
-  .rp-side h3 { margin-bottom: 2px; } .rp-side p { margin: 0; }
+  .rp-side { max-width: 320px; }
+  .rp-side h3 { font: 600 20px var(--font-head); margin: 0 0 2px; } .rp-side p { margin: 0; }
   .rp-bubble { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--rp); border-radius: var(--radius);
     padding: 14px 16px; box-shadow: var(--shadow); margin: 12px 0; }
   .rp-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -129,15 +94,13 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   .rp-controls { display: flex; gap: 8px; }
   .rp-controls button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
   .rp-controls button:disabled { opacity: .4; cursor: default; }
-  .side ol.rp-steps { list-style: none; padding: 0; margin: 12px 0; }
+  .rp-side ol.rp-steps { list-style: none; padding: 0; margin: 12px 0; }
   .rp-steps button { display: flex; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border: 0; background: none;
     border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 13px; }
   .rp-steps button[aria-current="step"] { background: var(--surface); color: var(--ink); font-weight: 600; }
   .rp-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--rp); }
-  @media (prefers-reduced-motion: no-preference) { .rp-target::after { animation: rp-tap 1.4s ease-out infinite; } }
-  @keyframes rp-tap { 0%, 100% { transform: scale(.7); opacity: 1; } 60% { transform: scale(1.35); opacity: .25; } }
+  .small { font-size: 13px; } .muted { color: var(--muted); }
 </style>
-<style id="theme"></style>
 </head>
 <body>
 <header class="topbar">
@@ -152,19 +115,14 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     <div class="intro"><h2 id="flow-title"></h2><p id="flow-sub"></p></div>
     <div class="flow" id="flow"></div>
   </section>
-  <section class="view" id="view-mobile"><div class="stage">
-    <div class="phone"><div class="screen-area"><div class="notch"></div><div class="statusbar"><span class="clock"></span><span>●●● 5G ▮</span></div><div class="content live" id="mobile"></div><div class="home"></div></div></div>
-    <aside class="side"><h3 id="steps-title">The flow</h3><ol id="steps-m"></ol><div class="tm-note"></div></aside>
+  <section class="view" id="view-device"><div class="v-stage">
+    <aside class="side"><h3 id="steps-title">The flow</h3><ol id="screen-list"></ol><div class="tm-note"></div></aside>
+    <div class="v-frame" id="v-frame"></div>
   </div></section>
-  <section class="view" id="view-desktop">
-    <div class="browser"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="url" id="url"></span></div>
-      <div class="page"><nav id="steps-d"></nav><div class="content live" id="desktop"></div></div></div>
-    <div class="tm-note" style="margin:16px auto 0"></div>
-  </section>
-  <section class="view" id="view-replay"><div class="stage">
+  <section class="view" id="view-replay"><div class="rp-stage">
     <div class="rp-people" id="rp-people" aria-label="Personas"></div>
-    <div id="rp-phone"></div>
-    <aside class="side rp-side">
+    <div id="rp-frame"></div>
+    <aside class="rp-side">
       <div id="rp-who"></div>
       <div class="rp-bubble" id="rp-bubble" aria-live="polite"></div>
       <div class="rp-controls"><button id="rp-prev">← Back</button><button id="rp-play">Play</button><button id="rp-next">Next →</button></div>
@@ -180,9 +138,6 @@ const PROTOTYPE = {
   product: "Product name",
   version: "v1",
   tagline: "One line from the PR/FAQ: who it is for and what it does.",
-  url: "app.example.com",
-  clock: "9:41",
-  theme: {},                 // optional token overrides, for example { "--accent": "#1f5fa8" }
   testMoment: "What the team wants to learn on the highlighted screen.",
   state: { qty: 2 },         // starting values for steppers: data-inc / data-dec / data-bind
   lang: "en",                // the project language, as a language tag, such as "en" or "ja"
@@ -196,11 +151,12 @@ const PROTOTYPE = {
   the steps in the order the persona took them:
     {"id": "sam", "name": "Sam Okafor", "role": "Shop owner",
      "context": "Between customers, phone in one hand", "score": 7, "steps": [
-      {"screen": "start", "tap": "Continue", "say": "Quick enough.", "mood": "ok"},
+      {"screen": "start", "tapTarget": "continue", "say": "Quick enough.", "mood": "ok"},
       {"screen": "done", "look": "All set", "say": "All set? Where is my order number?", "mood": "hesitate", "finding": 2}]}
-  id: the persona's file name without .md. screen: a screen id. tap: the text of the button or
-  card the persona taps, copied from that screen; leave it out when they only look, or stop.
-  look: text on the screen they read or look for. mood: ok, hesitate, stuck, or gave-up.
+  id: the persona's file name without .md. screen: a screen id. tapTarget: the data-target of the
+  button or card the persona taps on that screen; leave it out when they only look, or stop.
+  look: text on the screen they read or look for; lookTarget instead: the data-target of an
+  element they look at, such as an icon with no text. mood: ok, hesitate, stuck, or gave-up.
   finding: the number of the finding in the critique's table. The Personas view replays every
   step on the real screen, shows where each tap leads, and flags a step that does not fit.
 -->
@@ -208,23 +164,113 @@ const PROTOTYPE = {
 const WALKTHROUGHS = [];
 </script>
 <!--
+  Frame templates: one <template data-frame="mobile"> and one <template data-frame="desktop">,
+  each with data-width and data-height, the frame's full size in pixels. Each holds its own
+  <style> (CSS variables on :host, never :root; no html or body rules; no @media on the window's width), the frame
+  (the phone, the browser window), and one element with data-screen-slot, where the shell puts
+  each screen. Its CSS applies only inside its frames: the shell's CSS never reaches it, and it
+  never changes the shell. An element with data-url="app.example.com" shows that address with
+  the screen id after it. No scripts, and no data-go, data-inc, or data-dec: clicks go in the
+  screens. Never style the class test-moment: the shell highlights it.
+  These are the Mobile and Desktop presets. With no design from the team, keep them, and change
+  only their <style data-theme> blocks, the time in the status bar, the product name in the site
+  header, and the data-url address. With a design, write both from it (frame-template.md).
+-->
+<div id="frames" hidden>
+  <template data-frame="mobile" data-width="300" data-height="620">
+    <style data-theme>
+      :host {
+        --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
+        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00; --radius: 14px;
+        --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+        --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+    </style>
+    <style>
+      * { box-sizing: border-box; }
+      button { font: inherit; color: inherit; }
+      .phone { width: 100%; height: 100%; background: #111; border-radius: 44px; padding: 12px; position: relative; color: var(--ink); font: 15px/1.45 var(--font-body); }
+      .screen-area { width: 100%; height: 100%; background: var(--surface); border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+      .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 96px; height: 24px; background: #111; border-radius: 0 0 14px 14px; z-index: 2; }
+      .statusbar { display: flex; justify-content: space-between; padding: 8px 22px 6px; font-size: 12px; font-weight: 600; }
+      .statusbar span:first-child { min-width: 60px; } .statusbar span:last-child { min-width: 60px; text-align: right; }
+      .content { flex: 1; overflow-y: auto; padding: 8px 20px 20px; }
+      .home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 4px; background: var(--ink); opacity: .35; border-radius: 4px; }
+      .s-title { font: 600 24px/1.2 var(--font-head); margin: 12px 0 6px; }
+      .s-sub { color: var(--muted); margin: 0 0 16px; }
+      .card { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 10px; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--bg); color: var(--muted); }
+      .pill.ok { background: #e3efe7; color: var(--accent); } .pill.warn { background: #f7ead3; color: var(--warn); } .pill.bad { background: #f6dedc; color: var(--danger); }
+      .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-align: center; margin-top: 12px; min-height: 44px; }
+      .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      .stepper { display: inline-flex; align-items: center; gap: 10px; }
+      .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+      [data-go] { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .muted { color: var(--muted); } .small { font-size: 13px; }
+    </style>
+    <div class="phone"><div class="screen-area"><div class="notch"></div><div class="statusbar"><span>9:41</span><span>●●● 5G ▮</span></div><div class="content" data-screen-slot></div><div class="home"></div></div></div>
+  </template>
+  <template data-frame="desktop" data-width="1100" data-height="700">
+    <style data-theme>
+      :host {
+        --bg: #f5f2ed; --surface: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4;
+        --accent: #2f6f4f; --accent-ink: #ffffff; --danger: #b3261e; --warn: #8a5a00; --radius: 14px;
+        --font-head: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+        --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+    </style>
+    <style>
+      * { box-sizing: border-box; }
+      button { font: inherit; color: inherit; }
+      .browser { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--ink); font: 15px/1.45 var(--font-body); }
+      .chrome { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #ece7df; border-bottom: 1px solid var(--line); }
+      .dots span { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
+      .dots span:nth-child(1) { background: #ec6a5e; } .dots span:nth-child(2) { background: #f4bf4f; } .dots span:nth-child(3) { background: #61c554; }
+      .url { flex: 1; background: var(--surface); border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+      .page { flex: 1; overflow-y: auto; }
+      .site { padding: 16px 40px; border-bottom: 1px solid var(--line); font: 600 16px var(--font-head); }
+      .content { padding: 32px 40px; max-width: 760px; }
+      .s-title { font: 600 24px/1.2 var(--font-head); margin: 12px 0 6px; }
+      .s-sub { color: var(--muted); margin: 0 0 16px; }
+      .card { background: var(--bg); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 10px; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--bg); color: var(--muted); }
+      .pill.ok { background: #e3efe7; color: var(--accent); } .pill.warn { background: #f7ead3; color: var(--warn); } .pill.bad { background: #f6dedc; color: var(--danger); }
+      .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-align: center; margin-top: 12px; min-height: 44px; }
+      .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      .stepper { display: inline-flex; align-items: center; gap: 10px; }
+      .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+      [data-go] { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .muted { color: var(--muted); } .small { font-size: 13px; }
+    </style>
+    <div class="browser"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span><span class="url" data-url="app.example.com"></span></div>
+      <div class="page"><div class="site">Product name</div><div class="content" data-screen-slot></div></div></div>
+  </template>
+</div>
+<!--
   Screens: one <template data-screen> per step of the flow, in order, 4 to 8 of them.
   Attributes: id, data-title, data-caption, and data-test-moment on the screen that tests
   the riskiest assumption. Optional desktop layout: a second <template data-desktop="id">.
-  Navigate with data-go="screen-id". Mark the tested element with class="test-moment".
-  Building blocks: s-title, s-sub, card, row, pill ok|warn|bad, btn, btn secondary,
-  stepper, muted, small. Stepper example:
-    <span class="stepper"><button data-dec="qty">−</button><b data-bind="qty"></b><button data-inc="qty">+</button></span>
+  Navigate with data-go="screen-id". Give every element with data-go, data-inc, or data-dec a
+  data-target, a short id that no other element on its screen has, such as data-target="continue":
+  the persona replay finds a tap by it, also on a button with no text or with the same text as
+  another. Mark the tested element with class="test-moment".
+  Use the classes the frame templates style; a screen has no <style>. The presets' building blocks: s-title, s-sub,
+  card, row, pill ok|warn|bad, btn, btn secondary, stepper, muted, small. Stepper example:
+    <span class="stepper"><button data-target="fewer" data-dec="qty">−</button><b data-bind="qty"></b><button data-target="more" data-inc="qty">+</button></span>
 -->
 <div id="screens" hidden>
   <template data-screen id="start" data-title="Start" data-caption="Where the persona begins">
     <div class="s-title">Hello</div>
     <p class="s-sub">Replace with the first screen.</p>
-    <button class="btn" data-go="done">Continue</button>
+    <button class="btn" data-target="continue" data-go="done">Continue</button>
   </template>
   <template data-screen id="done" data-title="Done" data-caption="The confirmation" data-test-moment>
     <div class="s-title test-moment">All set</div>
-    <button class="btn secondary" data-go="start">Start again</button>
+    <button class="btn secondary" data-target="restart" data-go="start">Start again</button>
   </template>
 </div>
 <!-- ============================== EDIT ABOVE ============================== -->
@@ -238,8 +284,8 @@ const WALKTHROUGHS = [];
     desktop: document.querySelector(`#screens template[data-desktop="${t.id}"]`)
   }));
   const byId = Object.fromEntries(screens.map((s) => [s.id, s]));
+  const FRAMES = { mobile: $('#frames template[data-frame="mobile"]'), desktop: $('#frames template[data-frame="desktop"]') };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const fill = (target, tpl) => { target.replaceChildren(tpl.content.cloneNode(true)); bind(target); };
   const bind = (root) => root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = state[b.dataset.bind]));
 
   // The shell's own labels. PROTOTYPE.strings replaces any of them, in the project language;
@@ -291,7 +337,6 @@ const WALKTHROUGHS = [];
 
   document.documentElement.lang = P.lang || "en";
   document.title = t("title", { product: P.product, version: P.version });
-  $("#theme").textContent = ":root{" + Object.entries(P.theme || {}).map(([k, v]) => `${k}:${v}`).join(";") + "}";
   $("#product").textContent = P.product;
   $("#meta").textContent = t("meta", { version: P.version });
   $(".tabs").setAttribute("aria-label", t("views"));
@@ -309,30 +354,81 @@ const WALKTHROUGHS = [];
   $("#tab-replay").hidden = !W.length;
   $("#flow-sub").textContent = [t("flowScreens", { n: screens.length }), t("flowTestMoment")]
     .concat(W.length ? [t("flowPersonas", { n: W.length })] : []).join(" · ");
-  $$(".clock").forEach((c) => (c.textContent = P.clock || "9:41"));
   $$(".tm-note").forEach((n) => (n.textContent = t("testMoment", { note: P.testMoment })));
 
-  function phone(screen) {
-    const p = el("div", "phone"), a = el("div", "screen-area"), bar = el("div", "statusbar"), c = el("div", "content");
-    bar.append(el("span", "", P.clock || "9:41"), el("span", "", "●●● 5G ▮"));
-    a.append(el("div", "notch"), bar, c, el("div", "home")); p.append(a); fill(c, screen.tpl); return p;
+  // One frame: the frame template and one screen, in a shadow root of their own, scaled to fit.
+  // The frame template's CSS applies only inside it, and the shell's CSS does not reach it.
+  const INNER = `
+    /* The host clips at the scaled size, so a frame's own :host radius would cut its corners */
+    :host { display: block; position: relative; flex: 0 0 auto; overflow: hidden; border-radius: 0 !important; }
+    .vp-scale { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+    .vp-missing { padding: 16px; color: #b3261e; background: #fff; font: 13px/1.4 system-ui, sans-serif; }
+    :host([data-tm]) .test-moment { outline: 3px dashed #8a5a00 !important; outline-offset: 4px; border-radius: 8px; }
+    .rp-target, .rp-look { position: relative; outline: 3px solid var(--rp, #2e7d4f) !important; outline-offset: 3px; border-radius: 10px; }
+    .rp-look { outline-style: dashed !important; }
+    .rp-target::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+      border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid #fff; box-shadow: 0 0 0 2px var(--rp, #2e7d4f); pointer-events: none; }
+    :host([data-still]) [data-screen-slot] { pointer-events: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      :host([data-live]) [data-screen-slot] > * { animation: vp-fade .18s ease-out; }
+      .rp-target::after { animation: rp-tap 1.4s ease-out infinite; }
+    }
+    @keyframes vp-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes rp-tap { 0%, 100% { transform: scale(.7); opacity: 1; } 60% { transform: scale(1.35); opacity: .25; } }`;
+  const size = (fid) => ({ w: Number(FRAMES[fid] && FRAMES[fid].dataset.width) || (fid === "desktop" ? 1100 : 300),
+    h: Number(FRAMES[fid] && FRAMES[fid].dataset.height) || (fid === "desktop" ? 700 : 620) });
+  function scaleHost(host) {
+    const { w, h } = size(host.dataset.frame), s = Math.max(0.1, Math.min(1, host.fit ? host.fit(w, h) : 1));
+    host.style.width = Math.round(w * s) + "px"; host.style.height = Math.round(h * s) + "px";
+    host.shadowRoot.querySelector(".vp-scale").style.transform = `scale(${s})`;
+    host.scale = s;
+    if (host.caption) host.caption.style.width = host.style.width;
   }
+  // The height left in the window below an element's top, keeping `below` pixels free under the frame.
+  const room = (box, below) => window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - below;
+  // Fit the window's height, never below half size, so the text stays readable and the page scrolls instead.
+  const fitHeight = (box, below) => (w, h) => Math.max(0.5, Math.min(1, room(box, below) / h));
+  function mount(fid, s, opts) {
+    const { w, h } = size(fid), tpl = FRAMES[fid], screen = fid === "desktop" ? s.desktop || s.tpl : s.tpl;
+    const host = el("div", "vhost " + (opts.ring || "")), root = host.attachShadow({ mode: "open" }), box = el("div", "vp-scale");
+    box.style.width = w + "px"; box.style.height = h + "px";
+    if (tpl) box.append(tpl.content.cloneNode(true));
+    const slot = box.querySelector("[data-screen-slot]");
+    const missing = !tpl ? `There is no ${fid} frame template.` : !slot ? `The ${fid} frame has no data-screen-slot.` : "";
+    if (missing) (slot || box).append(el("div", "vp-missing", missing)); else slot.append(screen.content.cloneNode(true));
+    box.querySelectorAll("[data-url]").forEach((u) => (u.textContent = "https://" + String(u.dataset.url).replace(/\/?$/, "/") + s.id));
+    const css = el("style"); css.textContent = INNER;
+    root.append(box, css);
+    // Enter in a form field submits the form, which would reload the page and lose the persona's
+    // state. A submit event does not leave the shadow root, so each frame stops its own.
+    root.addEventListener("submit", (e) => e.preventDefault());
+    host.dataset.frame = fid; host.dataset.screen = s.id; host.fit = opts.fit;
+    host.toggleAttribute("data-live", !!opts.live); host.toggleAttribute("data-still", !opts.live);
+    host.toggleAttribute("data-tm", document.body.classList.contains("tm-on"));
+    scaleHost(host);
+    bind(root);
+    return host;
+  }
+
   const flow = $("#flow");
   screens.forEach((s, i) => {
-    const step = el("div", "step"), cap = el("div", "caption");
+    const step = el("div", "step"), cap = el("div", "caption"), host = mount("mobile", s, { fit: fitHeight(flow, 96) });
+    host.caption = cap; cap.style.width = host.style.width;
     cap.append(el("b", "", `${i + 1}. ${s.title}`), el("span", "", s.caption));
-    step.append(phone(s), cap); flow.append(step);
+    step.append(host, cap); flow.append(step);
     if (i < screens.length - 1) { const a = el("div", "arrow", "→"); a.setAttribute("aria-hidden", "true"); flow.append(a); }
   });
 
-  function steps(current, target, desktop) {
-    const items = screens.map((s) => {
-      const item = desktop ? el("a", s.id === current ? "current" : "", s.title) : el("li", s.id === current ? "current" : "", s.title);
-      if (desktop) { item.href = `#/desktop/${s.id}`; item.dataset.id = s.id; }
-      return item;
-    });
-    if (desktop) items.unshift(el("div", "brand", P.product));
-    target.replaceChildren(...items);
+  function drawDevice(fid, s) {
+    $("#screen-list").replaceChildren(...screens.map((x, i) => {
+      const li = el("li"), a = el("a", "", `${i + 1}. ${x.title}`);
+      a.href = `#/${fid}/${x.id}`; a.dataset.nav = x.id; if (x.id === s.id) a.setAttribute("aria-current", "page");
+      li.append(a); return li;
+    }));
+    const frame = $("#v-frame");
+    // Fit the width beside the screen list and the window's height below the frame's top;
+    // below half size the frame stays at half and the page scrolls, so the text stays readable.
+    frame.replaceChildren(mount(fid, s, { live: true, fit: (w, h) => Math.max(Math.min(frame.clientWidth / w, room(frame, 24) / h), Math.min(0.5, frame.clientWidth / w)) }));
   }
   let current = { view: "flow", id: screens[0] && screens[0].id };
   let rp = { p: 0, s: 0 }, timer = null;
@@ -355,11 +451,22 @@ const WALKTHROUGHS = [];
     const pool = exact.length ? exact : all.filter((e) => norm(e.textContent).includes(want));
     return pool.find((e) => !pool.some((o) => o !== e && e.contains(o))) || null;
   }
+  // An element's name in the replay: its aria-label or its text, else its data-target.
+  const nameOf = (e) => (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim() || e.dataset.target;
+  const targets = (root, id) => [...root.querySelectorAll(`[data-target="${CSS.escape(String(id))}"]`)];
+  const nameIn = (screen, id) => { const e = byId[screen] && targets(byId[screen].tpl.content, id)[0]; return e ? nameOf(e) : id; };
   function tapResult(e) {
     const go = e.closest("[data-go]");
     if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: t("goesTo", { screen: title(go.dataset.go) }) };
     if (e.closest("[data-inc], [data-dec]")) return { text: t("changesNumber") };
     return { dead: true, text: t("deadTap") };
+  }
+  function scrollTo(root, focus, scale) {
+    let box = focus.parentElement;
+    while (box && box !== root && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+    if (!box || box === root) return;
+    const off = (focus.getBoundingClientRect().top - box.getBoundingClientRect().top) / (scale || 1);
+    box.scrollTop += off - box.clientHeight / 3;
   }
   function stopPlay() { clearInterval(timer); timer = null; $("#rp-play").textContent = t("play"); }
   function showStep() {
@@ -374,28 +481,34 @@ const WALKTHROUGHS = [];
         el("span", "small", t("dayOne", { score: x.score != null ? x.score : "–" }) + " · " + (stops ? t("stuckCount", { n: stops }) : t("neverStuck"))));
       return b;
     }));
-    const ph = phone(s); ph.classList.add("rp-phone", ring);
-    $("#rp-phone").replaceChildren(ph);
-    const c = ph.querySelector(".content"), checks = [];
-    const tapHit = st.tap ? findText(c, st.tap) : null, tap = tapHit && (tapHit.closest("[data-go], button, a, [data-inc], [data-dec]") || tapHit);
-    const lookHit = st.look ? findText(c, st.look) : null, look = lookHit && (lookHit.closest(".card, .row, .btn, p") || lookHit);
+    const host = mount("mobile", s, { ring, fit: fitHeight($("#rp-frame"), 24) });
+    $("#rp-frame").replaceChildren(host);
+    const root = host.shadowRoot, c = root.querySelector("[data-screen-slot]") || root, checks = [];
+    const tapAll = st.tapTarget ? targets(c, st.tapTarget) : [], tap = tapAll[0] || null;
+    const lookAll = st.lookTarget ? targets(c, st.lookTarget) : [], lookHit = st.lookTarget ? null : st.look ? findText(c, st.look) : null;
+    const look = st.lookTarget ? lookAll[0] || null : lookHit && (lookHit.closest(".card, .row, .btn, p") || lookHit);
     if (look && look !== tap) look.classList.add("rp-look");
     if (tap) tap.classList.add("rp-target");
     const focus = tap || look;
-    if (focus) c.scrollTop += focus.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 3;
+    if (focus) scrollTo(root, focus, host.scale);
 
     const meta = el("div", "rp-meta");
     meta.append(el("span", "rp-mood", label), el("span", "small muted", t("step", { n: rp.s + 1, total: list.length, screen: s.title })));
     const parts = [meta, el("p", "rp-say", st.say ? t("say", { say: st.say }) : "")];
     if (!byId[st.screen]) checks.push(`There is no screen “${st.screen}”.`);
-    if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
-    if (st.tap && !tap) checks.push(`“${st.tap}” is not on this screen.`);
+    if (st.tap) checks.push("A step names what is tapped in tapTarget, not tap.");
+    if (st.lookTarget && !look) checks.push(`There is no element “${st.lookTarget}” on this screen.`);
+    else if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
+    if (st.tapTarget && !tap) checks.push(`There is no element “${st.tapTarget}” on this screen.`);
+    [[st.tapTarget, tapAll], [st.lookTarget, lookAll]].forEach(([id, all]) => {
+      if (all.length > 1) checks.push(`The data-target “${id}” is on ${all.length} elements of this screen. Give each element its own id.`);
+    });
     if (tap) {
       const r = tapResult(tap);
-      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: st.tap, result: r.text })));
+      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: nameOf(tap), result: r.text })));
       if (next && r.to && next.screen !== r.to) checks.push(`This tap goes to ${title(r.to)}, but the next step is on ${title(next.screen)}.`);
       if (next && r.dead && next.screen !== s.id) checks.push(`This tap leads nowhere, but the next step is on ${title(next.screen)}.`);
-    } else if (!st.tap) {
+    } else if (!st.tapTarget) {
       parts.push(el("div", "small rp-tap", next ? t("looksOnly") : t("stopsHere")));
       if (next && next.screen !== s.id) checks.push(`Nothing is tapped, but the next step is on ${title(next.screen)}.`);
     }
@@ -407,8 +520,8 @@ const WALKTHROUGHS = [];
     $("#rp-steps").replaceChildren(...list.map((x, i) => {
       const li = el("li"), b = el("button", mood(x.mood)[1]);
       b.dataset.rpStep = i; if (i === rp.s) b.setAttribute("aria-current", "step");
-      b.append(el("span", "rp-dot"), el("span", "", x.tap ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: x.tap })
-        : x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
+      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget) })
+        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
       li.append(b); return li;
     }));
     $("#rp-prev").disabled = rp.s === 0; $("#rp-next").disabled = rp.s >= list.length - 1;
@@ -439,16 +552,13 @@ const WALKTHROUGHS = [];
     } else stopPlay();
     const s = byId[id] || byId[current.id] || screens[0];
     current = { view, id: s.id };
-    $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    const section = view === "mobile" || view === "desktop" ? "device" : view;
+    $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + section));
     $$(".tabs a").forEach((a) => a.setAttribute("aria-current", a.dataset.view === view ? "page" : "false"));
-    if (view === "mobile") { fill($("#mobile"), s.tpl); steps(s.id, $("#steps-m"), false); }
-    if (view === "desktop") {
-      fill($("#desktop"), s.desktop || s.tpl); steps(s.id, $("#steps-d"), true);
-      $("#url").textContent = "https://" + String(P.url || "").replace(/\/?$/, "/") + s.id;
-    }
+    if (section === "device") drawDevice(view, s);
+    if (view === "flow") $$("#flow .vhost").forEach(scaleHost);  // drawn while hidden: fit it now it shows
     if (view === "replay") showStep();
     setAddress();
-    window.scrollTo(0, 0);
   }
   function fromAddress() {
     const parts = (location.hash || "").split("/");
@@ -456,19 +566,38 @@ const WALKTHROUGHS = [];
     return { view, id: view === "replay" ? parts.slice(2).join("/") : parts[2] };
   }
   document.addEventListener("click", (e) => {
-    const tab = e.target.closest(".tabs a[data-view]"), nav = e.target.closest("#steps-d a[data-id]");
-    const go = e.target.closest("[data-go]"), inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+    const path = e.composedPath(), host = path.find((n) => n.classList && n.classList.contains("vhost"));
+    if (host) {
+      const inside = path.slice(0, path.indexOf(host)), is = (n, sel) => n.nodeType === 1 && n.matches(sel);
+      // A link or a form button in a screen would leave the view or reload the page: only data-go and the steppers act.
+      if (inside.some((n) => is(n, "a[href]") || (n.form && is(n, "button:not([type=button]):not([type=reset]), input[type=submit], input[type=image]")))) e.preventDefault();
+      if (!host.hasAttribute("data-live")) return;
+      const go = inside.find((n) => is(n, "[data-go]")), inc = inside.find((n) => is(n, "[data-inc]")), dec = inside.find((n) => is(n, "[data-dec]"));
+      if (go) { e.preventDefault(); render(current.view, go.dataset.go); window.scrollTo(0, 0); return; }
+      if (inc) state[inc.dataset.inc] = (state[inc.dataset.inc] || 0) + 1;
+      if (dec) state[dec.dataset.dec] = Math.max(0, (state[dec.dataset.dec] || 0) - 1);
+      if (inc || dec) bind(host.shadowRoot);
+      return;
+    }
+    const tab = e.target.closest(".tabs a[data-view]"), nav = e.target.closest("#screen-list a[data-nav]");
     const person = e.target.closest("[data-rp]"), jump = e.target.closest("[data-rp-step]");
-    if (tab) { e.preventDefault(); render(tab.dataset.view, current.id); return; }
-    if (nav) { e.preventDefault(); render("desktop", nav.dataset.id); return; }
+    if (tab) { e.preventDefault(); render(tab.dataset.view, current.id); window.scrollTo(0, 0); return; }
+    if (nav) { e.preventDefault(); render(current.view, nav.dataset.nav); return; }
     if (person) { stopPlay(); rp = { p: +person.dataset.rp, s: 0 }; showStep(); return; }
     if (jump) { stopPlay(); rp.s = +jump.dataset.rpStep; showStep(); return; }
-    if (go && (current.view === "mobile" || current.view === "desktop")) { e.preventDefault(); render(current.view, go.dataset.go); return; }
-    if (inc) { state[inc.dataset.inc] = (state[inc.dataset.inc] || 0) + 1; bind(document); }
-    if (dec) { state[dec.dataset.dec] = Math.max(0, (state[dec.dataset.dec] || 0) - 1); bind(document); }
   });
-  $("#tm").addEventListener("change", (e) => document.body.classList.toggle("tm-on", e.target.checked));
+  $("#tm").addEventListener("change", (e) => {
+    document.body.classList.toggle("tm-on", e.target.checked);
+    $$(".vhost").forEach((h) => h.toggleAttribute("data-tm", e.target.checked));
+  });
   window.addEventListener("hashchange", () => { const a = fromAddress(); render(a.view, a.id); });
+  // On resize, only the frames' scale changes, once per drawn frame, so a frame keeps its scroll position.
+  let resizing = false;
+  window.addEventListener("resize", () => {
+    if (resizing) return;
+    resizing = true;
+    requestAnimationFrame(() => { resizing = false; $$(".view.active .vhost").forEach(scaleHost); });
+  });
   const start = fromAddress();
   render(start.view, start.id);
 })();

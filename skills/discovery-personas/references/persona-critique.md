@@ -26,12 +26,12 @@ The satisfied persona answers one more question: what does this change that alre
 
 The team watches each persona's walk in the prototype's **Personas** view, so record it the way the persona did it, tap by tap, on the screens as they are built:
 
-1. Read the screen templates in the version file. A tap is a button or card the screen shows; copy its text exactly. It leads where its `data-go` points. If it has no `data-go`, nothing happens: the persona stays on the screen and reacts to that. Never move a persona to a screen the prototype cannot reach from where they are.
+1. Read the screen templates in the version file. A tap is a button or card the screen shows; record its `data-target`, which no other element on that screen has, so the tap is found even on a button with no text or with the same text as another. It leads where its `data-go` points. If it has no `data-go`, nothing happens: the persona stays on the screen and reacts to that. Never move a persona to a screen the prototype cannot reach from where they are.
 2. Start where this persona's path starts. A persona whose flow is an edge case may start at the screen where it branches off.
-3. One step per screen, plus a step for each moment that matters on it: what they look at, what they think, where they hesitate. End where they finish, stop, or give up.
+3. One step per screen, plus a step for each moment that matters on it: what they look at, what they think, where they hesitate. Record what they look at as text copied from the screen, or as the element's `data-target` when it has no text of its own, such as an icon. End where they finish, stop, or give up.
 4. Give each step a mood: `ok`, `hesitate`, `stuck`, or `gave-up`. Link a step to the finding it shows with the finding's number in the table.
 
-Write the steps into the version file's `persona-walkthroughs` block, the only change to that file, in the format its comment shows: `id` is the persona's file name without `.md`, `say` is what the persona thinks, in the project language and in their voice, at most two sentences. When `index.html` is a copy of that version, write the same block into it so the copy stays exact. Before saving, check every step against rule 1: the tap's text is on that screen, and the next step is on the screen the tap leads to. The Personas view (`#/replay`) also flags a step that does not fit with a **Replay check** line; when one shows, fix the step.
+Write the steps into the version file's `persona-walkthroughs` block, the only change to that file, in the format its comment shows: `id` is the persona's file name without `.md`, `say` is what the persona thinks, in the project language and in their voice, at most two sentences. When `index.html` is a copy of that version, write the same block into it so the copy stays exact. Before saving, check every step against rule 1: the tap's `data-target` is on that screen, and the next step is on the screen the tap leads to. The Personas view (`#/replay`) also flags a step that does not fit with a **Replay check** line; when one shows, fix the step.
 
 ## Rules
 

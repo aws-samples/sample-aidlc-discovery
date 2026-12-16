@@ -20,11 +20,12 @@ EXPECT = {"top_signal": "reorder | repeat order", "loud_request": "price", "dist
 
 WALKS = """[
   {"id": "marco", "name": "Marco", "score": 7, "steps": [
-    {"screen": "start", "tap": "Continue", "say": "Fine.", "mood": "ok"},
+    {"screen": "start", "tapTarget": "continue", "say": "Fine.", "mood": "ok"},
     {"screen": "done", "look": "All set", "say": "Done?", "mood": "hesitate", "finding": 1}]},
   {"id": "sofia", "name": "Sofia", "score": 5, "steps": [
-    {"screen": "start", "tap": "Continue", "say": "Fine.", "mood": "ok"},
-    {"screen": "done", "tap": "Start again", "say": "Again.", "mood": "ok"}]}
+    {"screen": "start", "tapTarget": "continue", "say": "Fine.", "mood": "ok"},
+    {"screen": "done", "lookTarget": "restart", "say": "Again?", "mood": "ok"},
+    {"screen": "done", "tapTarget": "restart", "say": "Again.", "mood": "ok"}]}
 ]"""
 
 
@@ -200,20 +201,153 @@ class ChecksTests(unittest.TestCase):
         (self.d / "prototype" / "v2.html").write_text("<html><body>my own layout</body></html>", encoding="utf-8")
         self.assertIn("D11", self.failed())
 
+    def test_remote_files_and_scripts_in_the_edit_region_fail(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        self.assertEqual([], checks.unsafe_problems(good))
+        allowed = ('<img src="data:image/png;base64,AAAA" alt=""><a href="#top">Top</a>'
+                   '<div style="background: url(data:image/svg+xml,x)"></div><p>See https://example.com</p>')
+        self.assertEqual([], checks.unsafe_problems(good.replace('<div class="s-title">Hello</div>', allowed)))
+        cases = [("a <script> that is not a settings block", "<script>alert(1)</script>"),
+                 ('a second <script id="prototype-settings">', '<script id="prototype-settings">const X = 1;</script>'),
+                 ("an onerror= attribute on <img>", '<img src="x.png" onerror="alert(1)">'),
+                 ("a remote URL in src on <img>", '<img src="https://example.com/a.png" alt="">'),
+                 ("a remote URL in href on <link>", '<link rel="stylesheet" href="//cdn.example.com/a.css">'),
+                 ("a remote URL in srcset on <img>", '<img srcset="a.png 1x, https://example.com/b.png 2x" alt="">'),
+                 ("a javascript: URL in href on <a>", '<a href="javascript:alert(1)">Go</a>'),
+                 ("a javascript: URL in href on <a>", '<a href=" java\tscript:alert(1)">Go</a>'),
+                 ("a remote url(), image-set(), or @import in a <style>", "<style>@import url(https://fonts.example.com/a.css);</style>"),
+                 ("a remote url(), image-set(), or @import in a <style>", '<style>@import"https://fonts.example.com/a.css";</style>'),
+                 ("a remote url(), image-set(), or @import in a <style>", '<style>.hero { background: image-set("https://example.com/a.png" 1x); }</style>'),
+                 ("a remote URL in the style of <div>", '<div style="background-image: url(\'https://example.com/a.png\')"></div>')]
+        for expected, markup in cases:
+            with self.subTest(markup):
+                bad = good.replace('<div class="s-title">Hello</div>', '<div class="s-title">Hello</div>' + markup)
+                self.assertIn(expected, " ".join(checks.unsafe_problems(bad)))
+                v2.write_text(bad, encoding="utf-8")
+                self.assertIn("D23", self.failed())
+
+    def test_the_shell_blocks_every_remote_load(self) -> None:
+        # The policy sits in the shell's <head>, outside the edit region, so D11 keeps it in every version.
+        head = checks.shell_html().split("<style>", 1)[0]
+        policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', head)
+        self.assertTrue(policy, "the shell has no Content-Security-Policy before its first <style>")
+        rules = dict((d.split()[0], d.split()[1:]) for d in policy.group(1).split(";") if d.strip())
+        self.assertEqual(["'none'"], rules["default-src"])
+        for name in ("frame-src", "base-uri", "form-action"):
+            self.assertEqual(["'none'"], rules[name], name)
+        self.assertEqual(["data:"], rules["img-src"])
+        self.assertNotIn("font-src", rules)  # fonts are named, never embedded or loaded
+        self.assertTrue(all("http" not in v and "*" not in v for vs in rules.values() for v in vs))
+
+    def test_frame_templates_must_fit_the_shell(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        self.assertEqual([], checks.frame_problems(good))
+        desktop = '<template data-frame="desktop" data-width="1100" data-height="700">'
+        mobile = '<template data-frame="mobile" data-width="300" data-height="620">'
+        slot = '<div class="content" data-screen-slot></div><div class="home">'
+        cases = {"no desktop frame template": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
+                 "a frame template the shell does not use: 'laptop'": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
+                 "the desktop frame has no data-height in pixels": good.replace(desktop, desktop.replace(' data-height="700"', '')),
+                 "the mobile frame has 2 data-screen-slot elements, not one": good.replace(slot, '<div data-screen-slot></div>' + slot),
+                 "the mobile frame has 0 data-screen-slot elements, not one": good.replace(slot, slot.replace(" data-screen-slot", "")),
+                 "the mobile frame has data-go on <div>: clicks go in the screens": good.replace(slot, slot.replace("data-screen-slot", 'data-screen-slot data-go="start"')),
+                 "the desktop frame's CSS uses :root, which matches nothing in its shadow root: use :host":
+                     good.replace(desktop + "\n    <style data-theme>\n      :host {", desktop + "\n    <style data-theme>\n      :root {"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame":
+                     good.replace("      .muted { color: var(--muted); } .small { font-size: 13px; }\n    </style>\n    <div class=\"phone\">",
+                                  "      @media (max-width: 600px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame ":
+                     good.replace("      .muted { color: var(--muted); } .small { font-size: 13px; }\n    </style>\n    <div class=\"phone\">",
+                                  "      @media (width <= 900px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame  ":
+                     good.replace(mobile + "\n    <style data-theme>", mobile + '\n    <style data-theme media="(min-width: 700px)">'),
+                 "the desktop frame's CSS uses :root, which matches nothing in its shadow root: use :host ":
+                     good.replace(desktop + "\n    <style data-theme>\n      :host {", desktop + "\n    <style data-theme>\n      :ROOT {"),
+                 "the mobile frame's CSS styles body and html, which match nothing in its shadow root: use :host":
+                     good.replace("      * { box-sizing: border-box; }", "      html, body { margin: 0; } * { box-sizing: border-box; }", 1),
+                 "the screen 'done' has a <style>: put its CSS in the frame templates":
+                     good.replace('<div class="s-title test-moment">All set</div>', '<style>.s-title { color: red; }</style><div class="s-title test-moment">All set</div>')}
+        self.assertEqual([], checks.frame_problems(good.replace("</style>", "@media (prefers-reduced-motion: reduce) { * { animation: none; } } /* :root */"
+                                                                            " .body, #html, [data-body] { margin: 0; } @keyframes body { from { opacity: 0; } }</style>", 1)))
+        for expected, html in cases.items():
+            with self.subTest(expected):
+                self.assertEqual(1, good.count(desktop))
+                self.assertNotEqual(good, html)
+                self.assertIn(expected.strip(), checks.frame_problems(html))
+                v2.write_text(html, encoding="utf-8")
+                self.assertIn("D24", self.failed())
+
+    def test_a_design_that_was_read_gives_the_look(self) -> None:
+        project, notes = self.d / "PROJECT.md", self.d / "prototype" / "notes.md"
+        row = "| Design | %s | Confirmed |\n"
+        for cell in ("None", "`discovery/design/` is empty; design.example.com: not opened"):
+            with self.subTest(cell):
+                project.write_text("# Project\n\n| Item | Value | Status |\n|---|---|---|\n" + row % cell, encoding="utf-8")
+                self.assertNotIn("D25", self.failed())
+        project.write_text("# Project\n\n| Item | Value | Status |\n|---|---|---|\n" + row % "`discovery/design/style-guide.md`: read", encoding="utf-8")
+        problems = checks.look_problems(self.d, sorted((self.d / "prototype").glob("v[0-9]*.html")))
+        self.assertIn("v1.html: the frame templates are still the presets", problems)
+        self.assertIn("notes.md has no Look section saying what was taken from the design", problems)
+        self.assertIn("D25", self.failed())
+        # A preset with only its theme, time, product name, and address changed is still the preset.
+        for p in (self.d / "prototype").glob("v[0-9]*.html"):
+            p.write_text(p.read_text(encoding="utf-8").replace("--accent: #2f6f4f;", "--accent: #c8102e;").replace("9:41", "10:05")
+                         .replace('data-url="app.example.com"', 'data-url="air.example.com"'), encoding="utf-8")
+        notes.write_text("# Notes\n\n## Look\nGenerated from the style guide: the navy, the type, the cards.\n", encoding="utf-8")
+        self.assertEqual(["v1.html: the frame templates are still the presets", "v2.html: the frame templates are still the presets"],
+                         checks.look_problems(self.d, sorted((self.d / "prototype").glob("v[0-9]*.html"))))
+        for p in (self.d / "prototype").glob("v[0-9]*.html"):
+            p.write_text(p.read_text(encoding="utf-8").replace("border-radius: 44px;", "border-radius: 40px;"), encoding="utf-8")
+        self.assertNotIn("D25", self.failed())
+        notes.write_text("# Notes\n\n## Look\nPresets.\n", encoding="utf-8")
+        self.assertIn("D25", self.failed())
+
     def test_a_walk_that_does_not_fit_the_screens_fails(self) -> None:
         v1 = self.d / "prototype" / "v1.html"
         good = v1.read_text(encoding="utf-8")
         self.assertEqual([], checks.walk_problems(good))
-        cases = {"is not on start": ('"tap": "Continue", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"',
-                                     '"tap": "Go on", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"'),
-                 "leads to done, but the next step is on start": ('{"screen": "done", "tap": "Start again"',
-                                                                  '{"screen": "start", "tap": "Continue"')}
+        cases = {"no element 'go-on' on start": ('"tapTarget": "continue", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"',
+                                                 '"tapTarget": "go-on", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"'),
+                 "no element 'back' on done": ('"lookTarget": "restart"', '"lookTarget": "back"'),
+                 "leads to done, but the next step is on start": ('{"screen": "done", "tapTarget": "restart"',
+                                                                  '{"screen": "start", "tapTarget": "continue"'),
+                 "name what is tapped in tapTarget, not tap": ('{"screen": "done", "tapTarget": "restart"',
+                                                            '{"screen": "done", "tap": "Start again"'),
+                 "the data-target 'restart' is on 2 elements of done": (
+                     '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+                     '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>'
+                     '<a data-target="restart" data-go="start">Restart</a>')}
         for expected, (old, new) in cases.items():
             with self.subTest(expected=expected):
                 self.assertEqual(1, good.count(old))
                 v1.write_text(good.replace(old, new), encoding="utf-8")
                 self.assertIn(expected, " ".join(checks.walk_problems(v1.read_text(encoding="utf-8"))))
                 self.assertIn("D21", self.failed())
+
+    def test_a_tap_on_a_button_with_no_text_or_repeated_text_fits(self) -> None:
+        v1 = self.d / "prototype" / "v1.html"
+        html = v1.read_text(encoding="utf-8").replace(
+            '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+            '<button class="btn secondary" data-target="close" data-go="done">Start again</button>'
+            '<button aria-label="Start again" data-target="restart" data-go="start"><svg viewBox="0 0 8 8"></svg></button>')
+        self.assertEqual(1, html.count('data-target="close"'))
+        self.assertEqual([], checks.walk_problems(html))
+
+    def test_elements_left_open_end_where_the_browser_ends_them(self) -> None:
+        # <li> with no </li>: the browser ends each item where the next starts, and the list ends them all.
+        v1 = self.d / "prototype" / "v1.html"
+        html = v1.read_text(encoding="utf-8").replace(
+            '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+            '<ul><li data-target="stay" data-go="done">Stay<li data-target="restart" data-go="start">Start again</ul>'
+            '<p>After the list</span></p>')
+        self.assertEqual([], checks.walk_problems(html))
+        parser = checks._Screens()
+        parser.feed(html)
+        items = {e[2]: e for e in parser.screens["done"] if e[2]}
+        self.assertEqual(("stay", "done"), (items["stay"][0], items["stay"][1]))
+        self.assertEqual("start", items["restart"][1])
 
     def test_the_shell_labels_are_all_listed_and_used(self) -> None:
         for ref in (checks.SHELL_REF, checks.COMPARE_REF):

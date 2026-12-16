@@ -17,7 +17,7 @@ inputs:
     type: string
     required: true
   - name: design_standards
-    description: "Optional: the team's design system, as a file in the working folder or a description of colors, type, and components."
+    description: "Optional: the team's design, as files in the working folder (a design system, CSS or design tokens, a brand guide, screenshots of the current product) or a description of the look."
     type: string
     required: false
 depends-on: [discovery-personas]
@@ -30,7 +30,7 @@ license: MIT-0
 
 ## Overview
 
-A prototype gives the team and its personas something to react to, which teaches more than another document. This skill turns the PRD into a prototype that looks like a real product: the core user flow as several screens, shown side by side on a flow board, clickable on a phone, and laid out for a desktop browser. It is one self-contained HTML file with no dependencies, built so the riskiest assumption can be tested in it. The team clicks through it as its main persona would, the personas critique it in their own voices, and the team changes it at least once before Validate tries to break it.
+A prototype gives the team and its personas something to react to, which teaches more than another document. This skill turns the PRD into a prototype that looks like the team's real product: the core user flow as several screens, shown side by side on a flow board, clickable on a phone, and laid out for a desktop browser. It is one self-contained HTML file with no dependencies, built so the riskiest assumption can be tested in it. The team clicks through it as its main persona would, the personas critique it in their own voices, and the team changes it at least once before Validate tries to break it.
 
 ## Workflow
 
@@ -41,7 +41,7 @@ A prototype gives the team and its personas something to react to, which teaches
 - **Validate**: The team confirms the plan, and one screen is marked as the test moment for the riskiest assumption
 - **On failure**: If the PRD has no P0 features, return to **discovery-working-backwards**
 
-Plan the core user flow as 4 to 8 screens: the entry point, the steps of the main task, the confirmation, and the main unhappy path. For each screen, give one line: what the persona sees and does, and which P0 requirement it carries. Mark the test moment, where the riskiest assumption becomes visible. When the PRD has an AI feature block, the screens that show the AI feature use its sample outputs, word for word, labelled as sample output from the first-draft prompt, so the team and the persona critique react to real AI output. Include at least one edge or negative case on screen. When the Signal Analysis Report has telemetry, name the journey step the test moment is meant to change (for example, the step where most sessions leave for Contact us). Propose a visual direction in one line (for example "warm neutrals, serif headings, one green accent"), or use the team's design standards. Ask the team to confirm, cut, or add. A focused flow that tests the assumption beats a complete app.
+Plan the core user flow as 4 to 8 screens: the entry point, the steps of the main task, the confirmation, and the main unhappy path. For each screen, give one line: what the persona sees and does, and which P0 requirement it carries. Mark the test moment, where the riskiest assumption becomes visible. When the PRD has an AI feature block, the screens that show the AI feature use its sample outputs, word for word, labelled as sample output from the first-draft prompt, so the team and the persona critique react to real AI output. Include at least one edge or negative case on screen. When the Signal Analysis Report has telemetry, name the journey step the test moment is meant to change (for example, the step where most sessions leave for Contact us). For the look, name what you will take it from: the `Design:` line of `PROJECT.md` (files in `discovery/design/`, links), `{{design_standards}}`, or the current-product map; when there is none, propose a visual direction in one line for the presets (for example "warm neutrals, serif headings, one green accent"). Ask the team to confirm, cut, or add. A focused flow that tests the assumption beats a complete app.
 
 ### Step 2: Build
 - **Mode**: `agentic`
@@ -53,13 +53,13 @@ Plan the core user flow as 4 to 8 screens: the entry point, the steps of the mai
 
 Build every version from the shell, never from scratch and never by editing an earlier version's layout:
 
-1. Load `references/prototype-shell.md` and `references/html-prototype.md` with `file_read`. The shell is the single HTML code block in `prototype-shell.md`; copy all of it.
-2. Write the new version as an exact copy of that code block, changing **only** the region between the `EDIT BELOW` and `EDIT ABOVE` markers: the `PROTOTYPE` settings (product, version, tagline, URL, clock, theme, test moment, starting state, the project language, and, in a project language other than English, the shell's labels translated) and one `<template data-screen>` per planned screen, 4 to 8, plus an optional `<template data-desktop>` for a screen that needs its own wide layout. Leave `WALKTHROUGHS` empty: the persona critique fills it in.
-3. Keep everything outside the markers exactly as it is in the shell. The shell already provides the Flow, Mobile, Desktop, and Personas views, the phone and browser frames, the routes (`#/flow`, `#/mobile/screen-id`, `#/desktop/screen-id`, `#/replay/persona-id/step`), steppers, the Show test moment toggle, and the persona replay. Those are what make it a professional prototype, so never remove or rebuild them.
+1. Load `references/prototype-shell.md` and `references/html-prototype.md` with `file_read`, and `references/frame-template.md` when the look comes from the team's design or the current-product map. The shell is the single HTML code block in `prototype-shell.md`; copy all of it.
+2. Write the new version as an exact copy of that code block, changing **only** the region between the `EDIT BELOW` and `EDIT ABOVE` markers: the `PROTOTYPE` settings (product, version, tagline, test moment, starting state, the project language, and, in a project language other than English, the shell's labels translated), the two frame templates (see `references/html-prototype.md`), and one `<template data-screen>` per planned screen, 4 to 8, plus an optional `<template data-desktop>` for a screen that needs its own wide layout. Leave `WALKTHROUGHS` empty: the persona critique fills it in.
+3. Keep everything outside the markers exactly as it is in the shell. The shell already provides the Flow, Mobile, Desktop, and Personas views, the screen list, the routes (`#/flow`, `#/mobile/screen-id`, `#/desktop/screen-id`, `#/replay/persona-id/step`), steppers, the Show test moment toggle, and the persona replay. Those are what make it a professional prototype, so never remove or rebuild them.
 
-Put the design into the screens: the persona's real content, the states, one failure state, and the element under test marked with `class="test-moment"` on the screen that has `data-test-moment`. Adjust the look through `theme` (for example the accent color), not by editing the shell's styles.
+Put the design into the screens: the persona's real content, the states, one failure state, and the element under test marked with `class="test-moment"` on the screen that has `data-test-moment`. Put the look in the frame templates: write them from the team's design with `references/frame-template.md`, or keep the presets and adjust only their `<style data-theme>` blocks (for example the accent color); never edit the shell's styles.
 
-Write the first entry in `prototype/versions.md`, and the screens, core flow, and test moment in `prototype/notes.md`. <!--slot:prototype-flow-view-->Then open it on the **Flow** view (`v1.html#/flow`), so the team sees the whole journey before clicking through it.<!--/slot-->
+Write the first entry in `prototype/versions.md`, and the screens, core flow, and test moment in `prototype/notes.md`. <!--slot:prototype-flow-view-->Then open it on the **Flow** view (`v1.html#/flow`), so the team sees the whole journey before clicking through it.<!--/slot--> When the look comes from the team's design or the current-product map, then show the Mobile and Desktop views next to it, and ask once whether they look and feel like their product. Fix what the team names in the frame templates of `v1.html`, and say so in its row in `versions.md`: until the personas have walked it, v1 may change.
 
 ### Step 3: Team click-through
 - **Mode**: `agentic`
@@ -88,11 +88,11 @@ Use **discovery-personas** in `critique` mode. Teams often find little to change
 
 First open the critiqued version on the **Personas** view (`v[N].html#/replay`), the same way as the build in Step 2, and tell the team in one line: pick a persona, then press Play or step through. Each step shows the real screen, what the persona taps and where it leads, and what they think. Then show the critique's findings next to the team's own reactions, each with its link to the step where it shows, and ask which to fix now. Make the changes in plain language. A fix that promises a capability nobody has confirmed (holding seats, sending health or financial data by email or link, a real-time feed) is a question for the build, not a design detail: before adding it, tell the team what it depends on and who must confirm it. If they keep it, log it in `versions.md` as Needs evidence and list it in `notes.md` as a feasibility or compliance question for Validate. Record in the critique which findings were fixed and which were not, and why. Stop when the prototype is good enough to start a conversation, not when it is finished.
 
-A new version starts with `WALKTHROUGHS` empty: the walkthroughs belong to the version the personas walked.
+A new version starts with `WALKTHROUGHS` empty: the walkthroughs belong to the version the personas walked. The team may change the look in any version, in the frame templates; such a change never changes the screens or the flow. When a change of look touches what the critique found (the test moment elements, how visible an element a persona missed is, contrast), list it in `notes.md` for the Validate re-walk.
 
-Every build or iteration is a **new version file**. Never overwrite a version: the team may want to go back, and Validate picks one. Copy the latest to `index.html`, so links keep working, until the team picks another.
+Every build or iteration is a **new version file**. Never overwrite a version the personas have walked: the team may want to go back, and Validate picks one. Copy the latest to `index.html`, so links keep working, until the team picks another.
 
-In `versions.md`, add one row per version: what changed, why (the critique finding, the team's reaction, or the request), and who asked. In `notes.md`, keep the screens, the core flow, and the test moment up to date for the current version. Handoff uses both for the brief's prototype section.
+In `versions.md`, add one row per version: what changed, why (the critique finding, the team's reaction, or the request), and who asked. Say whether a change is to the look or to the screens. In `notes.md`, keep the screens, the core flow, and the test moment up to date for the current version. Handoff uses both for the brief's prototype section.
 
 Once there are two versions or more, write `prototype/compare.html` from `references/prototype-compare.md`, changing only its `COMPARE` list between the markers: one entry per version with its file and the change from `versions.md`, `chosen` once Validate picks one, and the language and labels as in the prototype. It shows the versions side by side on the Flow, Mobile, or Desktop view.
 
@@ -121,6 +121,9 @@ Purpose / main elements / actions
 ## Test moment
 Where the riskiest assumption is tested, and what the team expects to see.
 
+## Look
+Presets, or generated from [the sources read], with what was taken from each.
+
 ```
 
 `prototype/versions.md`:
@@ -147,15 +150,17 @@ Current: v[N] | Chosen for the handoff: [v[N], or "not yet"]
 ### Don't
 - Build every P1 feature; the prototype tests an idea, not a release.
 - Stretch the phone layout to fill a desktop screen; design the desktop view for its width.
-- Add a backend, logins, or external libraries.
+- Add a backend, logins, external libraries, files from the web, or scripts of your own.
 - Polish before the first click-through.
 
 ### Common Failures
 - **The prototype looks finished but tests nothing.** Go back to the test moment.
 - **The team iterates on colors.** Ask what the persona would trip over instead.
+- **The prototype does not look or feel like the team's product.** Its layout, navigation, components, or wording differ from what the team ships, so the team reacts to the look instead of the idea. Write the frame templates again from the team's design standards or screenshots; do not patch colors one by one, and do not change the flow to match the current product.
 - **The file breaks after an edit.** Rewrite the affected screen rather than patching repeatedly.
 
 ### When to Ask the User
 - Which screens to cut.
 - Whether the test moment is right.
+- What the look comes from, and whether the prototype looks like the product.
 - When to stop iterating.
