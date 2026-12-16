@@ -15,7 +15,7 @@ The file opens on a top bar with the product name and up to four views:
 1. **Flow.** A design board: every screen of the core flow side by side in phone frames, in order, each with a step number, a short title, and an arrow to the next. This is the view people look at first and screenshot for the readout.
 2. **Mobile.** One phone frame in the center with the live, clickable prototype. Tapping moves between screens exactly as the flow describes.
 3. **Desktop.** The same product in a browser window frame (address bar, tabs), with a layout designed for a wide screen, not a stretched phone.
-4. **Personas.** Shown once the persona critique has walked the version: pick a persona and replay their walk, step by step or with Play, on the real screens. Each step marks what they tap and says where it leads, or that nothing happens, with what they think and their mood. The shell provides it; the critique fills in the `WALKTHROUGHS` list.
+4. **Personas.** Shown once the persona critique has walked the version: pick a persona and replay their walk, step by step or with Play, on the real screens. Each step marks what they tap and says where it leads, or that nothing happens, with what they think and their mood. The shell provides it; the critique fills in the `persona-walkthroughs` block.
 
 A **Show test moment** toggle highlights the screen and element where the riskiest assumption is tested, with a one-line note on what the team wants to learn there.
 
@@ -51,8 +51,8 @@ Every frame template, a preset or not:
 ## Technical rules
 
 - **One file:** HTML and CSS inline, with no build step. Load nothing from the web: no `http:`, `https:`, or `//` URL in `src`, `href`, CSS `url()`, or `@import`, even in a link the screen shows. Images are inline SVG, CSS, or `data:` URLs, and fonts are named in local font stacks, never embedded. The prototype then works offline and sends nothing to another server. The shell's Content-Security-Policy makes the browser block anything loaded from the web, and every iframe, object, and embed, so such a file simply does not show.
-- **No script of your own:** the shell's script is the only code. The edit region has no `<script>` besides one settings block and one walkthroughs block, which hold only the `PROTOTYPE` object and the `WALKTHROUGHS` list, no `on...=` attribute such as `onclick`, and no `javascript:` URL; the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. A version opened on its own, outside the journey page, runs whatever scripts it holds.
-- **No backend:** all data is sample content written into the screens; `PROTOTYPE.state` holds only the steppers' starting values.
+- **No script of your own:** the shell's script is the only code, and the shell's Content-Security-Policy lets the browser run only that script, by its hash. The edit region has no `<script>` besides the two JSON blocks, `prototype-settings` and `persona-walkthroughs`, no `on...=` attribute such as `onclick`, and no `javascript:` URL: the browser blocks them all, and the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. Copy the shell's script exactly: with one character changed, the browser blocks it, and the page shows only a line asking to copy the shell again.
+- **No backend:** all data is sample content written into the screens; the settings' `state` holds only the steppers' starting values.
 - **Works offline,** in Chrome, Edge, Safari, and Firefox, and on a phone browser.
 - **Size:** keep it under about 200 KB.
 
@@ -62,11 +62,11 @@ Every frame template, a preset or not:
 - Use the classes the frame templates style; with a preset, its building blocks. A screen has no `<style>` of its own: its CSS goes in the frame templates.
 - Link screens with `data-go="next-screen-id"` on any button or card.
 - Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
-- Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in `PROTOTYPE.state`.
+- Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in the settings' `state`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
 - A screen that needs a different wide layout gets a second `<template data-desktop="same-id">`.
-- Set `PROTOTYPE.lang` to the project language as a language tag, such as `en` or `ja`.
-- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into `PROTOTYPE.strings`, as JSON, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
+- **The settings** are JSON, with double-quoted keys and strings and no comments: the comment above the block says what each key holds. Set `lang` to the project language as a language tag, such as `en` or `ja`. A block that is not valid JSON shows a line naming it instead of the prototype.
+- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into the settings' `strings`, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
 
 ## Flow
 
@@ -79,7 +79,7 @@ Every frame template, a preset or not:
 
 | Check | Must |
 |-------|:----:|
-| One self-contained file: no remote URL, and no script, `on...=` attribute, or `javascript:` URL in the edit region | Yes |
+| One self-contained file: no remote URL, and no script, `on...=` attribute, or `javascript:` URL in the edit region; the settings and the walkthroughs are valid JSON | Yes |
 | Flow, Mobile, and Desktop views all work, and open from `#/flow`, `#/mobile`, `#/desktop` | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |

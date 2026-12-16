@@ -1,20 +1,20 @@
 # Prototype shell
 
-Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the `PROTOTYPE` settings, the persona walkthroughs, the two frame templates, and the screen templates. Everything else stays exactly as it is: it provides the Flow, Mobile, Desktop, and Personas views, the screen list, routing, steppers, the test moment toggle, and the persona replay. The frame templates come with the Mobile and Desktop presets: keep them when the team gave no design, or write them from the team's design with `frame-template.md`.
+Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the settings, the persona walkthroughs, the two frame templates, and the screen templates. Everything else stays exactly as it is, the shell's script to the character: the page's Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy the shell again. The shell provides the Flow, Mobile, Desktop, and Personas views, the screen list, routing, steppers, the test moment toggle, and the persona replay. The frame templates come with the Mobile and Desktop presets: keep them when the team gave no design, or write them from the team's design with `frame-template.md`.
 
 ````html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-t7qdyVmpVClQMt9xj6qvInupzCnbbcEfyyRxBTigNRo='; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
   AI-DLC Discovery prototype shell.
   Copy this file to prototype/v[N].html. Edit ONLY:
-    1. the PROTOTYPE settings in the script block with id "prototype-settings",
-    2. the WALKTHROUGHS list in the script block with id "persona-walkthroughs"
+    1. the settings, as JSON, in the block with id "prototype-settings",
+    2. the walkthroughs, as JSON, in the block with id "persona-walkthroughs"
        (empty in a new version; the persona critique fills it in),
     3. the two frame templates inside the element with id "frames", and
     4. the screen templates inside the element with id "screens".
@@ -22,7 +22,9 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   Personas views, the screen list, navigation, steppers, the test moment toggle,
   and the persona replay.
   One self-contained file: no external requests. The Content-Security-Policy above makes
-  the browser block every request to another server, and every iframe, object, and embed.
+  the browser block every request to another server, and every iframe, object, and embed,
+  and run no script but the shell's own, which it names by its hash: copy the script below
+  exactly, or the browser blocks it too.
 -->
 <style>
   :root {
@@ -100,9 +102,11 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   .rp-steps button[aria-current="step"] { background: var(--surface); color: var(--ink); font-weight: 600; }
   .rp-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--rp); }
   .small { font-size: 13px; } .muted { color: var(--muted); }
+  .no-script { margin: 24px; padding: 14px 16px; border-radius: 10px; background: #f6dedc; color: var(--danger); font-weight: 600; }
 </style>
 </head>
 <body>
+<p class="no-script" id="no-script">The prototype's script did not run: copy the shell again.</p>
 <header class="topbar">
   <h1 id="product"></h1><span class="meta" id="meta"></span>
   <nav class="tabs" aria-label="Views">
@@ -133,22 +137,32 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 </main>
 
 <!-- ============================== EDIT BELOW ============================== -->
-<script id="prototype-settings">
-const PROTOTYPE = {
-  product: "Product name",
-  version: "v1",
-  tagline: "One line from the PR/FAQ: who it is for and what it does.",
-  testMoment: "What the team wants to learn on the highlighted screen.",
-  state: { qty: 2 },         // starting values for steppers: data-inc / data-dec / data-bind
-  lang: "en",                // the project language, as a language tag, such as "en" or "ja"
-  strings: {}                // in a project language other than English, the shell's labels: every key of
-                             // const STRINGS in the script below, translated, as JSON; keep each {placeholder}
-};
+<!--
+  Settings, as JSON (double-quoted keys and strings, no comments):
+    product:     the product name, shown in the top bar
+    version:     this version, such as "v1"
+    tagline:     one line from the PR/FAQ, shown above the Flow board
+    testMoment:  what the team wants to learn on the highlighted screen
+    state:       the steppers' starting values, by the key in data-inc, data-dec, and data-bind
+    lang:        the project language, as a language tag, such as "en" or "ja"
+    strings:     in a project language other than English, the shell's labels: every key of
+                 const STRINGS in the script below, translated; keep each {placeholder}
+-->
+<script type="application/json" id="prototype-settings">
+{
+  "product": "Product name",
+  "version": "v1",
+  "tagline": "One line from the PR/FAQ: who it is for and what it does.",
+  "testMoment": "What the team wants to learn on the highlighted screen.",
+  "state": { "qty": 2 },
+  "lang": "en",
+  "strings": {}
+}
 </script>
 <!--
-  Persona walkthroughs: empty in a new version. The persona critique writes them into the
-  version it critiques, as JSON (double-quoted keys and strings), one entry per persona, with
-  the steps in the order the persona took them:
+  Persona walkthroughs: [] in a new version. The persona critique writes them into the
+  version it critiques, as a JSON list (double-quoted keys and strings), one entry per persona,
+  with the steps in the order the persona took them:
     {"id": "sam", "name": "Sam Okafor", "role": "Shop owner",
      "context": "Between customers, phone in one hand", "score": 7, "steps": [
       {"screen": "start", "tapTarget": "continue", "say": "Quick enough.", "mood": "ok"},
@@ -160,8 +174,8 @@ const PROTOTYPE = {
   finding: the number of the finding in the critique's table. The Personas view replays every
   step on the real screen, shows where each tap leads, and flags a step that does not fit.
 -->
-<script id="persona-walkthroughs">
-const WALKTHROUGHS = [];
+<script type="application/json" id="persona-walkthroughs">
+[]
 </script>
 <!--
   Frame templates: one <template data-frame="mobile"> and one <template data-frame="desktop">,
@@ -277,7 +291,23 @@ const WALKTHROUGHS = [];
 
 <script>
 (function () {
-  const P = PROTOTYPE, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  // The settings and the walkthroughs are JSON blocks, which the browser never runs. A block that
+  // cannot be read is named in the line the page shows until this script starts.
+  function data(id, kind) {
+    const block = document.getElementById(id);
+    if (!block) throw new Error(`There is no ${id} block.`);
+    let value;
+    try { value = JSON.parse(block.textContent); } catch (e) { throw new Error(`The ${id} block is not valid JSON: ${e.message}`); }
+    if (kind === "list" ? !Array.isArray(value) : !value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error(`The ${id} block is not a JSON ${kind === "list" ? "list" : "object"}.`);
+    }
+    return value;
+  }
+  let P, W;
+  try { P = data("prototype-settings", "object"); W = data("persona-walkthroughs", "list"); }
+  catch (e) { $("#no-script").textContent = e.message; return; }
+  $("#no-script").remove();
   const state = Object.assign({}, P.state || {});
   const screens = $$("#screens template[data-screen]").map((t) => ({
     id: t.id, title: t.dataset.title || t.id, caption: t.dataset.caption || "", test: t.hasAttribute("data-test-moment"), tpl: t,
@@ -288,7 +318,7 @@ const WALKTHROUGHS = [];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const bind = (root) => root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = state[b.dataset.bind]));
 
-  // The shell's own labels. PROTOTYPE.strings replaces any of them, in the project language;
+  // The shell's own labels. The settings' strings replace any of them, in the project language;
   // {name} is filled in. The Replay check messages stay in English.
   const STRINGS = {
     "title": "{product}: prototype {version}",
@@ -350,7 +380,6 @@ const WALKTHROUGHS = [];
   $("#rp-prev").textContent = t("back"); $("#rp-next").textContent = t("next"); $("#rp-play").textContent = t("play");
   $("#rp-note").textContent = t("replayNote");
   $("#flow-title").textContent = P.tagline;
-  const W = typeof WALKTHROUGHS === "undefined" ? [] : WALKTHROUGHS;
   $("#tab-replay").hidden = !W.length;
   $("#flow-sub").textContent = [t("flowScreens", { n: screens.length }), t("flowTestMoment")]
     .concat(W.length ? [t("flowPersonas", { n: W.length })] : []).join(" · ");

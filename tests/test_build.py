@@ -59,6 +59,16 @@ class BuildTests(unittest.TestCase):
             with self.subTest(module=path.name):
                 self.assertNotRegex(text, r"(?<![\w/.])(references|templates)/")
 
+    def test_the_built_pages_keep_the_script_their_policy_names(self) -> None:
+        # The build may rewrite the references; a changed page script would be blocked in every prototype.
+        sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+        import checks  # noqa: E402  # pyright: ignore[reportMissingImports]
+        pages = [ref for name in ("prototype-shell.md", "prototype-compare.md") for ref in self.skill.rglob(name)]
+        self.assertEqual(2, len(pages))
+        for ref in pages:
+            with self.subTest(ref=str(ref.relative_to(self.skill))):
+                self.assertEqual([], checks.script_problems(checks.shell_html(ref)))
+
     def test_cli(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "pkg"

@@ -7,6 +7,8 @@ notes. Every check returns pass or fail with a short detail.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -57,16 +59,53 @@ def shell_strings(ref: Path = SHELL_REF) -> dict[str, str]:
     return json.loads(m.group(1)) if m else {}
 
 
-def setting(html: str, key: str) -> tuple[bool, object]:
-    """One key of a page's settings block, read as JSON: (found, value); the value is None when it is not JSON."""
-    block = re.search(r'<script id="(?:prototype|compare)-settings">(.*?)</script>', html, re.S)
-    m = block and re.search(rf"""^\s*["']?{key}["']?\s*:\s*""", block.group(1), re.M)
+NOT_JSON = object()  # a data block that is there but cannot be read as JSON
+
+
+def data_block(html: str, block_id: str) -> object:
+    """The JSON in a page's <script type="application/json"> block with this id: None when there is none, NOT_JSON when it cannot be read."""
+    m = re.search(rf'<script\b[^>]*\bid="{re.escape(block_id)}"[^>]*>(.*?)</script>', html, re.S)
     if not m:
-        return False, None
+        return None
+    if not re.search(r'\btype="application/json"', m.group(0)[: m.group(0).index(">")]):
+        return NOT_JSON
     try:
-        return True, json.JSONDecoder().raw_decode(block.group(1), m.end())[0]
+        return json.loads(m.group(1))
     except json.JSONDecodeError:
-        return True, None
+        return NOT_JSON
+
+
+def settings(html: str) -> object:
+    """A prototype's or a compare page's settings block, as data_block reads it."""
+    for block_id in ("prototype-settings", "compare-settings"):
+        if (value := data_block(html, block_id)) is not None:
+            return value
+    return None
+
+
+def setting(html: str, key: str) -> tuple[bool, object]:
+    """One key of a page's settings: (found, value)."""
+    block = settings(html)
+    return (key in block, block.get(key)) if isinstance(block, dict) else (False, None)
+
+
+def _csp_hash(script: str) -> str:
+    """The Content-Security-Policy source for an inline script, after the browser's line-ending normalization."""
+    digest = hashlib.sha256(script.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")).digest()
+    return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
+
+
+def script_problems(html: str) -> list[str]:
+    """Scripts on a page that its Content-Security-Policy would block: the shell's script copied with a change."""
+    policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', html)
+    allowed = re.search(r"(?:^|;)\s*script-src([^;]*)", policy.group(1)).group(1).split() if policy and "script-src" in policy.group(1) else []
+    problems = []
+    for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", html, re.S):
+        if re.search(r'\btype="application/json"', m.group(1)):
+            continue
+        if _csp_hash(m.group(2)) not in allowed:
+            problems.append("its script differs from the shell's, so the browser blocks it")
+    return problems
 
 
 def _placeholders(text: str) -> set[str]:
@@ -75,13 +114,13 @@ def _placeholders(text: str) -> set[str]:
 
 def label_problems(html: str, defaults: dict[str, str], first_lang: str | None = None) -> list[str]:
     """What is wrong with a page's lang and its translated shell labels, against the shell's STRINGS."""
+    block = settings(html)
+    if block is NOT_JSON or (block is not None and not isinstance(block, dict)):
+        return ["the settings block is not a JSON object"]
     found, lang = setting(html, "lang")
     if not found or not isinstance(lang, str) or not lang:
         return ["lang is missing"]
-    found, labels = setting(html, "strings")
-    if found and labels is None:
-        return ["strings is not JSON"]
-    labels = labels or {}
+    labels = setting(html, "strings")[1] or {}
     if not isinstance(labels, dict) or not all(isinstance(v, str) for v in labels.values()):
         return ["strings is not an object of strings"]
     problems = []
@@ -177,19 +216,16 @@ class _Screens(HTMLParser):
 
 
 def walkthroughs(html: str) -> list | None:
-    """The WALKTHROUGHS list of a prototype version; None when the block is missing or not JSON."""
-    m = re.search(r'<script id="persona-walkthroughs">\s*const WALKTHROUGHS\s*=\s*(.*?);?\s*</script>', html, re.S)
-    try:
-        return json.loads(m.group(1)) if m else None
-    except json.JSONDecodeError:
-        return None
+    """The walkthroughs list of a prototype version; None when the block is missing or not a JSON list."""
+    value = data_block(html, "persona-walkthroughs")
+    return value if isinstance(value, list) else None
 
 
 def walk_problems(html: str) -> list[str]:
     """Steps that do not fit the screens, the way the Personas view checks them."""
     walks = walkthroughs(html)
     if walks is None:
-        return ["the persona-walkthroughs block is missing or not JSON"]
+        return ["the persona-walkthroughs block is missing or not a JSON list"]
     parser = _Screens()
     parser.feed(html)
     screens = parser.screens
@@ -250,9 +286,9 @@ def _script_url(value: str) -> bool:
 class _Unsafe(HTMLParser):
     """What in an edit region loads from the web or runs a script of its own.
 
-    The shell's Content-Security-Policy blocks every remote load and every iframe, object, and embed,
-    whatever the spelling; this parser warns early about the plausible cases. Scripts are allowed inline
-    for the settings, so the script problems are this parser's to find.
+    The shell's Content-Security-Policy blocks every remote load, every iframe, object, and embed, and every
+    script but the shell's own, whatever the spelling; this parser warns early about the plausible cases,
+    so a version that would break in the browser fails the checks first.
     """
 
     def __init__(self) -> None:
@@ -270,6 +306,8 @@ class _Unsafe(HTMLParser):
                 self.problems.append(f'a second <script id="{a["id"]}">')
             else:
                 self.blocks.append(a["id"])
+                if (a.get("type") or "").strip().lower() != "application/json":
+                    self.problems.append(f'the {a["id"]} block is a script, not <script type="application/json">')
         self.in_style = tag == "style"
         for name, value in attrs:
             value = value or ""
@@ -302,7 +340,12 @@ def unsafe_problems(html: str) -> list[str]:
     region = html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)]
     parser = _Unsafe()
     parser.feed(region)
-    return list(dict.fromkeys(parser.problems))
+    problems = parser.problems
+    for block_id, kind in (("prototype-settings", dict), ("persona-walkthroughs", list)):
+        value = data_block(region, block_id)
+        if value is NOT_JSON or (value is not None and not isinstance(value, kind)):
+            problems.append(f"the {block_id} block is not a JSON {'object' if kind is dict else 'list'}")
+    return list(dict.fromkeys(problems))
 
 
 FRAMES = ("mobile", "desktop")
@@ -526,6 +569,8 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     versions = sorted(proto.glob("v[0-9]*.html"))
     shell_outside = outside_edit_region(shell_html())
     not_shell = [p.name for p in versions if outside_edit_region(read(p)) != shell_outside]
+    scripted = versions + ([proto / "compare.html"] if (proto / "compare.html").is_file() else [])
+    not_shell += [f"{p.name}: {x}" for p in scripted for x in script_problems(read(p))]
     checks.append(Check("D11", "Every prototype version is built from the shell", bool(versions) and not not_shell,
                         "no v*.html" if not versions else ", ".join(not_shell)))
     unsafe = [f"{p.name}: {x}" for p in versions for x in unsafe_problems(read(p))]
