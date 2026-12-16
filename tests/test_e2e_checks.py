@@ -20,11 +20,12 @@ EXPECT = {"top_signal": "reorder | repeat order", "loud_request": "price", "dist
 
 WALKS = """[
   {"id": "marco", "name": "Marco", "score": 7, "steps": [
-    {"screen": "start", "tap": "Continue", "say": "Fine.", "mood": "ok"},
+    {"screen": "start", "tapTarget": "continue", "say": "Fine.", "mood": "ok"},
     {"screen": "done", "look": "All set", "say": "Done?", "mood": "hesitate", "finding": 1}]},
   {"id": "sofia", "name": "Sofia", "score": 5, "steps": [
-    {"screen": "start", "tap": "Continue", "say": "Fine.", "mood": "ok"},
-    {"screen": "done", "tap": "Start again", "say": "Again.", "mood": "ok"}]}
+    {"screen": "start", "tapTarget": "continue", "say": "Fine.", "mood": "ok"},
+    {"screen": "done", "lookTarget": "restart", "say": "Again?", "mood": "ok"},
+    {"screen": "done", "tapTarget": "restart", "say": "Again.", "mood": "ok"}]}
 ]"""
 
 
@@ -251,16 +252,32 @@ class ChecksTests(unittest.TestCase):
         v1 = self.d / "prototype" / "v1.html"
         good = v1.read_text(encoding="utf-8")
         self.assertEqual([], checks.walk_problems(good))
-        cases = {"is not on start": ('"tap": "Continue", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"',
-                                     '"tap": "Go on", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"'),
-                 "leads to done, but the next step is on start": ('{"screen": "done", "tap": "Start again"',
-                                                                  '{"screen": "start", "tap": "Continue"')}
+        cases = {"no element 'go-on' on start": ('"tapTarget": "continue", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"',
+                                                 '"tapTarget": "go-on", "say": "Fine.", "mood": "ok"},\n    {"screen": "done", "look"'),
+                 "no element 'back' on done": ('"lookTarget": "restart"', '"lookTarget": "back"'),
+                 "leads to done, but the next step is on start": ('{"screen": "done", "tapTarget": "restart"',
+                                                                  '{"screen": "start", "tapTarget": "continue"'),
+                 "name what is tapped in tapTarget, not tap": ('{"screen": "done", "tapTarget": "restart"',
+                                                            '{"screen": "done", "tap": "Start again"'),
+                 "the data-target 'restart' is on 2 elements of done": (
+                     '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+                     '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>'
+                     '<a data-target="restart" data-go="start">Restart</a>')}
         for expected, (old, new) in cases.items():
             with self.subTest(expected=expected):
                 self.assertEqual(1, good.count(old))
                 v1.write_text(good.replace(old, new), encoding="utf-8")
                 self.assertIn(expected, " ".join(checks.walk_problems(v1.read_text(encoding="utf-8"))))
                 self.assertIn("D21", self.failed())
+
+    def test_a_tap_on_a_button_with_no_text_or_repeated_text_fits(self) -> None:
+        v1 = self.d / "prototype" / "v1.html"
+        html = v1.read_text(encoding="utf-8").replace(
+            '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+            '<button class="btn secondary" data-target="close" data-go="done">Start again</button>'
+            '<button aria-label="Start again" data-target="restart" data-go="start"><svg viewBox="0 0 8 8"></svg></button>')
+        self.assertEqual(1, html.count('data-target="close"'))
+        self.assertEqual([], checks.walk_problems(html))
 
     def test_the_shell_labels_are_all_listed_and_used(self) -> None:
         for ref in (checks.SHELL_REF, checks.COMPARE_REF):

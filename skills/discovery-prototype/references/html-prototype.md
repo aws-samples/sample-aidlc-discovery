@@ -61,6 +61,7 @@ Every frame template, a preset or not:
 - One `<template data-screen id="..." data-title="..." data-caption="...">` per step, in flow order. The title is the step name on the Flow board; the caption is one line on what the step proves.
 - Use the classes the frame templates style; with a preset, its building blocks.
 - Link screens with `data-go="next-screen-id"` on any button or card.
+- Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
 - Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in `PROTOTYPE.state`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
 - A screen that needs a different wide layout gets a second `<template data-desktop="same-id">`.
@@ -82,6 +83,7 @@ Every frame template, a preset or not:
 | Flow, Mobile, and Desktop views all work, and open from `#/flow`, `#/mobile`, `#/desktop` | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |
+| Every clickable element has a `data-target` no other element on its screen has | Yes |
 | The test moment is on the core flow, and every screen before it is a step of the main task, with no detour | Yes |
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |

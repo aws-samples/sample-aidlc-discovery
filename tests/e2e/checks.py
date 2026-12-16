@@ -119,11 +119,11 @@ def _norm(text: str) -> str:
 
 
 class _Screens(HTMLParser):
-    """Every element of each screen template: its text, and the data-go of the element or its nearest ancestor."""
+    """Every element of each screen template: its text, the data-go of the element or its nearest ancestor, and its data-target."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.screens: dict[str, list[tuple[str, str | None]]] = {}
+        self.screens: dict[str, list[tuple[str, str | None, str | None]]] = {}
         self.screen: str | None = None
         self.stack: list[dict] = []
 
@@ -133,7 +133,8 @@ class _Screens(HTMLParser):
             self.screen, self.stack = a.get("id") or "", []
             self.screens[self.screen] = []
         elif self.screen is not None and tag not in VOID:
-            self.stack.append({"go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None), "text": []})
+            self.stack.append({"go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None),
+                               "target": a.get("data-target"), "text": []})
 
     def handle_endtag(self, tag: str) -> None:
         if self.screen is None:
@@ -142,7 +143,7 @@ class _Screens(HTMLParser):
             self.screen = None
         elif tag not in VOID and self.stack:
             e = self.stack.pop()
-            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"]))
+            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"], e["target"]))
 
     def handle_data(self, data: str) -> None:
         for e in self.stack:
@@ -167,12 +168,18 @@ def walk_problems(html: str) -> list[str]:
     parser.feed(html)
     screens = parser.screens
 
-    def find(screen: str, text: str) -> tuple[bool, str | None]:
+    def find(screen: str, text: str) -> bool:
         want, elements = _norm(text), screens.get(screen, [])
-        pool = [e for e in elements if e[0] == want] or [e for e in elements if want in e[0]]
-        return (True, min(pool, key=lambda e: len(e[0]))[1]) if pool else (False, None)
+        return any(want in e[0] for e in elements)
+
+    def targets(screen: str, target: str) -> list:
+        return [e for e in screens.get(screen, []) if e[2] == target]
 
     problems = []
+    for screen, elements in screens.items():
+        ids = [e[2] for e in elements if e[2]]
+        for target in sorted({t for t in ids if ids.count(t) > 1}):
+            problems.append(f"the data-target {target!r} is on {ids.count(target)} elements of {screen}")
     for w in walks:
         steps = w.get("steps") or []
         for i, st in enumerate(steps):
@@ -183,15 +190,20 @@ def walk_problems(html: str) -> list[str]:
                 continue
             if st.get("mood") not in MOODS:
                 problems.append(f"{where}: mood {st.get('mood')!r}")
-            if st.get("look") and not find(screen, st["look"])[0]:
+            if "tap" in st:
+                problems.append(f"{where}: name what is tapped in tapTarget, not tap")
+            if st.get("lookTarget"):
+                if not targets(screen, st["lookTarget"]):
+                    problems.append(f"{where}: no element {st['lookTarget']!r} on {screen}")
+            elif st.get("look") and not find(screen, st["look"]):
                 problems.append(f"{where}: {st['look']!r} is not on {screen}")
             goes_to = screen
-            if st.get("tap"):
-                found, go = find(screen, st["tap"])
-                if not found:
-                    problems.append(f"{where}: {st['tap']!r} is not on {screen}")
+            if st.get("tapTarget"):
+                tapped = targets(screen, st["tapTarget"])
+                if not tapped:
+                    problems.append(f"{where}: no element {st['tapTarget']!r} on {screen}")
                     continue
-                goes_to = go if go in screens else screen
+                goes_to = tapped[0][1] if tapped[0][1] in screens else screen
             if nxt is not None and nxt != goes_to:
                 problems.append(f"{where}: leads to {goes_to}, but the next step is on {nxt}")
     return problems

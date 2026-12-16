@@ -149,11 +149,12 @@ const PROTOTYPE = {
   the steps in the order the persona took them:
     {"id": "sam", "name": "Sam Okafor", "role": "Shop owner",
      "context": "Between customers, phone in one hand", "score": 7, "steps": [
-      {"screen": "start", "tap": "Continue", "say": "Quick enough.", "mood": "ok"},
+      {"screen": "start", "tapTarget": "continue", "say": "Quick enough.", "mood": "ok"},
       {"screen": "done", "look": "All set", "say": "All set? Where is my order number?", "mood": "hesitate", "finding": 2}]}
-  id: the persona's file name without .md. screen: a screen id. tap: the text of the button or
-  card the persona taps, copied from that screen; leave it out when they only look, or stop.
-  look: text on the screen they read or look for. mood: ok, hesitate, stuck, or gave-up.
+  id: the persona's file name without .md. screen: a screen id. tapTarget: the data-target of the
+  button or card the persona taps on that screen; leave it out when they only look, or stop.
+  look: text on the screen they read or look for; lookTarget instead: the data-target of an
+  element they look at, such as an icon with no text. mood: ok, hesitate, stuck, or gave-up.
   finding: the number of the finding in the critique's table. The Personas view replays every
   step on the real screen, shows where each tap leads, and flags a step that does not fit.
 -->
@@ -251,20 +252,23 @@ const WALKTHROUGHS = [];
   Screens: one <template data-screen> per step of the flow, in order, 4 to 8 of them.
   Attributes: id, data-title, data-caption, and data-test-moment on the screen that tests
   the riskiest assumption. Optional desktop layout: a second <template data-desktop="id">.
-  Navigate with data-go="screen-id". Mark the tested element with class="test-moment".
+  Navigate with data-go="screen-id". Give every element with data-go, data-inc, or data-dec a
+  data-target, a short id that no other element on its screen has, such as data-target="continue":
+  the persona replay finds a tap by it, also on a button with no text or with the same text as
+  another. Mark the tested element with class="test-moment".
   Use the classes the frame templates style. The presets' building blocks: s-title, s-sub,
   card, row, pill ok|warn|bad, btn, btn secondary, stepper, muted, small. Stepper example:
-    <span class="stepper"><button data-dec="qty">−</button><b data-bind="qty"></b><button data-inc="qty">+</button></span>
+    <span class="stepper"><button data-target="fewer" data-dec="qty">−</button><b data-bind="qty"></b><button data-target="more" data-inc="qty">+</button></span>
 -->
 <div id="screens" hidden>
   <template data-screen id="start" data-title="Start" data-caption="Where the persona begins">
     <div class="s-title">Hello</div>
     <p class="s-sub">Replace with the first screen.</p>
-    <button class="btn" data-go="done">Continue</button>
+    <button class="btn" data-target="continue" data-go="done">Continue</button>
   </template>
   <template data-screen id="done" data-title="Done" data-caption="The confirmation" data-test-moment>
     <div class="s-title test-moment">All set</div>
-    <button class="btn secondary" data-go="start">Start again</button>
+    <button class="btn secondary" data-target="restart" data-go="start">Start again</button>
   </template>
 </div>
 <!-- ============================== EDIT ABOVE ============================== -->
@@ -442,6 +446,10 @@ const WALKTHROUGHS = [];
     const pool = exact.length ? exact : all.filter((e) => norm(e.textContent).includes(want));
     return pool.find((e) => !pool.some((o) => o !== e && e.contains(o))) || null;
   }
+  // An element's name in the replay: its aria-label or its text, else its data-target.
+  const nameOf = (e) => (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim() || e.dataset.target;
+  const targets = (root, id) => [...root.querySelectorAll(`[data-target="${CSS.escape(String(id))}"]`)];
+  const nameIn = (screen, id) => { const e = byId[screen] && targets(byId[screen].tpl.content, id)[0]; return e ? nameOf(e) : id; };
   function tapResult(e) {
     const go = e.closest("[data-go]");
     if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: t("goesTo", { screen: title(go.dataset.go) }) };
@@ -471,8 +479,9 @@ const WALKTHROUGHS = [];
     const host = mount("mobile", s, { ring, fit: fitHeight($("#rp-frame"), 24) });
     $("#rp-frame").replaceChildren(host);
     const root = host.shadowRoot, c = root.querySelector("[data-screen-slot]") || root, checks = [];
-    const tapHit = st.tap ? findText(c, st.tap) : null, tap = tapHit && (tapHit.closest("[data-go], button, a, [data-inc], [data-dec]") || tapHit);
-    const lookHit = st.look ? findText(c, st.look) : null, look = lookHit && (lookHit.closest(".card, .row, .btn, p") || lookHit);
+    const tapAll = st.tapTarget ? targets(c, st.tapTarget) : [], tap = tapAll[0] || null;
+    const lookAll = st.lookTarget ? targets(c, st.lookTarget) : [], lookHit = st.lookTarget ? null : st.look ? findText(c, st.look) : null;
+    const look = st.lookTarget ? lookAll[0] || null : lookHit && (lookHit.closest(".card, .row, .btn, p") || lookHit);
     if (look && look !== tap) look.classList.add("rp-look");
     if (tap) tap.classList.add("rp-target");
     const focus = tap || look;
@@ -482,14 +491,19 @@ const WALKTHROUGHS = [];
     meta.append(el("span", "rp-mood", label), el("span", "small muted", t("step", { n: rp.s + 1, total: list.length, screen: s.title })));
     const parts = [meta, el("p", "rp-say", st.say ? t("say", { say: st.say }) : "")];
     if (!byId[st.screen]) checks.push(`There is no screen “${st.screen}”.`);
-    if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
-    if (st.tap && !tap) checks.push(`“${st.tap}” is not on this screen.`);
+    if (st.tap) checks.push("A step names what is tapped in tapTarget, not tap.");
+    if (st.lookTarget && !look) checks.push(`There is no element “${st.lookTarget}” on this screen.`);
+    else if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
+    if (st.tapTarget && !tap) checks.push(`There is no element “${st.tapTarget}” on this screen.`);
+    [[st.tapTarget, tapAll], [st.lookTarget, lookAll]].forEach(([id, all]) => {
+      if (all.length > 1) checks.push(`The data-target “${id}” is on ${all.length} elements of this screen. Give each element its own id.`);
+    });
     if (tap) {
       const r = tapResult(tap);
-      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: st.tap, result: r.text })));
+      parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: nameOf(tap), result: r.text })));
       if (next && r.to && next.screen !== r.to) checks.push(`This tap goes to ${title(r.to)}, but the next step is on ${title(next.screen)}.`);
       if (next && r.dead && next.screen !== s.id) checks.push(`This tap leads nowhere, but the next step is on ${title(next.screen)}.`);
-    } else if (!st.tap) {
+    } else if (!st.tapTarget) {
       parts.push(el("div", "small rp-tap", next ? t("looksOnly") : t("stopsHere")));
       if (next && next.screen !== s.id) checks.push(`Nothing is tapped, but the next step is on ${title(next.screen)}.`);
     }
@@ -501,8 +515,8 @@ const WALKTHROUGHS = [];
     $("#rp-steps").replaceChildren(...list.map((x, i) => {
       const li = el("li"), b = el("button", mood(x.mood)[1]);
       b.dataset.rpStep = i; if (i === rp.s) b.setAttribute("aria-current", "step");
-      b.append(el("span", "rp-dot"), el("span", "", x.tap ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: x.tap })
-        : x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
+      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget) })
+        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
       li.append(b); return li;
     }));
     $("#rp-prev").disabled = rp.s === 0; $("#rp-next").disabled = rp.s >= list.length - 1;
