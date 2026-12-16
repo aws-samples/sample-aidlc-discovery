@@ -39,7 +39,7 @@ When the team gave a design, or the current-product map shows the product's look
 
 Every frame template, a preset or not:
 
-- **CSS variables on `:host`, never on `:root`,** and no `@media` rules on the window's width: in a shadow root, `:root` matches nothing, and a width query follows the browser window, not the frame.
+- **CSS variables on `:host`, never on `:root`,** no rules on `html` or `body`, and no `@media` rules or `<style media>` on the window's width, in either syntax (`max-width: 600px`, `width <= 900px`): in a shadow root, `:root`, `html`, and `body` match nothing, and a width query follows the browser window, not the frame.
 - **Size.** `data-width` and `data-height` are the frame's full size in pixels. The shell scales the frame down to fit the window, down to half size, so draw it at full size and draw everything inside that box.
 - **No clicks in the frame.** `data-go`, `data-inc`, and `data-dec` go in the screens, never in the frame template: the persona replay looks for what a persona taps only in the screens. Navigation the product shows on every screen, such as a tab bar, goes into each screen template. Keep it where the product shows it while the rest of the screen scrolls, for example with `position: sticky`, so a long screen never pushes it out of the frame.
 - **Reserved.** Never style the class `test-moment`: the shell highlights it, and marks the persona's taps, on top of the design.
@@ -59,7 +59,7 @@ Every frame template, a preset or not:
 ## Writing screens for the shell
 
 - One `<template data-screen id="..." data-title="..." data-caption="...">` per step, in flow order. The title is the step name on the Flow board; the caption is one line on what the step proves.
-- Use the classes the frame templates style; with a preset, its building blocks.
+- Use the classes the frame templates style; with a preset, its building blocks. A screen has no `<style>` of its own: its CSS goes in the frame templates.
 - Link screens with `data-go="next-screen-id"` on any button or card.
 - Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
 - Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in `PROTOTYPE.state`.
@@ -88,6 +88,6 @@ Every frame template, a preset or not:
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
 | The look follows the team's design or its current product, and the team confirmed it, when there is one | Yes |
-| Both frame templates have their size and one `data-screen-slot`, no clicks, and no `:root` or window-width `@media` | Yes |
+| Both frame templates have their size and one `data-screen-slot`, no clicks, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
 | Text contrast of at least 4.5:1 and visible focus, in both views | Yes |
 | A preset's own rules (one accent color, 44-pixel tap targets) | With a preset |

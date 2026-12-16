@@ -284,7 +284,7 @@ FRAME_CLICKS = ("data-go", "data-inc", "data-dec")
 
 
 class _Frames(HTMLParser):
-    """Each frame template of an edit region: its size, its slots, its clicks, and its CSS."""
+    """Each frame template of an edit region: its size, its slots, its clicks, and its CSS; and the screens with a <style>."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -292,16 +292,24 @@ class _Frames(HTMLParser):
         self.frame: dict | None = None
         self.depth = 0
         self.in_style = False
+        self.screen: str | None = None
+        self.screen_styles: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         a = dict(attrs)
         if tag == "template":
-            if self.frame is not None:
+            if self.frame is not None or self.screen is not None:
                 self.depth += 1
             elif "data-frame" in a:
                 self.frame = {"id": a.get("data-frame") or "", "width": a.get("data-width"), "height": a.get("data-height"),
-                              "slots": 0, "clicks": [], "css": []}
+                              "slots": 0, "clicks": [], "css": [], "media": []}
                 self.frames.append(self.frame)
+            elif "data-screen" in a or "data-desktop" in a:
+                self.screen = a.get("id") or a.get("data-desktop") or ""
+            return
+        if self.screen is not None:
+            if tag == "style":
+                self.screen_styles.append(self.screen)
             return
         if self.frame is None:
             return
@@ -309,13 +317,15 @@ class _Frames(HTMLParser):
             self.frame["slots"] += 1
         self.frame["clicks"] += [f"{n} on <{tag}>" for n in FRAME_CLICKS if n in a]
         self.in_style = tag == "style"
+        if tag == "style" and (a.get("media") or "").strip().lower() not in ("", "all"):
+            self.frame["media"].append(a["media"].strip())
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "template" and self.frame is not None:
+        if tag == "template" and (self.frame is not None or self.screen is not None):
             if self.depth:
                 self.depth -= 1
             else:
-                self.frame = None
+                self.frame = self.screen = None
         if tag == "style":
             self.in_style = False
 
@@ -344,11 +354,40 @@ def frame_problems(html: str) -> list[str]:
             problems.append(f"the {f['id']} frame has {f['slots']} data-screen-slot elements, not one")
         problems += [f"the {f['id']} frame has {c}: clicks go in the screens" for c in f["clicks"][:3]]
         css = re.sub(r"/\*.*?\*/", "", "".join(f["css"]), flags=re.S)
-        if re.search(r":root\b", css):
+        if re.search(r":root\b", css, re.I):
             problems.append(f"the {f['id']} frame's CSS uses :root, which matches nothing in its shadow root: use :host")
-        if re.search(r"@media[^{]*\(\s*(?:min-|max-)?width\s*:", css, re.I):
+        page = sorted({name.lower() for sel in _selectors(css) for name in PAGE_ELEMENT.findall(sel)})
+        if page:
+            problems.append(f"the {f['id']} frame's CSS styles {' and '.join(page)}, which match nothing in its shadow root: use :host")
+        if any(WINDOW_WIDTH.search(q) for q in re.findall(r"@media([^{]*)\{", css, re.I) + f["media"]):
             problems.append(f"the {f['id']} frame's CSS has an @media rule on the window's width, which does not follow the frame")
+    problems += [f"the screen {sid!r} has a <style>: put its CSS in the frame templates" for sid in dict.fromkeys(parser.screen_styles)]
     return problems
+
+
+# A media feature on the window's width, in either syntax: (max-width: 600px), (width <= 900px), (600px < width).
+WINDOW_WIDTH = re.compile(r"(?:\(\s*(?:min-|max-)?(?:device-)?width\s*[:<>=]|[<>=]\s*(?:device-)?width\s*\))", re.I)
+# html or body as an element in a selector: the page's own elements, which a shadow root does not hold.
+PAGE_ELEMENT = re.compile(r"(?:^|[\s>+~(,])(html|body)(?=$|[\s.#:\[>+~,)])", re.I)
+
+
+def _selectors(css: str) -> list[str]:
+    """The selectors of a style sheet's rules, at any depth; not the preludes of at-rules or keyframe steps."""
+    found, inside_keyframes, depth = [], [], 0
+    for m in re.finditer(r"([^{};]*)([{}])", css):
+        prelude, brace = m.group(1).strip(), m.group(2)
+        if brace == "}":
+            depth -= 1
+            if inside_keyframes and inside_keyframes[-1] >= depth:
+                inside_keyframes.pop()
+            continue
+        if prelude.startswith("@"):
+            if re.match(r"@(?:-\w+-)?keyframes\b", prelude, re.I):
+                inside_keyframes.append(depth)
+        elif not inside_keyframes:
+            found.append(prelude)
+        depth += 1
+    return found
 
 
 def section(text: str, heading: str) -> str:

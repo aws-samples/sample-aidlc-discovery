@@ -245,6 +245,7 @@ class ChecksTests(unittest.TestCase):
         good = v2.read_text(encoding="utf-8")
         self.assertEqual([], checks.frame_problems(good))
         desktop = '<template data-frame="desktop" data-width="1100" data-height="700">'
+        mobile = '<template data-frame="mobile" data-width="300" data-height="620">'
         slot = '<div class="content" data-screen-slot></div><div class="home">'
         cases = {"no desktop frame template": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
                  "a frame template the shell does not use: 'laptop'": good.replace('data-frame="desktop"', 'data-frame="laptop"'),
@@ -256,12 +257,25 @@ class ChecksTests(unittest.TestCase):
                      good.replace(desktop + "\n    <style data-theme>\n      :host {", desktop + "\n    <style data-theme>\n      :root {"),
                  "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame":
                      good.replace("      .muted { color: var(--muted); } .small { font-size: 13px; }\n    </style>\n    <div class=\"phone\">",
-                                  "      @media (max-width: 600px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">")}
-        self.assertEqual([], checks.frame_problems(good.replace("</style>", "@media (prefers-reduced-motion: reduce) { * { animation: none; } } /* :root */</style>", 1)))
+                                  "      @media (max-width: 600px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame ":
+                     good.replace("      .muted { color: var(--muted); } .small { font-size: 13px; }\n    </style>\n    <div class=\"phone\">",
+                                  "      @media (width <= 900px) { .btn { padding: 8px; } }\n    </style>\n    <div class=\"phone\">"),
+                 "the mobile frame's CSS has an @media rule on the window's width, which does not follow the frame  ":
+                     good.replace(mobile + "\n    <style data-theme>", mobile + '\n    <style data-theme media="(min-width: 700px)">'),
+                 "the desktop frame's CSS uses :root, which matches nothing in its shadow root: use :host ":
+                     good.replace(desktop + "\n    <style data-theme>\n      :host {", desktop + "\n    <style data-theme>\n      :ROOT {"),
+                 "the mobile frame's CSS styles body and html, which match nothing in its shadow root: use :host":
+                     good.replace("      * { box-sizing: border-box; }", "      html, body { margin: 0; } * { box-sizing: border-box; }", 1),
+                 "the screen 'done' has a <style>: put its CSS in the frame templates":
+                     good.replace('<div class="s-title test-moment">All set</div>', '<style>.s-title { color: red; }</style><div class="s-title test-moment">All set</div>')}
+        self.assertEqual([], checks.frame_problems(good.replace("</style>", "@media (prefers-reduced-motion: reduce) { * { animation: none; } } /* :root */"
+                                                                            " .body, #html, [data-body] { margin: 0; } @keyframes body { from { opacity: 0; } }</style>", 1)))
         for expected, html in cases.items():
             with self.subTest(expected):
                 self.assertEqual(1, good.count(desktop))
-                self.assertIn(expected, checks.frame_problems(html))
+                self.assertNotEqual(good, html)
+                self.assertIn(expected.strip(), checks.frame_problems(html))
                 v2.write_text(html, encoding="utf-8")
                 self.assertIn("D24", self.failed())
 

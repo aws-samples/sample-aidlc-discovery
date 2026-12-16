@@ -166,7 +166,7 @@ const WALKTHROUGHS = [];
 <!--
   Frame templates: one <template data-frame="mobile"> and one <template data-frame="desktop">,
   each with data-width and data-height, the frame's full size in pixels. Each holds its own
-  <style> (CSS variables on :host, never :root; no @media on the window's width), the frame
+  <style> (CSS variables on :host, never :root; no html or body rules; no @media on the window's width), the frame
   (the phone, the browser window), and one element with data-screen-slot, where the shell puts
   each screen. Its CSS applies only inside its frames: the shell's CSS never reaches it, and it
   never changes the shell. An element with data-url="app.example.com" shows that address with
@@ -258,7 +258,7 @@ const WALKTHROUGHS = [];
   data-target, a short id that no other element on its screen has, such as data-target="continue":
   the persona replay finds a tap by it, also on a button with no text or with the same text as
   another. Mark the tested element with class="test-moment".
-  Use the classes the frame templates style. The presets' building blocks: s-title, s-sub,
+  Use the classes the frame templates style; a screen has no <style>. The presets' building blocks: s-title, s-sub,
   card, row, pill ok|warn|bad, btn, btn secondary, stepper, muted, small. Stepper example:
     <span class="stepper"><button data-target="fewer" data-dec="qty">−</button><b data-bind="qty"></b><button data-target="more" data-inc="qty">+</button></span>
 -->
