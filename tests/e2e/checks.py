@@ -390,6 +390,38 @@ def _selectors(css: str) -> list[str]:
     return found
 
 
+def design_read(project_md: str) -> str:
+    """The Design row of PROJECT.md when it names a source that Setup or the Prototype phase could read, else ''."""
+    m = re.search(r"^\|\s*Design\s*\|([^|\n]*)\|", project_md, re.M | re.I)
+    cell = m.group(1).strip() if m else ""
+    return cell if re.search(r"\bread\b", cell, re.I) and not cell.lower().startswith("none") else ""
+
+
+def _frames_shape(html: str) -> str:
+    """A version's frame templates without what a preset may change: the theme block, the text, and the address."""
+    if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
+        return ""
+    region = html[html.index(EDIT_BELOW): html.index(EDIT_ABOVE)]
+    m = re.search(r'<div id="frames"[^>]*>(.*?)<div id="screens"', region, re.S)
+    shape = re.sub(r"<!--.*?-->", "", m.group(1) if m else "", flags=re.S)
+    shape = re.sub(r"<style data-theme>.*?</style>", "", shape, flags=re.S)
+    parts = re.split(r"(<style[^>]*>.*?</style>)", shape, flags=re.S)  # keep the CSS, drop the text between tags
+    shape = "".join(x if x.startswith("<style") else re.sub(r">[^<]*<", "><", x) for x in parts)
+    return re.sub(r"\s+", " ", re.sub(r'data-url="[^"]*"', "data-url", shape)).strip()
+
+
+def look_problems(d: Path, versions: list[Path]) -> list[str]:
+    """When PROJECT.md records a design that was read: versions still on the presets, and a notes.md with no Look."""
+    if not design_read(read(d / "PROJECT.md")):
+        return []
+    presets = _frames_shape(shell_html())
+    problems = [f"{p.name}: the frame templates are still the presets" for p in versions if _frames_shape(read(p)) == presets]
+    look = section(read(d / "prototype" / "notes.md"), "Look").strip()
+    if not look or look.lower().startswith("preset"):
+        problems.append("notes.md has no Look section saying what was taken from the design")
+    return problems
+
+
 def section(text: str, heading: str) -> str:
     """The body of the first heading that starts with `heading` (after any numbering), else the first that contains it."""
     for prefix in (r"(?:\d+\.\s*)?", r"[^\n]*"):
@@ -476,6 +508,9 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     bad_frames = [f"{p.name}: {x}" for p in versions for x in frame_problems(read(p))]
     checks.append(Check("D24", "Prototype versions have a Mobile and a Desktop frame template the shell can draw",
                         bool(versions) and not bad_frames, "; ".join(bad_frames[:3])))
+    unlooked = look_problems(d, versions)
+    checks.append(Check("D25", "Prototype versions take their look from the team's design when one was read",
+                        bool(versions) and not unlooked, "; ".join(unlooked[:3])))
     index = read(proto / "index.html")
     checks.append(Check("D12", "index.html is one of the versions", any(index == read(p) for p in versions)))
     checks.append(Check("D13", "versions.md logs the versions", bool(versions) and all(p.stem in read(proto / "versions.md") for p in versions)))

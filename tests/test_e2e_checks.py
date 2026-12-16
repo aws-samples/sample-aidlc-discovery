@@ -279,6 +279,31 @@ class ChecksTests(unittest.TestCase):
                 v2.write_text(html, encoding="utf-8")
                 self.assertIn("D24", self.failed())
 
+    def test_a_design_that_was_read_gives_the_look(self) -> None:
+        project, notes = self.d / "PROJECT.md", self.d / "prototype" / "notes.md"
+        row = "| Design | %s | Confirmed |\n"
+        for cell in ("None", "`discovery/design/` is empty; design.example.com: not opened"):
+            with self.subTest(cell):
+                project.write_text("# Project\n\n| Item | Value | Status |\n|---|---|---|\n" + row % cell, encoding="utf-8")
+                self.assertNotIn("D25", self.failed())
+        project.write_text("# Project\n\n| Item | Value | Status |\n|---|---|---|\n" + row % "`discovery/design/style-guide.md`: read", encoding="utf-8")
+        problems = checks.look_problems(self.d, sorted((self.d / "prototype").glob("v[0-9]*.html")))
+        self.assertIn("v1.html: the frame templates are still the presets", problems)
+        self.assertIn("notes.md has no Look section saying what was taken from the design", problems)
+        self.assertIn("D25", self.failed())
+        # A preset with only its theme, time, product name, and address changed is still the preset.
+        for p in (self.d / "prototype").glob("v[0-9]*.html"):
+            p.write_text(p.read_text(encoding="utf-8").replace("--accent: #2f6f4f;", "--accent: #c8102e;").replace("9:41", "10:05")
+                         .replace('data-url="app.example.com"', 'data-url="air.example.com"'), encoding="utf-8")
+        notes.write_text("# Notes\n\n## Look\nGenerated from the style guide: the navy, the type, the cards.\n", encoding="utf-8")
+        self.assertEqual(["v1.html: the frame templates are still the presets", "v2.html: the frame templates are still the presets"],
+                         checks.look_problems(self.d, sorted((self.d / "prototype").glob("v[0-9]*.html"))))
+        for p in (self.d / "prototype").glob("v[0-9]*.html"):
+            p.write_text(p.read_text(encoding="utf-8").replace("border-radius: 44px;", "border-radius: 40px;"), encoding="utf-8")
+        self.assertNotIn("D25", self.failed())
+        notes.write_text("# Notes\n\n## Look\nPresets.\n", encoding="utf-8")
+        self.assertIn("D25", self.failed())
+
     def test_a_walk_that_does_not_fit_the_screens_fails(self) -> None:
         v1 = self.d / "prototype" / "v1.html"
         good = v1.read_text(encoding="utf-8")

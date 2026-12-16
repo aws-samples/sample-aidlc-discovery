@@ -18,7 +18,7 @@ Before writing CSS, read what the team gave, and the current product's look wher
 
 When the design covers only one of the two, such as the app but not the website, give the other the same colors, type, components, and wording, laid out for its own device. Update the `Design:` line in `PROJECT.md` for each source you read now. When there is no design you could read and the current-product map shows no look, there is none to follow: keep the presets, and say so. In an unattended run, do not ask; record it in `PROJECT.md` under `## Unattended choices`.
 
-Write down, in one short list for the team, what you took from each source: the palette, the type, the components, the navigation pattern, and the wording style. Where a source is silent, choose what fits the rest, and say so.
+Write down, in one short list for the team, under `## Look` in `prototype/notes.md`, what you took from each source: the palette, the type, the components, the navigation pattern, and the wording style. Where a source is silent, choose what fits the rest, and say so.
 
 ## Write the frame templates
 
