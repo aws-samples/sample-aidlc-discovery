@@ -335,6 +335,20 @@ class ChecksTests(unittest.TestCase):
         self.assertEqual(1, html.count('data-target="close"'))
         self.assertEqual([], checks.walk_problems(html))
 
+    def test_elements_left_open_end_where_the_browser_ends_them(self) -> None:
+        # <li> with no </li>: the browser ends each item where the next starts, and the list ends them all.
+        v1 = self.d / "prototype" / "v1.html"
+        html = v1.read_text(encoding="utf-8").replace(
+            '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>',
+            '<ul><li data-target="stay" data-go="done">Stay<li data-target="restart" data-go="start">Start again</ul>'
+            '<p>After the list</span></p>')
+        self.assertEqual([], checks.walk_problems(html))
+        parser = checks._Screens()
+        parser.feed(html)
+        items = {e[2]: e for e in parser.screens["done"] if e[2]}
+        self.assertEqual(("stay", "done"), (items["stay"][0], items["stay"][1]))
+        self.assertEqual("start", items["restart"][1])
+
     def test_the_shell_labels_are_all_listed_and_used(self) -> None:
         for ref in (checks.SHELL_REF, checks.COMPARE_REF):
             with self.subTest(ref.name):

@@ -52,7 +52,7 @@ Every frame template, a preset or not:
 
 - **One file:** HTML and CSS inline, with no build step. Load nothing from the web: no `http:`, `https:`, or `//` URL in `src`, `href`, CSS `url()`, or `@import`, even in a link the screen shows. Images are inline SVG, CSS, or `data:` URLs, and fonts are named in local font stacks, never embedded. The prototype then works offline and sends nothing to another server. The shell's Content-Security-Policy makes the browser block anything loaded from the web, and every iframe, object, and embed, so such a file simply does not show.
 - **No script of your own:** the shell's script is the only code. The edit region has no `<script>` besides one settings block and one walkthroughs block, which hold only the `PROTOTYPE` object and the `WALKTHROUGHS` list, no `on...=` attribute such as `onclick`, and no `javascript:` URL; the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. A version opened on its own, outside the journey page, runs whatever scripts it holds.
-- **No backend:** all data is hard-coded sample content in a small JavaScript object.
+- **No backend:** all data is sample content written into the screens; `PROTOTYPE.state` holds only the steppers' starting values.
 - **Works offline,** in Chrome, Edge, Safari, and Firefox, and on a phone browser.
 - **Size:** keep it under about 200 KB.
 

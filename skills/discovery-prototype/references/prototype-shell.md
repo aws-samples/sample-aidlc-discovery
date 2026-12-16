@@ -420,8 +420,8 @@ const WALKTHROUGHS = [];
   });
 
   function drawDevice(fid, s) {
-    $("#screen-list").replaceChildren(...screens.map((x) => {
-      const li = el("li"), a = el("a", "", x.title);
+    $("#screen-list").replaceChildren(...screens.map((x, i) => {
+      const li = el("li"), a = el("a", "", `${i + 1}. ${x.title}`);
       a.href = `#/${fid}/${x.id}`; a.dataset.nav = x.id; if (x.id === s.id) a.setAttribute("aria-current", "page");
       li.append(a); return li;
     }));

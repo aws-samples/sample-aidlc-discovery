@@ -110,6 +110,11 @@ def outside_edit_region(html: str) -> str:
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 MOODS = {"ok", "hesitate", "stuck", "gave-up"}
+# Elements whose end tag HTML lets you leave out: which open element a new one ends, and the elements it stops at.
+IMPLIED_END = {"li": ("li",), "dt": ("dt", "dd"), "dd": ("dt", "dd"), "option": ("option",),
+               "tr": ("tr",), "td": ("td", "th"), "th": ("td", "th")}
+IMPLIED_SCOPE = {"li": ("ul", "ol", "menu"), "dt": ("dl",), "dd": ("dl",), "option": ("select", "datalist", "optgroup"),
+                 "tr": ("table", "thead", "tbody", "tfoot"), "td": ("tr", "table"), "th": ("tr", "table")}
 
 
 def _norm(text: str) -> str:
@@ -133,17 +138,38 @@ class _Screens(HTMLParser):
             self.screen, self.stack = a.get("id") or "", []
             self.screens[self.screen] = []
         elif self.screen is not None and tag not in VOID:
-            self.stack.append({"go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None),
+            # As the browser does: an <li>, <td>, or <option> left open ends where the next one starts.
+            for open_tag in IMPLIED_END.get(tag, ()):
+                if self._open(open_tag, stop=IMPLIED_SCOPE[tag]):
+                    self._close(open_tag)
+                    break
+            self.stack.append({"tag": tag, "go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None),
                                "target": a.get("data-target"), "text": []})
+
+    def _open(self, tag: str, stop: tuple[str, ...]) -> bool:
+        for e in reversed(self.stack):
+            if e["tag"] == tag:
+                return True
+            if e["tag"] in stop:
+                return False
+        return False
+
+    def _close(self, tag: str) -> None:
+        """End the innermost open element with this tag, and every element still open inside it."""
+        while self.stack:
+            e = self.stack.pop()
+            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"], e["target"]))
+            if e["tag"] == tag:
+                return
 
     def handle_endtag(self, tag: str) -> None:
         if self.screen is None:
             return
         if tag == "template":
+            self._close("template")
             self.screen = None
-        elif tag not in VOID and self.stack:
-            e = self.stack.pop()
-            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"], e["target"]))
+        elif tag not in VOID and any(e["tag"] == tag for e in self.stack):  # a stray end tag closes nothing
+            self._close(tag)
 
     def handle_data(self, data: str) -> None:
         for e in self.stack:
