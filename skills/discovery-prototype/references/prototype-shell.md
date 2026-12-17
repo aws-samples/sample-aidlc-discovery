@@ -7,7 +7,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-L9AHPaWYjR0b4ab232J2NkUGIpPHVKXgQ5irxGHvRyw='; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-EsaGoUCoS3fbuW0sFbwjXMDbiu9QoGAXVNfrgUAoUnY='; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
@@ -155,7 +155,10 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     version:     this version, such as "v1"
     tagline:     one line from the PR/FAQ, shown above the Flow board
     testMoment:  what the team wants to learn on the highlighted screen
-    state:       the steppers' starting values, by the key in data-inc, data-dec, and data-bind
+    stateDefaults: the state's starting values on every screen, by key (the state: see the
+                 comment above the screens)
+    initialScreenStates: by screen id, the values on top of stateDefaults that a screen's state
+                 starts with, such as "choose": { "plan": "plus" }
     surfaces:    the surfaces, one view each, in the order of their tabs: an id (lowercase letters,
                  digits, and hyphens; not flow or replay) and a label, its tab's name in the
                  project language; each id has a frame template below
@@ -170,7 +173,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   "version": "v1",
   "tagline": "One line from the PR/FAQ: who it is for and what it does.",
   "testMoment": "What the team wants to learn on the highlighted screen.",
-  "state": { "qty": 2 },
+  "stateDefaults": { "qty": 2 },
+  "initialScreenStates": {},
   "surfaces": [{ "id": "mobile", "label": "Mobile" }, { "id": "desktop", "label": "Desktop" }],
   "primarySurface": "mobile",
   "lang": "en",
@@ -190,8 +194,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   look: text on the screen they read or look for; lookTarget instead: the data-target of an
   element they look at, such as an icon with no text. mood: ok, hesitate, stuck, or gave-up.
   finding: the number of the finding in the critique's table. The Personas view replays every
-  step on the real screen of the primary surface, shows where each tap leads, and flags a step
-  that does not fit.
+  step on the real screen of the primary surface, in the state the earlier taps set, shows where
+  each tap leads, and flags a step that does not fit.
 -->
 <script type="application/json" id="persona-walkthroughs">
 []
@@ -203,8 +207,9 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   (the phone, the browser window), and one element with data-screen-slot, where the shell puts
   each screen. Its CSS applies only inside its frames: the shell's CSS never reaches it, and it
   never changes the shell. An element with data-url="app.example.com" shows that address with
-  the screen id after it. No scripts, and no data-go, data-inc, or data-dec: clicks go in the
-  screens. Never style the class test-moment: the shell highlights it.
+  the screen id after it. No scripts, and no data-go, data-set, data-show, data-inc, or data-dec:
+  clicks and what they change go in the screens. Never style the class test-moment: the shell
+  highlights it.
   These are the Mobile and Desktop presets, a phone and a desktop browser. With no design from
   the team, use them for such surfaces: set data-frame to the surface's id, and change only their
   <style data-theme> blocks, the time in the status bar, the product name in the site header, and
@@ -291,10 +296,30 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   the riskiest assumption. Every surface shows these screens. A surface that needs its own layout
   of a screen gets <template data-surface="[surface id]" data-for="[screen id]">: it replaces
   the screen in that surface's view.
-  Navigate with data-go="screen-id". Give every element with data-go, data-inc, or data-dec a
-  data-target, a short id that no other element on its screen has, such as data-target="continue":
-  the persona replay finds a tap by it, also on a button with no text or with the same text as
-  another. Mark the tested element with class="test-moment".
+  Navigate with data-go="screen-id".
+  The state: the named values the screens read, each text, a number, or true or false (a
+  stepper's value is a number, such as 2, never "2"); a value never given matches nothing.
+  - Where it starts: a screen opened without the taps that lead to it (on the Flow board,
+    from the screen list, the address, or a reload, and at a walk's first step) starts with
+    stateDefaults, with its entry in initialScreenStates on top. In stateDefaults, give a
+    start to every value a screen reads before a tap sets it. In initialScreenStates, write
+    the main path's values for a screen that shows something else once a choice is made,
+    and always for the test moment screen when its tested element shows only after a choice.
+  - What changes it: only these, on a tapped element. With a data-go too, they act first; a
+    data-go alone leaves the state as it is. The values stay on the next screens.
+      data-set="key=value"   sets a value; several: "menu=open; tab=fees"
+      data-inc="key"         counts a value up (a stepper)
+      data-dec="key"         counts a value down (a stepper)
+  - What reads it:
+      data-show="key=value"  shown only while that value matches, as text: qty=2 matches 2
+      data-bind="key"        shows a value as its text
+  What changes within a screen stays in it: a tap changes the state, and data-show shows the part
+  for it; for another value, add another element with its own data-show.
+  Give every element with data-go, data-set, data-inc, or data-dec a data-target, a short id that
+  no other element on its screen has, such as data-target="continue": the persona replay finds
+  a tap by it, also on a button with no text or with the same text as another. Two elements may
+  share an id only when they never show at once, such as data-show="plan=basic" and
+  data-show="plan=plus". Mark the tested element with class="test-moment".
   Use the classes the frame templates style; a screen has no <style>. The presets' building blocks: s-title, s-sub,
   card, row, pill ok|warn|bad, btn, btn secondary, stepper, muted, small. Stepper example:
     <span class="stepper"><button data-target="fewer" data-dec="qty">−</button><b data-bind="qty"></b><button data-target="more" data-inc="qty">+</button></span>
@@ -331,7 +356,34 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   try { P = data("prototype-settings", "object"); W = data("persona-walkthroughs", "list"); }
   catch (e) { $("#no-script").textContent = e.message; return; }
   $("#no-script").remove();
-  const state = Object.assign({}, P.state || {});
+
+  /* state:begin */
+  // The rules of the screens' state. The checks follow the same rules, and a test runs both on the same cases.
+  // A data-show condition is key=value; a data-set is one or more key=value pairs, split by ";".
+  const pair = (spec) => { const s = String(spec), i = s.indexOf("="); return i < 0 ? null : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; };
+  const pairs = (spec) => String(spec).split(";").map(pair).filter((p) => p && p[0]);
+  // A condition compares a value as text, so the number 2 matches qty=2; a value never set matches nothing.
+  const valueOf = (st, k) => (Object.prototype.hasOwnProperty.call(st, k) ? st[k] : null);
+  const matches = (spec, st) => { const p = pair(spec), v = p && valueOf(st, p[0]); return v != null && String(v) === p[1]; };
+  // An element shows when every condition on it and on its ancestors holds.
+  const shown = (conds, st) => conds.every((c) => matches(c, st));
+  // Two elements never show at once when a condition of one and a condition of the other name one key with two values.
+  const apart = (a, b) => a.some((x) => b.some((y) => { const p = pair(x), q = pair(y); return !!p && !!q && p[0] === q[0] && p[1] !== q[1]; }));
+  // A click on a copy of the state: its data-set first, then its data-inc and data-dec; a value that is not a number counts as 0.
+  function act(fx, st) {
+    const next = Object.assign({}, st), num = (k) => { const v = valueOf(next, k); return typeof v === "number" ? v : 0; };
+    if (fx.set != null) pairs(fx.set).forEach(([k, v]) => (next[k] = v));
+    if (fx.inc != null) next[fx.inc] = num(fx.inc) + 1;
+    if (fx.dec != null) next[fx.dec] = Math.max(0, num(fx.dec) - 1);
+    return next;
+  }
+  /* state:end */
+
+  const START = Object.assign({}, P.stateDefaults && typeof P.stateDefaults === "object" ? P.stateDefaults : {});
+  // The values a screen opens with, on the Flow board or without its taps: the starting values, and its initialScreenStates.
+  const INITIAL = P.initialScreenStates && typeof P.initialScreenStates === "object" ? P.initialScreenStates : {};
+  const initialState = (id) => Object.assign({}, START, INITIAL[id] && typeof INITIAL[id] === "object" ? INITIAL[id] : {});
+  let state = Object.assign({}, START);
   const screens = $$("#screens template[data-screen]").map((t) => ({
     id: t.id, title: t.dataset.title || t.id, caption: t.dataset.caption || "", test: t.hasAttribute("data-test-moment"), tpl: t,
     layouts: Object.fromEntries($$("#screens template[data-for][data-surface]").filter((x) => x.dataset.for === t.id).map((x) => [x.dataset.surface, x]))
@@ -345,7 +397,28 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   const primary = isSurface(P.primarySurface) ? P.primarySurface : surfaces[0] ? surfaces[0].id : "mobile";
   const labelOf = (id) => (surfaces.find((x) => x.id === id) || { label: id }).label;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const bind = (root) => root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = state[b.dataset.bind]));
+  // An element's data-show conditions, its own and its ancestors' within its screen; what a click on it does.
+  const conds = (e) => { const out = []; for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (n.hasAttribute("data-show")) out.push(n.getAttribute("data-show")); return out; };
+  const visible = (e, st) => shown(conds(e), st);
+  const effects = (e) => {
+    const near = (a) => { const n = e.closest(`[${a}]`); return n ? n.getAttribute(a) : null; };
+    return { set: near("data-set"), inc: near("data-inc"), dec: near("data-dec") };
+  };
+  const acts = (fx) => fx.set != null || fx.inc != null || fx.dec != null;
+  // Draw a screen in a state: hide what does not match, and fill in the values.
+  function paint(root, st) {
+    root.querySelectorAll("[data-show]").forEach((b) => b.toggleAttribute("data-shell-hidden", !matches(b.getAttribute("data-show"), st)));
+    root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = st[b.dataset.bind]));
+  }
+  // The values of the state a data-show reads that nothing gives a start or sets.
+  const setKeys = new Set(Object.keys(START).concat(...Object.values(INITIAL).map((x) => (x && typeof x === "object" ? Object.keys(x) : []))));
+  const shows = new Set();
+  $$("#screens template").forEach((tp) => tp.content.querySelectorAll("[data-set], [data-inc], [data-dec], [data-show]").forEach((e) => {
+    if (e.hasAttribute("data-set")) pairs(e.getAttribute("data-set")).forEach(([k]) => setKeys.add(k));
+    ["data-inc", "data-dec"].forEach((a) => e.hasAttribute(a) && setKeys.add(e.getAttribute(a)));
+    if (e.hasAttribute("data-show")) shows.add((pair(e.getAttribute("data-show")) || [e.getAttribute("data-show")])[0]);
+  }));
+  const unset = [...shows].filter((k) => !setKeys.has(k));
 
   // The shell's own labels. The settings' strings replace any of them, in the project language;
   // {name} is filled in. The Replay check messages stay in English.
@@ -378,6 +451,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     "taps": "Taps “{label}”: {result}.",
     "goesTo": "goes to {screen}",
     "changesNumber": "changes the number",
+    "changesScreen": "changes what the screen shows",
     "deadTap": "nothing happens, it is not linked to a screen",
     "looksOnly": "Looks, does not tap.",
     "stopsHere": "Stops here.",
@@ -417,6 +491,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     /* The host clips at the scaled size, so a frame's own :host radius would cut its corners */
     :host { display: block; position: relative; flex: 0 0 auto; overflow: hidden; border-radius: 0 !important; }
     .vp-scale { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+    [data-shell-hidden] { display: none !important; }  /* a data-show that does not match; a frame's CSS cannot show it */
     .vp-missing { padding: 16px; color: #b3261e; background: #fff; font: 13px/1.4 system-ui, sans-serif; }
     :host([data-tm]) .test-moment { outline: 3px dashed #8a5a00 !important; outline-offset: 4px; border-radius: 8px; }
     .rp-target, .rp-look { position: relative; outline: 3px solid var(--rp, #2e7d4f) !important; outline-offset: 3px; border-radius: 10px; }
@@ -463,13 +538,13 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     host.toggleAttribute("data-live", !!opts.live); host.toggleAttribute("data-still", !opts.live);
     host.toggleAttribute("data-tm", document.body.classList.contains("tm-on"));
     scaleHost(host);
-    bind(root);
+    paint(root, opts.state || state);
     return host;
   }
 
   const flow = $("#flow");
   screens.forEach((s, i) => {
-    const step = el("div", "step"), cap = el("div", "caption"), host = mount(primary, s, { fit: fitHeight(flow, 96) });
+    const step = el("div", "step"), cap = el("div", "caption"), host = mount(primary, s, { fit: fitHeight(flow, 96), state: initialState(s.id) });
     host.caption = cap; cap.style.width = host.style.width;
     cap.append(el("b", "", `${i + 1}. ${s.title}`), el("span", "", s.caption));
     step.append(host, cap); flow.append(step);
@@ -500,23 +575,43 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   const mood = (m) => MOOD[m] || MOOD.ok;
   const title = (id) => (byId[id] || { title: id }).title;
   const norm = (t) => String(t || "").replace(/[“”"]/g, "").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
-  function findText(root, text) {
-    // The innermost element that shows the text: exact match first, then one that contains it.
-    const want = norm(text), all = [...root.querySelectorAll("*")];
+  // The text an element shows in a state: its text, less what a data-show hides.
+  function textIn(e, st) {
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), out = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (visible(n.parentElement, st)) out.push(n.data);
+    return out.join("");
+  }
+  function findText(root, text, st) {
+    // The innermost shown element that shows the text: exact match first, then one that contains it.
+    const want = norm(text), all = [...root.querySelectorAll("*")].filter((e) => visible(e, st));
     if (!want) return null;
-    const exact = all.filter((e) => norm(e.textContent) === want);
-    const pool = exact.length ? exact : all.filter((e) => norm(e.textContent).includes(want));
+    const exact = all.filter((e) => norm(textIn(e, st)) === want);
+    const pool = exact.length ? exact : all.filter((e) => norm(textIn(e, st)).includes(want));
     return pool.find((e) => !pool.some((o) => o !== e && e.contains(o))) || null;
   }
   // An element's name in the replay: its aria-label or its text, else its data-target.
   const nameOf = (e) => (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim() || e.dataset.target;
   const targets = (root, id) => [...root.querySelectorAll(`[data-target="${CSS.escape(String(id))}"]`)];
-  const nameIn = (screen, id, fid) => { const e = byId[screen] && targets(layout(byId[screen], fid).content, id)[0]; return e ? nameOf(e) : id; };
+  // The elements with a data-target that show in a state.
+  const shownTargets = (root, id, st) => targets(root, id).filter((e) => visible(e, st));
+  const nameIn = (screen, id, fid, st) => { const e = byId[screen] && shownTargets(layout(byId[screen], fid).content, id, st)[0]; return e ? nameOf(e) : id; };
   function tapResult(e) {
     const go = e.closest("[data-go]");
     if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: t("goesTo", { screen: title(go.dataset.go) }) };
+    if (e.closest("[data-set]")) return { text: t("changesScreen") };
     if (e.closest("[data-inc], [data-dec]")) return { text: t("changesNumber") };
     return { dead: true, text: t("deadTap") };
+  }
+  // The state before each step of a walk: the values its first screen opens with, changed by each tap before it.
+  function walkStates(w, fid) {
+    const out = [], first = (w.steps || [])[0];
+    let st = initialState(first && byId[first.screen] ? first.screen : "");
+    (w.steps || []).forEach((x) => {
+      out.push(st);
+      const s = byId[x.screen], tap = s && x.tapTarget ? shownTargets(layout(s, fid).content, x.tapTarget, st)[0] : null;
+      if (tap) st = act(effects(tap), st);
+    });
+    return out;
   }
   function scrollTo(root, focus, scale) {
     let box = focus.parentElement;
@@ -538,11 +633,14 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
         el("span", "small", t("dayOne", { score: x.score != null ? x.score : "–" }) + " · " + (stops ? t("stuckCount", { n: stops }) : t("neverStuck"))));
       return b;
     }));
-    const fid = primary, host = mount(fid, s, { ring, fit: fitBox($("#rp-frame")) });
+    const fid = primary, states = walkStates(w, fid), now = states[rp.s] || START;
+    const host = mount(fid, s, { ring, fit: fitBox($("#rp-frame")), state: now });
     $("#rp-frame").replaceChildren(host);
     const root = host.shadowRoot, c = root.querySelector("[data-screen-slot]") || root, checks = [];
-    const tapAll = st.tapTarget ? targets(c, st.tapTarget) : [], tap = tapAll[0] || null;
-    const lookAll = st.lookTarget ? targets(c, st.lookTarget) : [], lookHit = st.lookTarget ? null : st.look ? findText(c, st.look) : null;
+    const tapAll = st.tapTarget ? shownTargets(c, st.tapTarget, now) : [], tap = tapAll[0] || null;
+    const lookAll = st.lookTarget ? shownTargets(c, st.lookTarget, now) : [], lookHit = st.lookTarget ? null : st.look ? findText(c, st.look, now) : null;
+    // An element that is on the screen, but that a data-show hides at this step.
+    const hidden = (id) => !!id && !shownTargets(c, id, now).length && targets(c, id).length > 0;
     const look = st.lookTarget ? lookAll[0] || null : lookHit && (lookHit.closest(".card, .row, .btn, p") || lookHit);
     if (look && look !== tap) look.classList.add("rp-look");
     if (tap) tap.classList.add("rp-target");
@@ -554,12 +652,13 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     const parts = [meta, el("p", "rp-say", st.say ? t("say", { say: st.say }) : "")];
     if (!byId[st.screen]) checks.push(`There is no screen “${st.screen}”.`);
     if (st.tap) checks.push("A step names what is tapped in tapTarget, not tap.");
-    if (st.lookTarget && !look) checks.push(`There is no element “${st.lookTarget}” on this screen.`);
+    if (st.lookTarget && !look) checks.push(hidden(st.lookTarget) ? `“${st.lookTarget}” is hidden at this step: its data-show does not match the values after the earlier taps.` : `There is no element “${st.lookTarget}” on this screen.`);
     else if (st.look && !look) checks.push(`“${st.look}” is not on this screen.`);
-    if (st.tapTarget && !tap) checks.push(`There is no element “${st.tapTarget}” on this screen.`);
+    if (st.tapTarget && !tap) checks.push(hidden(st.tapTarget) ? `“${st.tapTarget}” is hidden at this step: its data-show does not match the values after the earlier taps.` : `There is no element “${st.tapTarget}” on this screen.`);
     [[st.tapTarget, tapAll], [st.lookTarget, lookAll]].forEach(([id, all]) => {
-      if (all.length > 1) checks.push(`The data-target “${id}” is on ${all.length} elements of this screen. Give each element its own id.`);
+      if (all.length > 1) checks.push(`The data-target “${id}” is on ${all.length} elements shown on this screen. Give each element its own id, or show them for different values.`);
     });
+    if (unset.length) checks.push(`Nothing sets ${unset.join(", ")}, which a data-show reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set.`);
     if (tap) {
       const r = tapResult(tap);
       parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: nameOf(tap), result: r.text })));
@@ -577,8 +676,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     $("#rp-steps").replaceChildren(...list.map((x, i) => {
       const li = el("li"), b = el("button", mood(x.mood)[1]);
       b.dataset.rpStep = i; if (i === rp.s) b.setAttribute("aria-current", "step");
-      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget, fid) })
-        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget, fid) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
+      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget, fid, states[i]) })
+        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget, fid, states[i]) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
       li.append(b); return li;
     }));
     $("#rp-prev").disabled = rp.s === 0; $("#rp-next").disabled = rp.s >= list.length - 1;
@@ -617,6 +716,12 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     if (view === "replay") showStep();
     setAddress();
   }
+  // Opening a screen without the taps that lead to it, from the screen list, the address, or a
+  // reload: a surface's view starts at the values the Flow board shows that screen with.
+  function openAt(view, id) {
+    if (isSurface(view)) state = initialState((byId[id] || byId[current.id] || screens[0]).id);
+    render(view, id);
+  }
   function fromAddress() {
     const parts = (location.hash || "").split("/");
     const view = parts[1] === "replay" || isSurface(parts[1]) ? parts[1] : "flow";
@@ -626,20 +731,20 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     const path = e.composedPath(), host = path.find((n) => n.classList && n.classList.contains("vhost"));
     if (host) {
       const inside = path.slice(0, path.indexOf(host)), is = (n, sel) => n.nodeType === 1 && n.matches(sel);
-      // A link or a form button in a screen would leave the view or reload the page: only data-go and the steppers act.
+      // A link or a form button in a screen would leave the view or reload the page: only data-go, data-set, and the steppers act.
       if (inside.some((n) => is(n, "a[href]") || (n.form && is(n, "button:not([type=button]):not([type=reset]), input[type=submit], input[type=image]")))) e.preventDefault();
       if (!host.hasAttribute("data-live")) return;
-      const go = inside.find((n) => is(n, "[data-go]")), inc = inside.find((n) => is(n, "[data-inc]")), dec = inside.find((n) => is(n, "[data-dec]"));
+      // The tap sets its values first, then goes to its screen; the persona replay and the checks do the same.
+      const target = inside.find((n) => n.nodeType === 1), go = inside.find((n) => is(n, "[data-go]")), fx = target ? effects(target) : {};
+      if (acts(fx)) state = act(fx, state);
       if (go) { e.preventDefault(); render(current.view, go.dataset.go); window.scrollTo(0, 0); return; }
-      if (inc) state[inc.dataset.inc] = (state[inc.dataset.inc] || 0) + 1;
-      if (dec) state[dec.dataset.dec] = Math.max(0, (state[dec.dataset.dec] || 0) - 1);
-      if (inc || dec) bind(host.shadowRoot);
+      if (acts(fx)) paint(host.shadowRoot, state);
       return;
     }
     const tab = e.target.closest(".tabs a[data-view]"), nav = e.target.closest("#screen-list a[data-nav]");
     const person = e.target.closest("[data-rp]"), jump = e.target.closest("[data-rp-step]");
     if (tab) { e.preventDefault(); render(tab.dataset.view, current.id); window.scrollTo(0, 0); return; }
-    if (nav) { e.preventDefault(); render(current.view, nav.dataset.nav); return; }
+    if (nav) { e.preventDefault(); openAt(current.view, nav.dataset.nav); return; }
     if (person) { stopPlay(); rp = { p: +person.dataset.rp, s: 0 }; showStep(); return; }
     if (jump) { stopPlay(); rp.s = +jump.dataset.rpStep; showStep(); return; }
   });
@@ -647,7 +752,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     document.body.classList.toggle("tm-on", e.target.checked);
     $$(".vhost").forEach((h) => h.toggleAttribute("data-tm", e.target.checked));
   });
-  window.addEventListener("hashchange", () => { const a = fromAddress(); render(a.view, a.id); });
+  window.addEventListener("hashchange", () => { const a = fromAddress(); openAt(a.view, a.id); });
   // On resize, only the frames' scale changes, once per drawn frame, so a frame keeps its scroll position.
   let resizing = false;
   window.addEventListener("resize", () => {
@@ -656,7 +761,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     requestAnimationFrame(() => { resizing = false; $$(".view.active .vhost").forEach(scaleHost); });
   });
   const start = fromAddress();
-  render(start.view, start.id);
+  openAt(start.view, start.id);
 })();
 </script>
 </body>

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -67,6 +70,46 @@ def build(root: Path) -> Path:
     (d / "handoff" / "next-steps.md").write_text("# Next steps\n\n## Roadmap: Now, Next, Later\n**Now** x\n**Next** y\n**Later** z\n", encoding="utf-8")
     (root / ".gitignore").write_text("discovery/data/\n", encoding="utf-8")
     return d
+
+
+# A flight to pick, and a Continue whose screen depends on the pick: the same data-target, never shown at once.
+PICKS = ('<button class="btn" data-target="pick-1046" data-set="flight=1046">1046</button>'
+         '<button class="btn" data-target="pick-1050" data-set="flight=1050">1050</button>'
+         '<p class="pill bad" data-show="flight=1050">Full</p>')
+CONTINUES = ('<button class="btn" data-target="continue" data-go="done" data-show="flight=1046">Continue</button>'
+             '<button class="btn" data-target="continue" data-go="start" data-show="flight=1050">Continue</button>')
+
+
+NODE = shutil.which("node")
+# Runs the shell's state rules on each case. stdin: {"rules": the script between the markers, "cases": [...]}.
+STATE_RUNNER = r"""
+const vm = require("vm"), input = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const api = vm.runInNewContext(input.rules + "\n;({ matches, shown, apart, act })", {});
+process.stdout.write(JSON.stringify(input.cases.map(([fn, ...args]) => api[fn](...args))));
+"""
+MISSING = object()
+STATE_VALUES = [MISSING, "1", "2", " 1", "", 1, 2, 0, 2.5, True, False, None]
+CONDITIONS = ["a=1", "a=2", "b=1", "a=", "a=true", "a=false", "a=0", "a=2.5", " a = 1 ", "a", "=1", "a=1=2", "b= 1"]
+SHOWN = [(), ("a=1",), ("a=2",), ("b=1",), ("a=1", "b=1"), ("a",), ("a=1", "a=2"), ("a=", "b=2")]
+EFFECTS = [{}, {"set": "a=1"}, {"set": "a=2; b=x"}, {"set": " a = 3 ;; b"}, {"set": "=x"}, {"set": ""},
+           {"inc": "a"}, {"dec": "a"}, {"dec": "b"}, {"set": "a=5", "inc": "a"}, {"inc": "c"}, {"set": "a=1", "dec": "b"}]
+
+
+def state_cases() -> list:
+    """Every combination of two keys' values, for each rule of the state."""
+    states = [{k: v for k, v in zip("ab", vs) if v is not MISSING} for vs in itertools.product(STATE_VALUES, repeat=2)]
+    cases = [["matches", c, st] for c in CONDITIONS for st in states]
+    cases += [["shown", list(c), st] for c in SHOWN for st in states]
+    cases += [["apart", list(x), list(y)] for x in SHOWN for y in SHOWN]
+    cases += [["act", fx, st] for fx in EFFECTS for st in states]
+    return cases
+
+
+def state_expected(cases: list) -> list:
+    """The checks' answers to the same cases, as JSON writes them."""
+    rules = {"matches": checks.matches, "shown": lambda c, st: checks.shown(tuple(c), st),
+             "apart": lambda x, y: checks.apart(tuple(x), tuple(y)), "act": checks.act}
+    return json.loads(json.dumps([rules[fn](*args) for fn, *args in cases]))
 
 
 class ChecksTests(unittest.TestCase):
@@ -436,6 +479,122 @@ class ChecksTests(unittest.TestCase):
         items = {e[2]: e for e in parser.screens["done"] if e[2]}
         self.assertEqual(("stay", "done"), (items["stay"][0], items["stay"][1]))
         self.assertEqual("start", items["restart"][1])
+
+    def state_version(self, steps: str, continues: str = CONTINUES) -> str:
+        """v2 with a flight to pick on the start screen, and a Continue whose screen depends on the pick."""
+        html = (self.d / "prototype" / "v2.html").read_text(encoding="utf-8")
+        old = '<button class="btn" data-target="continue" data-go="done">Continue</button>'
+        self.assertEqual(1, html.count(old))
+        walk = '[{"id": "marco", "name": "Marco", "score": 7, "steps": [' + steps + "]}]"
+        return html.replace(old, PICKS + continues).replace(
+            '<script type="application/json" id="persona-walkthroughs">\n[]\n',
+            '<script type="application/json" id="persona-walkthroughs">\n' + walk + "\n")
+
+    def test_the_walk_follows_the_state_the_taps_set(self) -> None:
+        pick, cont = '{"screen": "start", "tapTarget": "pick-1046", "mood": "ok"}', '{"screen": "start", "tapTarget": "continue", "mood": "ok"}'
+        done = '{"screen": "done", "look": "All set", "mood": "ok"}'
+        self.assertEqual([], checks.walk_problems(self.state_version(", ".join([pick, cont, done]))))
+        # The other flight leads back to the start, and shows that it is full.
+        full = ['{"screen": "start", "tapTarget": "pick-1050", "mood": "ok"}', '{"screen": "start", "look": "Full", "mood": "hesitate"}',
+                cont, '{"screen": "start", "look": "Full", "mood": "stuck"}']
+        self.assertEqual([], checks.walk_problems(self.state_version(", ".join(full))))
+        cases = {"marco step 1: 'continue' is hidden on start at this step": ", ".join([cont, done]),
+                 "marco step 2: leads to start, but the next step is on done": ", ".join([pick.replace("1046", "1050"), cont, done]),
+                 "marco step 2: 'Full' is not on start": ", ".join([pick, '{"screen": "start", "look": "Full", "mood": "ok"}'])}
+        for expected, steps in cases.items():
+            with self.subTest(expected=expected):
+                self.assertIn(expected, " ".join(checks.walk_problems(self.state_version(steps))))
+        twice = ('<button class="btn" data-target="continue" data-go="done" data-show="flight=1046">Continue</button>'
+                 '<button class="btn" data-target="continue" data-go="start">Continue</button>')
+        self.assertIn("the data-target 'continue' is on 2 elements of start that can show at once",
+                      " ".join(checks.walk_problems(self.state_version(", ".join([pick, cont, done]), twice))))
+        nested = ('<div data-show="flight=1046"><button class="btn" data-target="continue" data-go="done">Continue</button></div>'
+                  '<button class="btn" data-target="continue" data-go="start" data-show="flight=1050">Continue</button>')
+        self.assertEqual([], checks.walk_problems(self.state_version(", ".join([pick, cont, done]), nested)))
+
+    def test_the_state_must_be_written_as_the_shell_reads_it(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = self.state_version('{"screen": "start", "mood": "ok"}')
+        self.assertEqual([], checks.state_problems(good))
+        cases = {"data-show='!flight=1050' is not key=value": ('data-show="flight=1050">Full', 'data-show="!flight=1050">Full'),
+                 "data-show='flight' is not key=value": ('data-show="flight=1050">Full', 'data-show="flight">Full'),
+                 "data-set='flight' is not key=value pairs": ('data-set="flight=1046"', 'data-set="flight"'),
+                 "nothing sets 'seat', which a data-show reads": ('data-show="flight=1050">Full', 'data-show="seat=1">Full'),
+                 "the starting value of 'qty' is not text, a number, or true or false": ('"stateDefaults": { "qty": 2 }', '"stateDefaults": { "qty": null }'),
+                 "stateDefaults is not an object": ('"stateDefaults": { "qty": 2 }', '"stateDefaults": [2]')}
+        for expected, (old, new) in cases.items():
+            with self.subTest(expected=expected):
+                self.assertEqual(1, good.count(old))
+                v2.write_text(good.replace(old, new), encoding="utf-8")
+                self.assertIn(expected, " ".join(checks.state_problems(v2.read_text(encoding="utf-8"))))
+                self.assertIn("D26", self.failed())
+        # A key a stepper or the starting state sets is set.
+        stepped = good.replace('data-show="flight=1050">Full', 'data-show="qty=0">Full')
+        self.assertEqual([], checks.state_problems(stepped))
+        # So is a key that a screen's initialScreenStates starts.
+        seat = good.replace('data-show="flight=1050">Full', 'data-show="seat=1">Full')
+        self.assertEqual([], checks.state_problems(seat.replace('"initialScreenStates": {}', '"initialScreenStates": {"start": {"seat": "1"}}')))
+        flows = {"initialScreenStates names 'nowhere', which is not a screen": '"initialScreenStates": {"nowhere": {"flight": "1046"}}',
+                 "the value of 'flight' for 'start' in initialScreenStates is not text": '"initialScreenStates": {"start": {"flight": [1]}}',
+                 "initialScreenStates is not an object of objects": '"initialScreenStates": {"start": "1046"}'}
+        for expected, new in flows.items():
+            with self.subTest(expected=expected):
+                self.assertIn(expected, " ".join(checks.state_problems(good.replace('"initialScreenStates": {}', new))))
+
+    def test_the_flow_board_shows_the_test_moment(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = self.state_version('{"screen": "start", "mood": "ok"}')
+        self.assertEqual([], checks.test_moment_problems(good))
+        # The tested element shows only for one flight: at the starting values, the Flow board hides it.
+        old = '<div class="s-title test-moment">All set</div>'
+        self.assertEqual(1, good.count(old))
+        hidden = good.replace(old, '<div data-show="flight=1046"><div class="s-title test-moment">All set</div></div>')
+        self.assertIn("on the Flow board, 'done' hides its test-moment elements", " ".join(checks.test_moment_problems(hidden)))
+        v2.write_text(hidden, encoding="utf-8")
+        self.assertIn("D27", self.failed())
+        shown = hidden.replace('"initialScreenStates": {}', '"initialScreenStates": {"done": {"flight": "1046"}}')
+        self.assertEqual([], checks.test_moment_problems(shown))
+        self.assertEqual({"qty": 2, "flight": "1046"}, checks.initial_state(shown, "done"))
+        self.assertEqual({"qty": 2}, checks.initial_state(shown, "start"))
+        v2.write_text(shown, encoding="utf-8")
+        self.assertNotIn("D27", self.failed())
+
+    def test_a_walk_starts_at_its_first_screens_initial_values(self) -> None:
+        # A walk that starts on the start screen, past the pick, sees what that screen opens with.
+        steps = '{"screen": "start", "tapTarget": "continue", "mood": "ok"}, {"screen": "done", "look": "All set", "mood": "ok"}'
+        html = self.state_version(steps)
+        self.assertIn("marco step 1: 'continue' is hidden on start at this step", " ".join(checks.walk_problems(html)))
+        opened = html.replace('"initialScreenStates": {}', '"initialScreenStates": {"start": {"flight": "1046"}}')
+        self.assertEqual([], checks.walk_problems(opened))
+        # Only the first screen's values count: a later screen's entry does not change the walk.
+        later = html.replace('"initialScreenStates": {}', '"initialScreenStates": {"done": {"flight": "1046"}}')
+        self.assertIn("marco step 1: 'continue' is hidden on start at this step", " ".join(checks.walk_problems(later)))
+
+    def test_the_shell_and_the_checks_read_the_state_alike_in_python(self) -> None:
+        self.assertTrue(checks.matches("qty=2", {"qty": 2}))
+        self.assertTrue(checks.matches(" open = 1 ", {"open": "1"}))
+        self.assertTrue(checks.matches("open=true", {"open": True}))
+        self.assertFalse(checks.matches("open=1", {}))
+        self.assertFalse(checks.matches("open", {"open": "1"}))
+        self.assertEqual({"a": "1", "b": "x", "n": 1}, checks.act({"set": "a=1; b=x", "inc": "n"}, {"n": "2"}))
+        self.assertEqual({"n": 0}, checks.act({"dec": "n"}, {"n": 0}))
+        self.assertTrue(checks.apart(("a=1",), ("b=2", "a=2")))
+        self.assertFalse(checks.apart(("a=1",), ("b=2",)))
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_the_shell_and_the_checks_read_the_state_alike(self) -> None:
+        # The shell's own rules, between its state markers, run in node on every case the checks run on.
+        shell = checks.shell_html()
+        rules = shell[shell.index("/* state:begin */"): shell.index("/* state:end */")]
+        cases = state_cases()
+        result = subprocess.run([NODE, "-e", STATE_RUNNER], input=json.dumps({"rules": rules, "cases": cases}),
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(0, result.returncode, result.stderr)
+        found = json.loads(result.stdout)
+        expected = state_expected(cases)
+        self.assertEqual(len(expected), len(found))
+        for case, want, got in zip(cases, expected, found):
+            self.assertEqual(want, got, case)
 
     def test_the_shell_labels_are_all_listed_and_used(self) -> None:
         for ref in (checks.SHELL_REF, checks.COMPARE_REF):

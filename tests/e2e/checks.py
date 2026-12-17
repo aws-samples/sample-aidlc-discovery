@@ -162,18 +162,99 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+# The rules of the screens' state, as the shell's script reads them (between its state:begin and state:end
+# markers). A test runs both on the same cases.
+
+def _pair(spec: str) -> tuple[str, str] | None:
+    """A key=value pair, as the shell's pair() reads it: split at the first "=", both sides trimmed."""
+    key, eq, value = str(spec).partition("=")
+    return (key.strip(), value.strip()) if eq else None
+
+
+def _pairs(spec: str) -> list[tuple[str, str]]:
+    """The pairs of a data-set, split by ";", as the shell's pairs() reads them."""
+    return [p for p in (_pair(x) for x in str(spec).split(";")) if p and p[0]]
+
+
+def _js_text(value: object) -> str:
+    """A state value as JavaScript's String() writes it: true and false, and a whole number without ".0"."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
+        return str(int(value))
+    return str(value)
+
+
+def matches(spec: str, st: dict) -> bool:
+    """A data-show condition holds: the value is set, and as text it is the condition's value."""
+    p = _pair(spec)
+    value = st.get(p[0]) if p else None
+    return value is not None and _js_text(value) == p[1]
+
+
+def shown(conds: tuple, st: dict) -> bool:
+    """Every condition on an element and on its ancestors holds."""
+    return all(matches(c, st) for c in conds)
+
+
+def apart(a: tuple, b: tuple) -> bool:
+    """Two elements never show at once: a condition of each names one key with two values."""
+    return any(p and q and p[0] == q[0] and p[1] != q[1] for p in map(_pair, a) for q in map(_pair, b))
+
+
+def act(fx: dict, st: dict) -> dict:
+    """A tap on a copy of the state: its data-set first, then its data-inc and data-dec; a non-number counts as 0."""
+    nxt = dict(st)
+
+    def num(key: str) -> float:
+        value = nxt.get(key)
+        return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+    if fx.get("set") is not None:
+        for key, value in _pairs(fx["set"]):
+            nxt[key] = value
+    if fx.get("inc") is not None:
+        nxt[fx["inc"]] = num(fx["inc"]) + 1
+    if fx.get("dec") is not None:
+        nxt[fx["dec"]] = max(0, num(fx["dec"]) - 1)
+    return nxt
+
+
+@dataclass
+class Element:
+    """An element of a screen template, as the shell and the persona replay see it."""
+    text: str  # all its text
+    go: str | None  # the data-go of the element or its nearest ancestor
+    target: str | None
+    shows: tuple = ()  # the data-show conditions of the element and its ancestors
+    fx: dict | None = None  # the data-set, data-inc, and data-dec of the element or its nearest ancestor
+    chunks: tuple = ()  # its text, piece by piece, each with the data-show conditions around it
+    own: dict | None = None  # its own data-show, data-set, data-inc, and data-dec
+    test: bool = False  # it has class="test-moment"
+
+    def __getitem__(self, i: int) -> object:  # (text, go, target), as before
+        return (self.text, self.go, self.target)[i]
+
+    def shown_text(self, st: dict) -> str:
+        """Its text in a state, less what a data-show hides, as the shell's textIn() reads it."""
+        return _norm("".join(data for data, conds in self.chunks if shown(conds, st)))
+
+
 class _Screens(HTMLParser):
-    """Every element of each screen template: its text, the data-go of the element or its nearest ancestor, and its data-target."""
+    """Every element of each screen template: its text, where a tap on it goes, its data-target, and its state."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.screens: dict[str, list[tuple[str, str | None, str | None]]] = {}
+        self.screens: dict[str, list[Element]] = {}
         self.screen: str | None = None
         self.stack: list[dict] = []
+        self.test_screens: set[str] = set()  # the screens with data-test-moment
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         a = dict(attrs)
         if tag == "template" and ("data-screen" in a or ("data-for" in a and "data-surface" in a)):
+            if "data-screen" in a and "data-test-moment" in a:
+                self.test_screens.add(a.get("id") or "")
             # A surface's own layout of a screen is kept as "screen@surface".
             key = a.get("id") or "" if "data-screen" in a else f'{a.get("data-for") or ""}@{a.get("data-surface") or ""}'
             self.screen, self.stack = key, []
@@ -184,8 +265,14 @@ class _Screens(HTMLParser):
                 if self._open(open_tag, stop=IMPLIED_SCOPE[tag]):
                     self._close(open_tag)
                     break
-            self.stack.append({"tag": tag, "go": a.get("data-go") or (self.stack[-1]["go"] if self.stack else None),
-                               "target": a.get("data-target"), "text": []})
+            parent = self.stack[-1] if self.stack else None
+            shows = (parent["shows"] if parent else ()) + ((a.get("data-show") or "",) if "data-show" in a else ())
+            fx = {k: (a.get(f"data-{k}") or "") if f"data-{k}" in a else (parent["fx"][k] if parent else None)
+                  for k in ("set", "inc", "dec")}
+            self.stack.append({"tag": tag, "go": a.get("data-go") or (parent["go"] if parent else None),
+                               "target": a.get("data-target"), "text": [], "shows": shows, "fx": fx,
+                               "own": {k: a.get(k) or "" for k in ("data-show", "data-set", "data-inc", "data-dec") if k in a},
+                               "test": "test-moment" in (a.get("class") or "").split()})
 
     def _open(self, tag: str, stop: tuple[str, ...]) -> bool:
         for e in reversed(self.stack):
@@ -199,7 +286,8 @@ class _Screens(HTMLParser):
         """End the innermost open element with this tag, and every element still open inside it."""
         while self.stack:
             e = self.stack.pop()
-            self.screens[self.screen].append((_norm("".join(e["text"])), e["go"], e["target"]))
+            self.screens[self.screen].append(Element(_norm("".join(x for x, _ in e["text"])), e["go"], e["target"],
+                                                     e["shows"], e["fx"], tuple(e["text"]), e["own"], e["test"]))
             if e["tag"] == tag:
                 return
 
@@ -213,8 +301,9 @@ class _Screens(HTMLParser):
             self._close(tag)
 
     def handle_data(self, data: str) -> None:
+        conds = self.stack[-1]["shows"] if self.stack else ()  # the conditions around this text
         for e in self.stack:
-            e["text"].append(data)
+            e["text"].append((data, conds))
 
 
 def walkthroughs(html: str) -> list | None:
@@ -237,20 +326,29 @@ def walk_problems(html: str) -> list[str]:
     def elements(screen: str) -> list:
         return layouts.get(f"{screen}@{surface}", screens.get(screen, []))
 
-    def find(screen: str, text: str) -> bool:
+    def find(screen: str, text: str, state: dict) -> bool:
         want = _norm(text)
-        return any(want in e[0] for e in elements(screen))
+        return any(want in e.shown_text(state) for e in elements(screen) if shown(e.shows, state))
 
-    def targets(screen: str, target: str) -> list:
-        return [e for e in elements(screen) if e[2] == target]
+    def targets(screen: str, target: str, state: dict | None = None) -> list:
+        return [e for e in elements(screen) if e.target == target and (state is None or shown(e.shows, state))]
+
+    def missing(where: str, screen: str, target: str) -> str:
+        if targets(screen, target):
+            return f"{where}: {target!r} is hidden on {screen} at this step: its data-show does not match the values after the earlier taps"
+        return f"{where}: no element {target!r} on {screen}"
 
     problems = []
     for screen, found in layouts.items():
-        ids = [e[2] for e in found if e[2]]
-        for target in sorted({t for t in ids if ids.count(t) > 1}):
-            problems.append(f"the data-target {target!r} is on {ids.count(target)} elements of {screen}")
+        ids = [e for e in found if e.target]
+        for target in sorted({e.target for e in ids}):
+            same = [e for e in ids if e.target == target]
+            if any(not apart(a.shows, b.shows) for i, a in enumerate(same) for b in same[i + 1:]):
+                problems.append(f"the data-target {target!r} is on {len(same)} elements of {screen} that can show at once")
     for w in walks:
         steps = w.get("steps") or []
+        # Replayed from its first step, at the values that screen opens with, as the Personas view does.
+        state = initial_state(html, steps[0].get("screen", "") if steps else "")
         for i, st in enumerate(steps):
             where, screen = f"{w.get('id')} step {i + 1}", st.get("screen", "")
             nxt = steps[i + 1].get("screen") if i + 1 < len(steps) else None
@@ -262,20 +360,90 @@ def walk_problems(html: str) -> list[str]:
             if "tap" in st:
                 problems.append(f"{where}: name what is tapped in tapTarget, not tap")
             if st.get("lookTarget"):
-                if not targets(screen, st["lookTarget"]):
-                    problems.append(f"{where}: no element {st['lookTarget']!r} on {screen}")
-            elif st.get("look") and not find(screen, st["look"]):
+                if not targets(screen, st["lookTarget"], state):
+                    problems.append(missing(where, screen, st["lookTarget"]))
+            elif st.get("look") and not find(screen, st["look"], state):
                 problems.append(f"{where}: {st['look']!r} is not on {screen}")
             goes_to = screen
             if st.get("tapTarget"):
-                tapped = targets(screen, st["tapTarget"])
+                tapped = targets(screen, st["tapTarget"], state)
                 if not tapped:
-                    problems.append(f"{where}: no element {st['tapTarget']!r} on {screen}")
+                    problems.append(missing(where, screen, st["tapTarget"]))
                     continue
-                goes_to = tapped[0][1] if tapped[0][1] in screens else screen
+                goes_to = tapped[0].go if tapped[0].go in screens else screen
+                state = act(tapped[0].fx or {}, state)
             if nxt is not None and nxt != goes_to:
                 problems.append(f"{where}: leads to {goes_to}, but the next step is on {nxt}")
     return problems
+
+
+def initial_state(html: str, screen: str) -> dict:
+    """The values a screen opens with, on the Flow board or without its taps: the starting state, and its initialScreenStates."""
+    flow = setting(html, "initialScreenStates")[1]
+    own = flow.get(screen) if isinstance(flow, dict) else None
+    return {**state_setting(html), **(own if isinstance(own, dict) else {})}
+
+
+def test_moment_problems(html: str) -> list[str]:
+    """A test moment screen whose class="test-moment" elements all stay hidden on the Flow board."""
+    parser = _Screens()
+    parser.feed(html)
+    primary = surface_settings(html)[1]
+    problems = []
+    for sid in sorted(parser.test_screens):
+        found = parser.screens.get(f"{sid}@{primary}", parser.screens.get(sid, []))
+        tested = [e for e in found if e.test]
+        if tested and not any(shown(e.shows, initial_state(html, sid)) for e in tested):
+            problems.append(f"on the Flow board, {sid!r} hides its test-moment elements: set the values that show them in initialScreenStates")
+    return problems
+
+
+STATE_KEY = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def state_setting(html: str) -> dict:
+    """The settings' stateDefaults, the starting values; {} when it is missing or not an object."""
+    value = setting(html, "stateDefaults")[1]
+    return dict(value) if isinstance(value, dict) else {}
+
+
+def state_problems(html: str) -> list[str]:
+    """What the shell cannot read in a version's state: a data-show or data-set that is not key=value,
+    a starting value that is not text, a number, or true or false, and a value of the state a data-show reads that nothing gives a start or sets."""
+    parser = _Screens()
+    parser.feed(html)
+    problems = []
+    found, value = setting(html, "stateDefaults")
+    if found and not isinstance(value, dict):
+        problems.append("stateDefaults is not an object")
+    start = state_setting(html)
+    problems += [f"the starting value of {k!r} is not text, a number, or true or false"
+                 for k, v in start.items() if not isinstance(v, (str, int, float))]
+    found, flow = setting(html, "initialScreenStates")
+    screen_ids = {k for k in parser.screens if "@" not in k}
+    if found and not (isinstance(flow, dict) and all(isinstance(v, dict) for v in flow.values())):
+        problems.append("initialScreenStates is not an object of objects, by screen id")
+    for sid, values in (flow.items() if isinstance(flow, dict) else ()):
+        if sid not in screen_ids:
+            problems.append(f"initialScreenStates names {sid!r}, which is not a screen")
+        problems += [f"the value of {k!r} for {sid!r} in initialScreenStates is not text, a number, or true or false"
+                     for k, v in (values.items() if isinstance(values, dict) else ()) if not isinstance(v, (str, int, float))]
+    sets, reads = set(start) | {k for v in (flow.values() if isinstance(flow, dict) else ()) if isinstance(v, dict) for k in v}, set()
+    for e in (e for found_elements in parser.screens.values() for e in found_elements):
+        if "data-show" in e.own:
+            p = _pair(e.own["data-show"])
+            if not p or not STATE_KEY.fullmatch(p[0]):
+                problems.append(f"data-show={e.own['data-show']!r} is not key=value")
+            else:
+                reads.add(p[0])
+        if "data-set" in e.own:
+            parts = [x for x in e.own["data-set"].split(";") if x.strip()]
+            if not parts or any(not (p := _pair(x)) or not STATE_KEY.fullmatch(p[0]) for x in parts):
+                problems.append(f"data-set={e.own['data-set']!r} is not key=value pairs")
+            sets |= {k for k, _ in _pairs(e.own["data-set"])}
+        sets |= {e.own[a] for a in ("data-inc", "data-dec") if a in e.own}
+    problems += [f"nothing sets {k!r}, which a data-show reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set" for k in sorted(reads - sets)]
+    return list(dict.fromkeys(problems))
 
 
 SETTINGS_BLOCKS = {"prototype-settings", "persona-walkthroughs"}
@@ -355,7 +523,7 @@ def unsafe_problems(html: str) -> list[str]:
     return list(dict.fromkeys(problems))
 
 
-FRAME_CLICKS = ("data-go", "data-inc", "data-dec")
+FRAME_CLICKS = ("data-go", "data-set", "data-inc", "data-dec")
 SURFACE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
@@ -387,7 +555,7 @@ class _Frames(HTMLParser):
                 self.depth += 1
             elif "data-frame" in a:
                 self.frame = {"id": a.get("data-frame") or "", "width": a.get("data-width"), "height": a.get("data-height"),
-                              "slots": 0, "clicks": [], "css": [], "media": []}
+                              "slots": 0, "clicks": [], "shows": [], "css": [], "media": []}
                 self.frames.append(self.frame)
             elif "data-screen" in a or "data-for" in a:
                 self.screen = a.get("id") or a.get("data-for") or ""
@@ -401,6 +569,7 @@ class _Frames(HTMLParser):
         if "data-screen-slot" in a:
             self.frame["slots"] += 1
         self.frame["clicks"] += [f"{n} on <{tag}>" for n in FRAME_CLICKS if n in a]
+        self.frame["shows"] += [f"data-show on <{tag}>"] if "data-show" in a else []
         self.in_style = tag == "style"
         if tag == "style" and (a.get("media") or "").strip().lower() not in ("", "all"):
             self.frame["media"].append(a["media"].strip())
@@ -454,6 +623,7 @@ def frame_problems(html: str) -> list[str]:
         if f["slots"] != 1:
             problems.append(f"the {f['id']} frame has {f['slots']} data-screen-slot elements, not one")
         problems += [f"the {f['id']} frame has {c}: clicks go in the screens" for c in f["clicks"][:3]]
+        problems += [f"the {f['id']} frame has {c}: what changes within a screen goes in the screens" for c in f["shows"][:3]]
         css = re.sub(r"/\*.*?\*/", "", "".join(f["css"]), flags=re.S)
         if re.search(r":root\b", css, re.I):
             problems.append(f"the {f['id']} frame's CSS uses :root, which matches nothing in its shadow root: use :host")
@@ -629,6 +799,11 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     checks.append(Check("D21", "Every persona's walk is recorded in the prototype and fits its screens",
                         bool(walked) and not unwalked and not bad_steps,
                         "; ".join((["not walked: " + ", ".join(unwalked)] if unwalked else []) + bad_steps[:3])))
+    unread = [f"{p.name}: {x}" for p in versions for x in state_problems(read(p))]
+    checks.append(Check("D26", "Prototype versions write their state as the shell reads it",
+                        bool(versions) and not unread, "; ".join(unread[:3])))
+    hidden = [f"{p.name}: {x}" for p in versions for x in test_moment_problems(read(p))]
+    checks.append(Check("D27", "The Flow board shows each version's test moment", bool(versions) and not hidden, "; ".join(hidden[:3])))
     first_lang = setting(read(versions[0]), "lang")[1] if versions else None
     pages = [(p, shell_strings(), first_lang if i else None) for i, p in enumerate(versions)]
     if (proto / "compare.html").is_file():
