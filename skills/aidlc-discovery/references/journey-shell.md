@@ -34,8 +34,8 @@ h1.project { font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--serif); margin: 0; le
 
 /* The track: the five phases as one line, the memorable element of the page. */
 nav.track { position: relative; display: grid; grid-template-columns: minmax(110px, .8fr) repeat(5, minmax(120px, 1fr));
-  gap: 0; margin: 18px 0 0; overflow-x: auto; padding: 8px 0 2px 8px; scrollbar-width: thin; }
-.line { position: absolute; left: 8px; right: 0; top: 27px; height: 3px; background: var(--rule); }
+  gap: 0; margin: 18px 0 0; overflow-x: auto; padding: 10px 0 2px 10px; scrollbar-width: thin; }
+.line { position: absolute; left: 10px; right: 0; top: 29px; height: 3px; background: var(--rule); }
 .line i { display: block; height: 100%; width: var(--done, 0%); background: var(--ink); transition: width .9s cubic-bezier(.2,.7,.2,1); }
 .station { position: relative; align-self: start; text-align: left; background: none; border: 0; padding: 0 14px 16px 0; cursor: pointer; }
 .dot { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -48,7 +48,7 @@ nav.track { position: relative; display: grid; grid-template-columns: minmax(110
 .station .key { display: block; font-size: 13px; color: var(--ink); margin-top: 4px; max-width: 26ch;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .station[aria-current="true"] .name { color: var(--nav); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.station.home .dot { border-radius: 10px; font: 600 13px var(--sans); }
+.station.home .dot { width: max-content; min-width: 40px; padding: 0 6px; white-space: nowrap; border-radius: 10px; font: 600 13px var(--sans); }
 
 main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: 6px; min-height: 70vh; }
 main.wide { grid-template-columns: minmax(0, 1fr); }
