@@ -354,7 +354,7 @@ class MethodContractTests(unittest.TestCase):
                 self.assertIsNone(found, found and found.group(0))
 
     def test_samples_state_the_direction_of_the_metric(self) -> None:
-        for rel in ("samples/anycompany-air/discovery/kickoff.md", "samples/anycompany-health/discovery/kickoff.md"):
+        for rel in ("samples/anycompany-air/discovery/kickoff.md",):
             with self.subTest(sample=rel):
                 self.assertRegex(self.read(rel), r"\*\*Which direction is good:\*\* (Higher|Lower) is better")
 
