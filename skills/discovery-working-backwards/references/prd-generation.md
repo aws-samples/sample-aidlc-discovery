@@ -91,7 +91,7 @@ Generate a PRD with these sections:
 7. **Out of Scope and non-goals**
 8. **Dependencies & Risks**
 9. **Timeline Considerations**
-10. **AI feature checklist** (only when the feature uses AI): guardrails (what it must never do), evaluations (how output quality is measured), privacy (what customer data it uses and where it goes), and cost to serve (model and infrastructure cost per active user per month)
+10. **AI feature checklist** (only when the feature uses AI): guardrails (what it must never do), the cost of a wrong output (from the solution shapes in the WB Document: annoyance, a fix by support, or harm, and what harm) and who confirms the output before it reaches the customer (the feature acts on its own, a person confirms it, or it only drafts), evaluations (how output quality is measured), privacy (what customer data it uses and where it goes), and cost to serve (model and infrastructure cost per active user per month)
 11. **AI feature block** (only when the feature uses AI): the first-draft prompt, the evaluation cases, and the sample outputs, from `ai-feature-block.md`
 
 Label claims Known, Assumed, or Needs evidence. Keep P0 small enough to prototype in an hour. No architecture or technology choices; those belong to the build.

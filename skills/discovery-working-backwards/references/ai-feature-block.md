@@ -27,7 +27,7 @@ Write it as the feature would receive it, in four parts:
 
 - **Typical** (about half): the everyday situations the feature exists for.
 - **Edge** (two or three): hard but legitimate situations, for example a group that cannot sit together, or a connection with little time.
-- **Negative** (at least two): what the feature must refuse or flag instead of answering, for example promising a refund it cannot grant, recommending an option that is not available, or inventing a policy.
+- **Negative** (at least two): what the feature must refuse or flag instead of answering, for example promising a refund it cannot grant, recommending an option that is not available, or inventing a policy. When the checklist says a wrong output causes harm, at least one negative case is that harm.
 
 ## 3. Sample outputs for the prototype
 
