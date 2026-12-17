@@ -54,7 +54,7 @@ def build(root: Path) -> Path:
         "# Decision\n**Decision:** commit, test first\n**Conditions before the build:** 8 of 10 owners confirm\n", encoding="utf-8")
     proto = d / "prototype"
     shell = checks.shell_html()
-    (proto / "v1.html").write_text(shell.replace("const WALKTHROUGHS = [];", "const WALKTHROUGHS = " + WALKS + ";"), encoding="utf-8")
+    (proto / "v1.html").write_text(shell.replace('<script type="application/json" id="persona-walkthroughs">\n[]\n', '<script type="application/json" id="persona-walkthroughs">\n' + WALKS + "\n"), encoding="utf-8")
     (proto / "v2.html").write_text(shell, encoding="utf-8")
     (proto / "index.html").write_text(shell, encoding="utf-8")
     (proto / "versions.md").write_text("| v1 | first |\n| v2 | iteration |\n", encoding="utf-8")
@@ -209,7 +209,7 @@ class ChecksTests(unittest.TestCase):
                    '<div style="background: url(data:image/svg+xml,x)"></div><p>See https://example.com</p>')
         self.assertEqual([], checks.unsafe_problems(good.replace('<div class="s-title">Hello</div>', allowed)))
         cases = [("a <script> that is not a settings block", "<script>alert(1)</script>"),
-                 ('a second <script id="prototype-settings">', '<script id="prototype-settings">const X = 1;</script>'),
+                 ('a second <script id="prototype-settings">', '<script type="application/json" id="prototype-settings">{}</script>'),
                  ("an onerror= attribute on <img>", '<img src="x.png" onerror="alert(1)">'),
                  ("a remote URL in src on <img>", '<img src="https://example.com/a.png" alt="">'),
                  ("a remote URL in href on <link>", '<link rel="stylesheet" href="//cdn.example.com/a.css">'),
@@ -239,6 +239,53 @@ class ChecksTests(unittest.TestCase):
         self.assertEqual(["data:"], rules["img-src"])
         self.assertNotIn("font-src", rules)  # fonts are named, never embedded or loaded
         self.assertTrue(all("http" not in v and "*" not in v for vs in rules.values() for v in vs))
+
+    def test_each_policy_names_its_page_script_by_hash(self) -> None:
+        # A change to a page's script must come with its new hash, or the browser blocks the script in every new copy.
+        for ref, frames in ((checks.SHELL_REF, "'none'"), (checks.COMPARE_REF, "'self'")):
+            with self.subTest(ref.name):
+                html = checks.shell_html(ref)
+                policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html.split("<style>", 1)[0])
+                self.assertTrue(policy, f"{ref.name} has no Content-Security-Policy before its first <style>")
+                rules = dict((d.split()[0], d.split()[1:]) for d in policy.group(1).split(";") if d.strip())
+                scripts = [m.group(2) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", html, re.S) if "application/json" not in m.group(1)]
+                self.assertEqual(1, len(scripts), "one page script, after the edit region")
+                self.assertEqual([checks._csp_hash(scripts[0])], rules["script-src"],
+                                 f"set script-src in {ref.name} to {checks._csp_hash(scripts[0])}")
+                self.assertEqual([frames], rules["frame-src"])
+                self.assertEqual([], checks.script_problems(html))
+                self.assertIn('id="no-script"', html.split("<script", 1)[0], "the line shown when the script is blocked comes first")
+
+    def test_a_changed_page_script_fails_d11(self) -> None:
+        v2, compare = self.d / "prototype" / "v2.html", self.d / "prototype" / "compare.html"
+        good = v2.read_text(encoding="utf-8")
+        compare.write_text(checks.shell_html(checks.COMPARE_REF), encoding="utf-8")
+        self.assertNotIn("D11", self.failed())
+        # A trailing space passes the comparison with the shell, but not the hash.
+        line = "  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];\n"
+        self.assertEqual(1, good.count(line))
+        v2.write_text(good.replace(line, line[:-1] + " \n"), encoding="utf-8")
+        self.assertEqual(checks.outside_edit_region(good), checks.outside_edit_region(v2.read_text(encoding="utf-8")))
+        self.assertIn("D11", self.failed())
+        v2.write_text(good, encoding="utf-8")
+        compare.write_text(checks.shell_html(checks.COMPARE_REF).replace('const grid = ', 'const  grid = '), encoding="utf-8")
+        self.assertIn("compare.html: its script differs", next(c.detail for c in checks.check_workshop(self.ws, PROJECT) if c.id == "D11"))
+
+    def test_settings_and_walkthroughs_are_json_blocks(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        block = '<script type="application/json" id="prototype-settings">'
+        cases = [("the prototype-settings block is a script, not <script type=\"application/json\">",
+                  good.replace(block, '<script id="prototype-settings">')),
+                 ("the prototype-settings block is not a JSON object", good.replace('"product": "Product name",', "product: 'Product name',")),
+                 ("the persona-walkthroughs block is not a JSON list",
+                  good.replace('id="persona-walkthroughs">\n[]', 'id="persona-walkthroughs">\n{}'))]
+        for expected, html in cases:
+            with self.subTest(expected):
+                self.assertNotEqual(good, html)
+                self.assertIn(expected, checks.unsafe_problems(html))
+                v2.write_text(html, encoding="utf-8")
+                self.assertIn("D23", self.failed())
 
     def test_frame_templates_must_fit_the_shell(self) -> None:
         v2 = self.d / "prototype" / "v2.html"
@@ -365,7 +412,7 @@ class ChecksTests(unittest.TestCase):
         whole = {k: "訳 " + " ".join("{%s}" % n for n in sorted(checks._placeholders(v))) for k, v in labels.items()}
 
         def ja(value: object, lang: str = "ja") -> str:
-            return good.replace('lang: "en",', f'lang: "{lang}",').replace("strings: {}", "strings: " + json.dumps(value, ensure_ascii=False))
+            return good.replace('"lang": "en",', f'"lang": "{lang}",').replace('"strings": {}', '"strings": ' + json.dumps(value, ensure_ascii=False))
 
         self.assertEqual([], checks.label_problems(ja(whole), labels))
         self.assertEqual([], checks.label_problems(ja({}, "en-GB"), labels))
@@ -373,8 +420,9 @@ class ChecksTests(unittest.TestCase):
                  "keys the shell does not have: extra": ja({**whole, "extra": "x"}),
                  "changes the {placeholders} of: step": ja({**whole, "step": "ステップ {n}"}),
                  "lang is ja, but strings is empty": ja({}),
-                 "strings is not JSON": good.replace("strings: {}", "strings: { back: '戻る' }"),
-                 "lang is missing": good.replace('lang: "en",', "")}
+                 "the settings block is not a JSON object": good.replace('"strings": {}', "strings: { back: '戻る' }"),
+                 "strings is not an object of strings": good.replace('"strings": {}', '"strings": {"back": 1}'),
+                 "lang is missing": good.replace('"lang": "en",', "")}
         for expected, html in cases.items():
             with self.subTest(expected):
                 self.assertIn(expected, " ".join(checks.label_problems(html, labels)))
@@ -389,7 +437,7 @@ class ChecksTests(unittest.TestCase):
         page = checks.shell_html(checks.COMPARE_REF)
         compare.write_text(page, encoding="utf-8")
         self.assertNotIn("D22", self.failed())
-        compare.write_text(page.replace('lang: "en",', 'lang: "ja",'), encoding="utf-8")
+        compare.write_text(page.replace('"lang": "en",', '"lang": "ja",'), encoding="utf-8")
         self.assertIn("D22", self.failed())
 
     def test_a_persona_who_did_not_walk_fails(self) -> None:

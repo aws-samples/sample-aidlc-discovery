@@ -1,18 +1,21 @@
 # Prototype compare page
 
-`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the `COMPARE` settings in the marked edit region near the end: one entry per version file, oldest first, `chosen` once Validate picks a version, and `lang` and `strings` as in the prototype's settings. In a project language other than English, `strings` translates every key of the page's `STRINGS` list, keeping each `{placeholder}`; write `flowTab`, `mobileTab`, and `desktopTab` as the prototype's `strings` translates them, so the page names the views as the prototype does.
+`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the settings in the marked edit region near the end, as JSON: one entry per version file, oldest first, `chosen` once Validate picks a version, and `lang` and `strings` as in the prototype's settings. In a project language other than English, `strings` translates every key of the page's `STRINGS` list, keeping each `{placeholder}`; write `flowTab`, `mobileTab`, and `desktopTab` as the prototype's `strings` translates them, so the page names the views as the prototype does. Keep the page's script exactly as it is: its Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy it again.
 
 ````html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Z0l0HRQ64Iv/Pn8umIlSdw2boaUxTv8+cxU60w+hAcw='; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype versions</title>
 <!--
   AI-DLC Discovery prototype compare page.
-  Copy this file to prototype/compare.html and edit ONLY the COMPARE settings in the
+  Copy this file to prototype/compare.html and edit ONLY the settings, as JSON, in the
   marked edit region near the end: one entry per version file, oldest first.
+  The Content-Security-Policy above lets the page show only the version files next to it,
+  and run no script but its own, which it names by its hash: copy the script exactly.
 -->
 <style>
   :root { --bg: #f5f2ed; --surface: #fff; --ink: #1d1b18; --muted: #6b665e; --line: #e4ded4; --accent: #2f6f4f;
@@ -34,9 +37,11 @@
   .col p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
   .col a { font-size: 13px; color: var(--accent); }
   iframe { border: 0; width: 100%; height: 720px; background: var(--bg); }
+  .no-script { margin: 24px; padding: 14px 16px; border-radius: 10px; background: #f6dedc; color: #b3261e; font-weight: 600; }
 </style>
 </head>
 <body>
+<p class="no-script" id="no-script">The page's script did not run: copy the compare page again.</p>
 <header><h1 id="title"></h1><span class="meta" id="meta"></span>
   <div class="views" role="group" aria-label="View">
     <button data-view="flow" aria-pressed="true">Flow</button><button data-view="mobile" aria-pressed="false">Mobile</button><button data-view="desktop" aria-pressed="false">Desktop</button>
@@ -45,25 +50,39 @@
 <div class="grid" id="grid"></div>
 
 <!-- ============================== EDIT BELOW ============================== -->
-<script id="compare-settings">
-const COMPARE = {
-  product: "Product name",
-  chosen: "",   // the version chosen for the handoff, for example "v3"; empty until Validate
-  versions: [
-    { version: "v1", file: "v1.html", change: "First build from the screen plan" },
-    { version: "v2", file: "v2.html", change: "What changed, and the finding behind it" }
+<!--
+  Settings, as JSON (double-quoted keys and strings, no comments):
+    product:   the product name, shown in the title
+    chosen:    the version chosen for the handoff, for example "v3"; empty until Validate
+    versions:  one entry per version file, oldest first: its version, its file, and what changed
+    lang:      the project language, as in the prototype's settings
+    strings:   in a project language other than English, every key of STRINGS below, translated
+-->
+<script type="application/json" id="compare-settings">
+{
+  "product": "Product name",
+  "chosen": "",
+  "versions": [
+    { "version": "v1", "file": "v1.html", "change": "First build from the screen plan" },
+    { "version": "v2", "file": "v2.html", "change": "What changed, and the finding behind it" }
   ],
-  lang: "en",   // the project language, as in the prototype's settings
-  strings: {}   // in a project language other than English: every key of STRINGS below, translated, as JSON
-};
+  "lang": "en",
+  "strings": {}
+}
 </script>
 <!-- ============================== EDIT ABOVE ============================== -->
 
 <script>
 (function () {
-  const C = COMPARE, grid = document.getElementById("grid");
+  const grid = document.getElementById("grid"), note = document.getElementById("no-script");
+  // The settings are a JSON block, which the browser never runs; one that cannot be read is named.
+  let C;
+  try { C = JSON.parse(document.getElementById("compare-settings").textContent); }
+  catch (e) { note.textContent = `The compare-settings block is not valid JSON: ${e.message}`; return; }
+  if (!C || typeof C !== "object" || !Array.isArray(C.versions)) { note.textContent = "The compare-settings block is not a JSON object with a versions list."; return; }
+  note.remove();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  // The page's own labels. COMPARE.strings replaces any of them, in the project language; {name} is filled in.
+  // The page's own labels. The settings' strings replace any of them, in the project language; {name} is filled in.
   const STRINGS = {
     "title": "{product}: prototype versions",
     "versions": "{n} versions",

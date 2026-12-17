@@ -63,6 +63,17 @@ A tool name alone needs no marker: `TOOLS` in each `harness.py` replaces it ever
 
 When you change the text inside a slot, read each harness's wording for that id, and change it too if the meaning changed. The build cannot tell.
 
+## Pages pinned by a hash
+
+Some pages the skills copy are pinned by a hash of their code, so a page that was changed in a copy can be told from the original:
+
+- **The prototype shell** (`skills/discovery-prototype/references/prototype-shell.md`) and **the compare page** (`prototype-compare.md`): the `script-src` of each page's Content-Security-Policy is the hash of its script. The browser runs the script only when it matches.
+- **The journey shell** (`skills/aidlc-discovery/references/journey-shell.md`): `SHAPE` in `references/journey-app.md` is the hash of the whole page except its data. The update script uses it to tell whether `journey.html` is still the shell.
+
+When you change one of these pages, set its new hash in the same commit. Run `python3 -m unittest discover tests`: the failing test gives the hash to set. A stale hash is not caught by the build. With the prototype shell or the compare page, the browser blocks the script in every new copy, and the page shows only a line asking to copy it again. With the journey shell, every update treats the page as changed and copies the shell again.
+
+Change the hash only together with the page. The skills tell the agent to copy these pages exactly, never to set a hash.
+
 ## Releasing
 
 Merging to `main` publishes nothing, and nobody writes a version or release notes by hand. Give each pull request a clear title, such as `fix(signals): stop on personal data in production records only`: the titles become the release notes.

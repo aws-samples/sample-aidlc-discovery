@@ -400,4 +400,4 @@ class PrototypeTemplateTests(unittest.TestCase):
     def test_walkthroughs_start_empty_inside_the_edit_region(self) -> None:
         text = self.html("prototype-shell.md")
         region = text[text.index("EDIT BELOW"):text.index("EDIT ABOVE")]
-        self.assertIn('<script id="persona-walkthroughs">\nconst WALKTHROUGHS = [];\n</script>', region)
+        self.assertIn('<script type="application/json" id="persona-walkthroughs">\n[]\n</script>', region)
