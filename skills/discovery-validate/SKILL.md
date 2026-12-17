@@ -56,7 +56,7 @@ Then re-walk the iterated prototype with the primary personas, only for the find
 |------|--------------|---------------|
 | **Valuable** | Will customers want it enough to change what they do today? | The critique's pain and switching answers; the signals' frequency and severity |
 | **Usable** | Can each persona complete the core flow without help? | The critique's walk-through and the re-walk of the iterated version |
-| **Feasible** | Is there a known path to build it with the team's data, product, and platform? | The engineering lead; the PRD's dependencies. Name unknowns, not an architecture |
+| **Feasible** | Is there a known path to build it with the team's data, product, and platform? | The engineering lead; the PRD's dependencies. Name unknowns, not an architecture. For an AI feature, the cost of a wrong output and who confirms it, from the PRD's AI feature checklist: harm with no person confirming is open until the evaluation cases show otherwise |
 | **Viable** | Does it work for the business? | The viability check below, with an owner role for each area |
 
 For the viable risk, go through each area with the team, and write an owner role and the main concern, or "none":
@@ -121,6 +121,8 @@ If the riskiest assumption is still open, ask one more question before recording
 - **Pivot**: keep what was learned and reframe. Record what changes, and that the reframed or next-ranked use case is taken up at the 30-day follow-up.
 - **Park**: stop for now and keep everything. Record the evidence and what would make the team reopen it. A validated decision not to build is a good outcome.
 
+When someone on the team disagrees with the decision, record their role, view, and reason on the Dissent line, never a name: the follow-ups check whether they were right.
+
 ## Output
 
 `validate/risk-review.md`:
@@ -161,6 +163,7 @@ Every assumption with verdict "open", as a question for the build.
 **Next:** [what happens now, for the chosen route; for pivot, what changes; for park, what would reopen it]
 **Prototype handed off:** v[N]
 **Decided by:** [roles], [date]
+**Dissent:** [role: their view and reason, for anyone on the team who disagreed with the decision; or none]
 ```
 
 ## Lessons Learned

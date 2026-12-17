@@ -40,7 +40,7 @@ Scoring decides which problem the rest of the day goes to. The team brings 3 to 
 
 Each candidate is a problem with five fields: who has it, the problem, the evidence from Signals, the business metric it moves, and the person on the team who would own the build. Keep the name the team gave each of its candidates, such as "Self-service returns", next to the problem it is written as, so the team finds its own candidates in every later artifact; give each candidate from Signals a short name of the same kind. If the team brought none, draft 3 to 5 from the top signals and ask the team to confirm or edit them. Merge candidates that solve the same problem.
 
-**Then add candidates from Signals.** When the team brought its own candidates, add two or three drawn from Signals themes that none of them covers, including telemetry-only signals. Write each as a problem with its evidence, and mark it "From Signals". The team keeps or drops each one, a quick call: kept ones take the next number in the Candidates table, go through the gate, and are scored like the rest; dropped ones are recorded with the reason and not scored. If every theme is covered, say so and add none. So up to eight candidates can reach the gate; the 3 to 5 is the team's own list, not a limit on what is scored. The gate and the merges usually leave 3 to 5 to score.
+**Then add candidates from Signals.** When the team brought its own candidates, add two or three drawn from Signals themes that none of them covers, including telemetry-only signals. Write each as a problem with its evidence, and mark it "From Signals". The team keeps or drops each one, a quick call: kept ones take the next number in the Candidates table, go through the gate, and are scored like the rest; dropped ones are recorded with the reason and not scored. If every theme is covered, say so and add none. If every candidate serves the same persona, say so in one line and name the persona none of them serves, so the team decides whether that is on purpose. So up to eight candidates can reach the gate; the 3 to 5 is the team's own list, not a limit on what is scored. The gate and the merges usually leave 3 to 5 to score.
 
 ### Step 2: Weights
 - **Mode**: `agentic`
@@ -89,7 +89,7 @@ Score **business outcome** against the business metric agreed at setup, in the d
 
 Weighted score = the sum of (score × weight) ÷ 100, from 1.0 to 5.0.
 
-The data rarely shows strategy or platform, so draft strategic fit and feasibility, mark them as the team's to confirm, and ask the engineering lead about feasibility. When the Signal Analysis Report has telemetry, use it: reach and the outcome baseline from the journey steps, and the error rates of the services a candidate depends on as feasibility evidence.
+The data rarely shows strategy or platform, so draft strategic fit and feasibility, mark them as the team's to confirm, and ask the engineering lead about feasibility. When the Signal Analysis Report has telemetry, use it: reach and the outcome baseline from the journey steps, and the error rates of the services a candidate depends on as feasibility evidence. When the only way the team sees to solve a candidate is AI that acts or answers on its own where a wrong output causes harm (money, health, safety, a legal commitment), say so in the feasibility evidence; Working Backwards weighs it against other solution shapes.
 
 ### Step 5: Confidence and decision
 - **Mode**: `agentic`
@@ -121,7 +121,7 @@ The data rarely shows strategy or platform, so draft strategic fit and feasibili
 - **Validate**: The team confirmed or overrode every score, and named what it takes forward
 - **On failure**: If the team disagrees with the framework's decision, record its decision and the reason; the team owns the call
 
-Show the table one candidate at a time. For each score, show the evidence and ask: agree, or change it? Record every override with the reason. Then ask which use case the team takes forward: the top "build first", or the top "prototype to learn" when there is no "build first".
+Show the table one candidate at a time. For each score, show the evidence and ask: agree, or change it? Record every override with the reason. When someone on the team disagrees with a score or the selection and the team keeps it, record their role and their reason under Dissent; never a name. Then ask which use case the team takes forward: the top "build first", or the top "prototype to learn" when there is no "build first".
 
 ### Step 7: Re-score after Validate (mode `rescore`)
 - **Mode**: `agentic`
@@ -169,6 +169,10 @@ Weights: pain 25, outcome 25, reach 15, fit 10, feasibility 15, adoption 10 [not
 
 ## Overrides
 | # | Dimension | Draft | Team | Reason | When |
+
+## Dissent
+| # | What (a score or the selection) | Who (role) | Their view |
+(or "None")
 
 ## Taken forward
 #[N] [Name]: [problem], [build first or prototype to learn]

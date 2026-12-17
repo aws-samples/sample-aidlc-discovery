@@ -141,7 +141,7 @@ Decision: [commit | pivot | park]
 Date: [YYYY-MM-DD] | Route: [own engineering | agents | AI-DLC | none] | Data: [production | Signal Briefs | synthetic]
 
 ## 2. Decision
-Commit, pivot, or park, the reason, any conditions that must be true before the build starts, and what happens next.
+Commit, pivot, or park, the reason, any conditions that must be true before the build starts, any dissent from `decision.md`, and what happens next.
 
 ## 3. Problem and evidence
 The problem in two or three sentences, then the top signals with frequency,
