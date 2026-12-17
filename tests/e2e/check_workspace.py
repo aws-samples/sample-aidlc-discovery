@@ -4,7 +4,7 @@ run_e2e.py drives Claude Code headless and grades its own runs. Cowork and AWS Q
 in a desktop app, so run Discovery there by hand (or unattended, with config.md), then point
 this script at the working folder. It runs the same D and O checks.
 
-Usage: python3 tests/e2e/check_workspace.py <workspace> [--sample air|health] [--project air]
+Usage: python3 tests/e2e/check_workspace.py <workspace> [--sample air] [--project air]
        [--journey]  also check the journey app (discovery/<project>/journey.html); --cowork is the same
        [--team]     also run the team leg checks (T01 to T03), for a run where someone played the team
 
@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks  # noqa: E402  # pyright: ignore[reportMissingImports]
 
-SAMPLES = {"air": "anycompany-air", "health": "anycompany-health"}
+SAMPLES = {"air": "anycompany-air"}
 
 
 REFS = Path(__file__).resolve().parents[2] / "skills" / "aidlc-discovery" / "references"

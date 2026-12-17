@@ -259,18 +259,6 @@ AnyCompany Air のチーム役:
 | Head of corporate accounts | 法人営業部長 | |
 | Commercial director | 営業本部長 | 運賃を決める立場。「commercial team」は「営業部門」 |
 
-AnyCompany Health のチーム役:
-
-| 原文 | 表記 | メモ |
-|------|------|------|
-| Director of digital member experience | 加入者デジタル体験部長 | プロダクトオーナー |
-| Engineering lead, member portal | エンジニアリングリード（加入者ポータル） | |
-| Head of member services | 加入者サービス部長 | コンタクトセンターを運営する |
-| Broker relations manager | ブローカー担当マネージャー | |
-| UX designer | UX デザイナー | |
-| Privacy and compliance lead | プライバシー・コンプライアンス責任者 | |
-| HR account team | 人事向けアカウントチーム | 大口の団体契約先を担当する |
-
 ### 5.4 データと Signals
 
 | 原文 | 表記 | メモ |
@@ -516,36 +504,12 @@ AnyCompany Air（航空会社）:
 | duty of care | 安全配慮義務 | トラベルマネージャーが判断する観点 |
 | contact reason values（Cancellation、Delayed baggage など） | 英語のまま | データの値なので英語で残し、初出で訳を括弧で添える。例:「"Delayed baggage"（手荷物の遅延）」 |
 | Contact us | 英語のまま | アプリのボタンとジャーニーのステップの名前。データの `contact_us_tapped` と対応させる。初出で（問い合わせ） |
+| renewal | 契約更新 | 法人契約の更新 |
 
 「イレギュラー運航」の採用について: 航空業界では、欠航や遅延を指して「イレギュラー運航（IROP）」と呼びます（例: [デルタ航空の旅行会社向けポリシー](https://pro.delta.com/content/agency/jp/ja/policy-library/schedule-change-and-irregular-operations/irregular-operations-policy--irop-.html)）。ただし国土交通省は同じ語を、機材の不具合による引き返しなど安全に関わる事象の統計に使っています（例: [航空：イレギュラー運航の発生状況](https://www.mlit.go.jp/koku/koku_fr1_000158.html)）。また、ANA などの旅客向けの案内は「遅延・欠航」と書いています（[ANA の案内](https://www.ana.co.jp/ja/jp/guide/reservation/refund/domestic/irregular_support/)）。そのため、次のように使い分けます。
 
 - ガイドの本文とサンプルのページでは「イレギュラー運航」と書き、各ファイルの初出で意味を補う。
 - 顧客の発言、プロトタイプの画面の文言など、旅客に向けた言葉では「欠航」「遅延」と具体的に書く。
-
-AnyCompany Health（米国の医療保険会社）:
-
-| 原文 | 表記 | メモ |
-|------|------|------|
-| member | 加入者 | |
-| employer / employer group | 雇用主 / 団体契約先 | |
-| group health plan | 団体医療保険 | |
-| enrollment | 加入手続き | |
-| renewal | 契約更新 | AnyCompany Air の法人契約でも同じ表記 |
-| broker | ブローカー | 初出で（保険の仲介業者） |
-| claim / claim status | 保険請求 / 請求の状況 | |
-| pended claim | 保留中の請求 | |
-| claim tracker | 請求トラッカー | |
-| provider directory | 医療機関ディレクトリ | |
-| out of network | ネットワーク外 | 初出で（保険会社と契約していない医療機関） |
-| surprise bill | 想定外の請求 | |
-| telehealth / virtual visit | 遠隔医療 / オンライン診療 | |
-| wellness rewards | ウェルネス特典 | |
-| digital ID card | デジタル保険証 | |
-| explanation of benefits | 給付明細書 | |
-| prior authorization | 事前承認 | |
-| member services | 加入者サービス窓口 | |
-| contact center | コンタクトセンター | |
-| employee engagement / member engagement | 従業員エンゲージメント / 加入者エンゲージメント | |
 
 ### 5.10 サンプルの規約（`CONVENTIONS.md`）
 

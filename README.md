@@ -179,12 +179,11 @@ Discovery ends with a decision on what to build and why. Building, running, and 
 
 ## Run your first Discovery
 
-Two samples are ready to run. AnyCompany Air is the default: start there if you are new. Each is a realistic, fictional business with feedback from customers, frontline staff, account teams, and sales, and each hides an answer the method has to find. Pick one:
+One sample is ready to run: a realistic, fictional business with feedback from customers, frontline staff, account teams, and sales, which hides an answer the method has to find.
 
 - [**AnyCompany Air**](samples/anycompany-air/): an airline whose customers and corporate accounts complain. 400 records from reviews, call center contacts, social posts, NPS, corporate account notes, and travel agencies, plus operations data and the app's telemetry (real user monitoring journeys, backend spans, and top errors). Production data with telemetry.
-- [**AnyCompany Health**](samples/anycompany-health/): an insurer's portal for members, employers, and brokers. Regulated, so the data never leaves the insurer: 10 Signal Briefs and aggregate statistics only. Signal Briefs.
 
-Each sample folder is laid out the way a real team's working folder is: its kickoff page, `discovery/kickoff.md`, holds the company, who is on the team and what they believe, the business metric with its baseline, the candidate use cases, and the data, and the data sits next to it. The skills take all their context from that page, exactly as they do for a customer. To run one:
+The sample folder is laid out the way a real team's working folder is: its kickoff page, `discovery/kickoff.md`, holds the company, who is on the team and what they believe, the business metric with its baseline, the candidate use cases, and the data, and the data sits next to it. The skills take all their context from that page, exactly as they do for a customer. To run one:
 
 1. Give the app the sample's folder, for example `samples/anycompany-air`. In AWS Quick Desktop, open **Settings**, then **My computer**, then **Local folders**, and add it. In Cowork, connect it to a new task.
 2. Start Discovery with the prompt in the sample's `README.md`, confirm the setup the assistant drafts from the kickoff page, and answer as that team.
