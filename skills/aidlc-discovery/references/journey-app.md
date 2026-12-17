@@ -37,7 +37,7 @@ NOW = {"phase": "Signals", "step": "[step]", "doing": "[what the team is doing n
 LANG = None  # first update only: the project language as a tag, such as "en" or "ja"; None keeps the last one
 STRINGS = None  # first update only, in a project language other than English: the shell's labels, translated
 
-SHAPE = "c1182fe82243"
+SHAPE = "e76db6e8ffc8"
 DATA = re.compile(r'(<script id="journey-data" type="application/json">)(.*?)(</script>)', re.S)
 page_file = PROJECT / "journey.html"
 page = page_file.read_text(encoding="utf-8") if page_file.is_file() else ""
