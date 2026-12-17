@@ -394,7 +394,7 @@ class PrototypeTemplateTests(unittest.TestCase):
 
     def test_shell_provides_the_views(self) -> None:
         text = self.html("prototype-shell.md")
-        for needle in ('href="#/flow"', 'href="#/mobile"', 'href="#/desktop"', 'href="#/replay"', 'id="tm"', "data-screen", "data-test-moment"):
+        for needle in ('href="#/flow"', 'href="#/replay"', '"surfaces":', '"primarySurface":', 'id="tm"', "data-screen", "data-test-moment"):
             self.assertIn(needle, text)
 
     def test_walkthroughs_start_empty_inside_the_edit_region(self) -> None:

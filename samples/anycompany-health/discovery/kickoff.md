@@ -11,6 +11,13 @@ Filled in by the AnyCompany Health digital team before the Discovery workshop. A
 - **Why now:** the app has a 2.9-star rating, and the director of digital member experience has asked for budget to rebuild it.
 - **How it looks:** none
 
+**Where customers use it**
+
+| Where customers use it (and on which device) | Who uses it there |
+|----------------------------------------------|-------------------|
+| The member portal, on a computer | Members checking claims and benefits, HR teams, and brokers |
+| The app, on a phone | Members, mostly for the digital ID card and claim status |
+
 ## The team
 
 | Role | What they believe the main problem is |

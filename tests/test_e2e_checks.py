@@ -338,10 +338,11 @@ class ChecksTests(unittest.TestCase):
         self.assertIn("v1.html: the frame templates are still the presets", problems)
         self.assertIn("notes.md has no Look section saying what was taken from the design", problems)
         self.assertIn("D25", self.failed())
-        # A preset with only its theme, time, product name, and address changed is still the preset.
+        # A preset with only its surface id, theme, time, product name, and address changed is still the preset.
         for p in (self.d / "prototype").glob("v[0-9]*.html"):
             p.write_text(p.read_text(encoding="utf-8").replace("--accent: #2f6f4f;", "--accent: #c8102e;").replace("9:41", "10:05")
-                         .replace('data-url="app.example.com"', 'data-url="air.example.com"'), encoding="utf-8")
+                         .replace('data-url="app.example.com"', 'data-url="air.example.com"')
+                         .replace('data-frame="mobile"', 'data-frame="app"'), encoding="utf-8")
         notes.write_text("# Notes\n\n## Look\nGenerated from the style guide: the navy, the type, the cards.\n", encoding="utf-8")
         self.assertEqual(["v1.html: the frame templates are still the presets", "v2.html: the frame templates are still the presets"],
                          checks.look_problems(self.d, sorted((self.d / "prototype").glob("v[0-9]*.html"))))
@@ -350,6 +351,46 @@ class ChecksTests(unittest.TestCase):
         self.assertNotIn("D25", self.failed())
         notes.write_text("# Notes\n\n## Look\nPresets.\n", encoding="utf-8")
         self.assertIn("D25", self.failed())
+
+    def test_frame_templates_follow_the_surfaces(self) -> None:
+        v2 = self.d / "prototype" / "v2.html"
+        good = v2.read_text(encoding="utf-8")
+        listed = '"surfaces": [{ "id": "mobile", "label": "Mobile" }, { "id": "desktop", "label": "Desktop" }],'
+        self.assertEqual(1, good.count(listed))
+        renamed = good.replace(listed, '"surfaces": [{ "id": "app", "label": "App" }, { "id": "web", "label": "Website" }],').replace(
+            '"primarySurface": "mobile"', '"primarySurface": "app"').replace('data-frame="mobile"', 'data-frame="app"').replace('data-frame="desktop"', 'data-frame="web"')
+        self.assertEqual([], checks.frame_problems(renamed))
+        layout = '<template data-surface="desktop" data-for="done"><div class="s-title test-moment">All set</div>{}</template>\n</div>\n'
+        back = '<button class="btn secondary" data-target="restart" data-go="start">Start again</button>'
+        cases = {"no web frame template": good.replace(listed, listed.replace('"desktop", "label": "Desktop"', '"web", "label": "Website"')),
+                 "a frame template the shell does not use: 'desktop'": good.replace(listed, '"surfaces": [{ "id": "mobile", "label": "Mobile" }],'),
+                 "the surface id 'replay' is a view's name": good.replace(listed, listed.replace('"desktop"', '"replay"')),
+                 "primarySurface is not one of the surfaces": good.replace('"primarySurface": "mobile"', '"primarySurface": "kiosk"'),
+                 "the settings list no surfaces": good.replace(listed, ""),
+                 "a layout for the screen 'end', which does not exist": good.replace("</template>\n</div>\n" + checks.EDIT_ABOVE, layout.format(back).replace('data-for="done"', 'data-for="end"') + checks.EDIT_ABOVE),
+                 "a layout for the surface 'kiosk', which is not listed": good.replace("</template>\n</div>\n" + checks.EDIT_ABOVE, layout.format(back).replace('data-surface="desktop"', 'data-surface="kiosk"') + checks.EDIT_ABOVE),
+                 "two layouts of 'done' for desktop": good.replace("</template>\n</div>\n" + checks.EDIT_ABOVE, "</template>\n" + layout.format(back) + layout.format(back) + checks.EDIT_ABOVE)}
+        for expected, html in cases.items():
+            with self.subTest(expected):
+                self.assertNotEqual(good, html)
+                self.assertIn(expected, checks.frame_problems(html))
+                v2.write_text(html, encoding="utf-8")
+                self.assertIn("D24", self.failed())
+
+    def test_every_persona_walks_the_primary_surface(self) -> None:
+        v1 = self.d / "prototype" / "v1.html"
+        end = "</template>\n</div>\n" + checks.EDIT_ABOVE
+        layout = ('</template>\n<template data-surface="desktop" data-for="done"><div class="s-title test-moment">All set</div>'
+                  '<a data-target="home" data-go="start">Home</a></template>\n</div>\n' + checks.EDIT_ABOVE)
+        html = v1.read_text(encoding="utf-8").replace(end, layout).replace('{"screen": "done", "lookTarget": "restart"', '{"screen": "done", "look": "All set"')
+        on_desktop = html.replace('"primarySurface": "mobile"', '"primarySurface": "desktop"')
+        # Sofia taps restart, which only the shared screen has.
+        self.assertIn("sofia step 3: no element 'restart' on done", checks.walk_problems(on_desktop))
+        self.assertEqual([], checks.walk_problems(html))
+        fixed = on_desktop.replace('{"screen": "done", "tapTarget": "restart"', '{"screen": "done", "tapTarget": "home"')
+        self.assertEqual([], checks.walk_problems(fixed))
+        v1.write_text(on_desktop, encoding="utf-8")
+        self.assertIn("D21", self.failed())
 
     def test_a_walk_that_does_not_fit_the_screens_fails(self) -> None:
         v1 = self.d / "prototype" / "v1.html"

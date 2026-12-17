@@ -57,7 +57,7 @@ Teams follow `dry-run-air.md`. The first facilitator runs the app and the room; 
 **01:45 Live dry run, part 2 (60 min)**
 The second facilitator takes over the app and the room; the first takes their role card.
 - **Working Backwards, the PR/FAQ (20 min).** Read the press release aloud. Debrief: does the Today statement name an outcome, not a feature? Does the North Star name a capability, not a product? Seven paragraphs, 500 to 700 words? GREEN, AMBER, or RED, and what is the prototype slice?
-- **Prototype (20 min).** Click Flow, Mobile, and Desktop. Say only "looks good" at the click-through. Debrief: what did the persona critique find that you missed? Did you watch the persona who got stuck in the Personas view before choosing fixes?
+- **Prototype (20 min).** Click Flow, then each surface's tab. Say only "looks good" at the click-through. Debrief: what did the persona critique find that you missed? Did you watch the persona who got stuck in the Personas view before choosing fixes?
 - **Validate and Handoff (20 min).** Run the pre-mortem, then decide "commit, test first" with the condition from the dry run. Debrief: could an engineer who wasn't here start from the brief?
 
 **02:45 Readouts and the reveal (20 min)**
@@ -135,7 +135,7 @@ When you only have two hours, teams run the phases where the room matters most, 
 - Does the Today statement name an outcome? Does the North Star name a capability, not a product? What was the readiness verdict?
 
 **01:20 Main room: Prototype to Handoff, demonstrated (15 min).** Share your demo run, made with the same team answers the breakouts used, so trainees see where their own run would go:
-- `prototype/index.html` in a browser, on the Flow view, then Mobile and Desktop. Go to "You're rebooked" and tick "Show test moment": this is where trust is won or lost;
+- `prototype/index.html` in a browser, on the Flow view, then the App and Website views. Go to "You're rebooked" and tick "Show test moment": this is where trust is won or lost;
 - `prototype/persona-critique.md`: what the personas trusted, what would still make them call, and whether that changed the riskiest assumption;
 - `prototype/versions.md`: each version's change tied to a finding or a team decision, with unconfirmed claims marked Needs evidence;
 - `validate/decision.md`: the decision, with its conditions, each with an owner and a follow-up;

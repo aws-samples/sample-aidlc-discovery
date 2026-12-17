@@ -395,9 +395,12 @@ adoption and success table（導入と成功の表）は、3.0.0 までの版の
 | clickable prototype | 操作できるプロトタイプ | 画面をタップやクリックで移動できる試作品。「prototype」だけのときは「プロトタイプ」 |
 | screen plan | 画面構成案 | |
 | test moment | test moment | 英語のまま。初出で（前提を検証する場面）。日本語のプロトタイプでは、トグル「Show test moment」はシェルの文言として訳される |
-| Flow board / Flow, Mobile, Desktop views | Flow ボード / Flow、Mobile、Desktop ビュー | タブ名などシェルの文言は、プロジェクト言語が英語以外のとき、プロトタイプの設定 `strings` でその言語に訳される。訳はエージェントが決めるので、文書ではこの表記で呼ぶ |
-| frame template | 枠テンプレート | Mobile と Desktop のビューの、端末の枠と画面の CSS。チームのデザインから作るか、プリセットを使う |
-| preset | プリセット | シェルに入っている Mobile と Desktop の枠テンプレート。チームのデザインがないときに使う |
+| surface | タッチポイント | 初出で（顧客接点。顧客がプロダクトを使う手段）。スマホのアプリ、PC のウェブサイト、空港のキオスクなど。顧客はそれを device（端末）で使う。端末によって見た目が違えば別のタッチポイントにする。メールや電話窓口のように専用の画面がないものは、プロトタイプでどのような画面として表すかを決める。キックオフページの表の見出し「Where customers use it (and on which device)」は「顧客が使う手段（と端末）」と訳し、訳語は使わない |
+| primary surface | 主なタッチポイント | Flow ボードで使うタッチポイント |
+| device | 端末 | 顧客がタッチポイントを使う機器（スマートフォン、ノート PC など）。ペルソナの「Devices」の欄 |
+| Flow board / Flow view, surface views | Flow ボード / Flow ビュー、タッチポイントのビュー | タッチポイントのタブ名は、設定 `surfaces` の `label` をプロジェクト言語で書く。ほかのタブ名などシェルの文言は、プロジェクト言語が英語以外のとき、プロトタイプの設定 `strings` でその言語に訳される。訳はエージェントが決めるので、文書ではこの表記で呼ぶ |
+| frame template | 枠テンプレート | タッチポイントごとの、端末の枠と画面の CSS。チームのデザインから作るか、プリセットを使う |
+| preset | プリセット | シェルに入っている Mobile（スマホ）と Desktop（ブラウザー）の枠テンプレート。チームのデザインがないときに、その端末のタッチポイントに使う |
 | How it looks（キックオフページ） | 見た目 | プロダクトの見た目の手がかり（スクリーンショット、スタイルガイド、リンク）を書く欄 |
 | Personas view / replay | Personas ビュー / 再生 | 各ペルソナがプロトタイプをどう進んだかを、1 ステップずつ再生する。タブ名やボタンの文言は、Flow board と同じく `strings` で訳される。シェルが出す Replay check のメッセージは英語のまま |
 | click-through | 試用 | チームがプロトタイプを一通り操作して確かめること。動詞は「一通り操作してみる」。例: 「At your click-through, say only "Looks good."」は「試用では『よさそうです』とだけ言う」 |
