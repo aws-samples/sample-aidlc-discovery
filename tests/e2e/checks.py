@@ -173,8 +173,10 @@ class _Screens(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         a = dict(attrs)
-        if tag == "template" and "data-screen" in a:
-            self.screen, self.stack = a.get("id") or "", []
+        if tag == "template" and ("data-screen" in a or ("data-for" in a and "data-surface" in a)):
+            # A surface's own layout of a screen is kept as "screen@surface".
+            key = a.get("id") or "" if "data-screen" in a else f'{a.get("data-for") or ""}@{a.get("data-surface") or ""}'
+            self.screen, self.stack = key, []
             self.screens[self.screen] = []
         elif self.screen is not None and tag not in VOID:
             # As the browser does: an <li>, <td>, or <option> left open ends where the next one starts.
@@ -228,18 +230,23 @@ def walk_problems(html: str) -> list[str]:
         return ["the persona-walkthroughs block is missing or not a JSON list"]
     parser = _Screens()
     parser.feed(html)
-    screens = parser.screens
+    layouts = parser.screens
+    screens = {k: v for k, v in layouts.items() if "@" not in k}
+    surface = surface_settings(html)[1]
+
+    def elements(screen: str) -> list:
+        return layouts.get(f"{screen}@{surface}", screens.get(screen, []))
 
     def find(screen: str, text: str) -> bool:
-        want, elements = _norm(text), screens.get(screen, [])
-        return any(want in e[0] for e in elements)
+        want = _norm(text)
+        return any(want in e[0] for e in elements(screen))
 
     def targets(screen: str, target: str) -> list:
-        return [e for e in screens.get(screen, []) if e[2] == target]
+        return [e for e in elements(screen) if e[2] == target]
 
     problems = []
-    for screen, elements in screens.items():
-        ids = [e[2] for e in elements if e[2]]
+    for screen, found in layouts.items():
+        ids = [e[2] for e in found if e[2]]
         for target in sorted({t for t in ids if ids.count(t) > 1}):
             problems.append(f"the data-target {target!r} is on {ids.count(target)} elements of {screen}")
     for w in walks:
@@ -348,8 +355,17 @@ def unsafe_problems(html: str) -> list[str]:
     return list(dict.fromkeys(problems))
 
 
-FRAMES = ("mobile", "desktop")
 FRAME_CLICKS = ("data-go", "data-inc", "data-dec")
+SURFACE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+
+def surface_settings(html: str) -> tuple[list[str], str]:
+    """A version's surfaces from its settings: their ids, and the primary surface."""
+    found, listed = setting(html, "surfaces")
+    ids = [str(x.get("id")) for x in listed if isinstance(x, dict) and x.get("id")] if found and isinstance(listed, list) else []
+    primary = setting(html, "primarySurface")[1]
+    primary = primary if primary in ids else (ids[0] if ids else "")
+    return ids, primary
 
 
 class _Frames(HTMLParser):
@@ -373,8 +389,8 @@ class _Frames(HTMLParser):
                 self.frame = {"id": a.get("data-frame") or "", "width": a.get("data-width"), "height": a.get("data-height"),
                               "slots": 0, "clicks": [], "css": [], "media": []}
                 self.frames.append(self.frame)
-            elif "data-screen" in a or "data-desktop" in a:
-                self.screen = a.get("id") or a.get("data-desktop") or ""
+            elif "data-screen" in a or "data-for" in a:
+                self.screen = a.get("id") or a.get("data-for") or ""
             return
         if self.screen is not None:
             if tag == "style":
@@ -407,14 +423,30 @@ def frame_problems(html: str) -> list[str]:
     """What is wrong with a version's frame templates, which the shell draws each screen in."""
     if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
         return ["no single edit region"]
+    region = html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)]
     parser = _Frames()
-    parser.feed(html[html.index(EDIT_BELOW) + len(EDIT_BELOW): html.index(EDIT_ABOVE)])
+    parser.feed(region)
     problems, ids = [], [f["id"] for f in parser.frames]
-    problems += [f"no {fid} frame template" for fid in FRAMES if fid not in ids]
-    problems += [f"{fid} has more than one frame template" for fid in FRAMES if ids.count(fid) > 1]
-    problems += [f"a frame template the shell does not use: {fid!r}" for fid in dict.fromkeys(ids) if fid not in FRAMES]
+    surfaces = surface_settings(html)[0]
+    if not surfaces:
+        return problems + ["the settings list no surfaces"]
+    problems += [f"the surface id {sid!r} is not lowercase letters, digits, and hyphens" for sid in surfaces if not SURFACE_ID.fullmatch(sid)]
+    problems += [f"the surface id {sid!r} is a view's name" for sid in surfaces if sid in ("flow", "replay")]
+    problems += [f"the surface {sid!r} is listed twice" for sid in dict.fromkeys(surfaces) if surfaces.count(sid) > 1]
+    if setting(html, "primarySurface")[1] not in surfaces:
+        problems.append("primarySurface is not one of the surfaces")
+    problems += [f"no {fid} frame template" for fid in dict.fromkeys(surfaces) if fid not in ids]
+    problems += [f"{fid} has more than one frame template" for fid in dict.fromkeys(surfaces) if ids.count(fid) > 1]
+    problems += [f"a frame template the shell does not use: {fid!r}" for fid in dict.fromkeys(ids) if fid not in surfaces]
+    markup = re.sub(r"<!--.*?-->", "", region, flags=re.S)
+    screen_ids = set(re.findall(r'<template\b[^>]*\bdata-screen\b[^>]*\bid="([^"]*)"', markup)
+                     + re.findall(r'<template\b[^>]*\bid="([^"]*)"[^>]*\bdata-screen\b', markup))
+    pairs = re.findall(r'<template\b(?=[^>]*\bdata-for="([^"]*)")(?=[^>]*\bdata-surface="([^"]*)")[^>]*>', markup)
+    problems += [f"a layout for the screen {sid!r}, which does not exist" for sid in dict.fromkeys(x for x, _ in pairs) if sid not in screen_ids]
+    problems += [f"a layout for the surface {fid!r}, which is not listed" for fid in dict.fromkeys(y for _, y in pairs) if fid not in surfaces]
+    problems += [f"two layouts of {sid!r} for {fid}" for sid, fid in dict.fromkeys(pairs) if pairs.count((sid, fid)) > 1]
     for f in parser.frames:
-        if f["id"] not in FRAMES:
+        if f["id"] not in surfaces:
             continue
         for side in ("width", "height"):
             if not re.fullmatch(r"[1-9]\d*", (f[side] or "").strip()):
@@ -466,25 +498,28 @@ def design_read(project_md: str) -> str:
     return cell if re.search(r"\bread\b", cell, re.I) and not cell.lower().startswith("none") else ""
 
 
-def _frames_shape(html: str) -> str:
-    """A version's frame templates without what a preset may change: the theme block, the text, and the address."""
+def _frame_shapes(html: str) -> list[str]:
+    """A version's frame templates, each without what a preset may change: its surface id, theme block, text, and address."""
     if html.count(EDIT_BELOW) != 1 or html.count(EDIT_ABOVE) != 1:
-        return ""
+        return []
     region = html[html.index(EDIT_BELOW): html.index(EDIT_ABOVE)]
     m = re.search(r'<div id="frames"[^>]*>(.*?)<div id="screens"', region, re.S)
-    shape = re.sub(r"<!--.*?-->", "", m.group(1) if m else "", flags=re.S)
-    shape = re.sub(r"<style data-theme>.*?</style>", "", shape, flags=re.S)
-    parts = re.split(r"(<style[^>]*>.*?</style>)", shape, flags=re.S)  # keep the CSS, drop the text between tags
-    shape = "".join(x if x.startswith("<style") else re.sub(r">[^<]*<", "><", x) for x in parts)
-    return re.sub(r"\s+", " ", re.sub(r'data-url="[^"]*"', "data-url", shape)).strip()
+    shapes = []
+    for tpl in re.findall(r"<template\b[^>]*\bdata-frame=.*?</template>", re.sub(r"<!--.*?-->", "", m.group(1) if m else "", flags=re.S), re.S):
+        shape = re.sub(r"<style data-theme>.*?</style>", "", re.sub(r'data-frame="[^"]*"', "data-frame", tpl), flags=re.S)
+        parts = re.split(r"(<style[^>]*>.*?</style>)", shape, flags=re.S)  # keep the CSS, drop the text between tags
+        shape = "".join(x if x.startswith("<style") else re.sub(r">[^<]*<", "><", x) for x in parts)
+        shapes.append(re.sub(r"\s+", " ", re.sub(r'data-url="[^"]*"', "data-url", shape)).strip())
+    return shapes
 
 
 def look_problems(d: Path, versions: list[Path]) -> list[str]:
     """When PROJECT.md records a design that was read: versions still on the presets, and a notes.md with no Look."""
     if not design_read(read(d / "PROJECT.md")):
         return []
-    presets = _frames_shape(shell_html())
-    problems = [f"{p.name}: the frame templates are still the presets" for p in versions if _frames_shape(read(p)) == presets]
+    presets = set(_frame_shapes(shell_html()))
+    problems = [f"{p.name}: the frame templates are still the presets" for p in versions
+                if (shapes := _frame_shapes(read(p))) and all(x in presets for x in shapes)]
     look = section(read(d / "prototype" / "notes.md"), "Look").strip()
     if not look or look.lower().startswith("preset"):
         problems.append("notes.md has no Look section saying what was taken from the design")
@@ -577,7 +612,7 @@ def check_workshop(workspace: Path, project: str) -> list[Check]:
     checks.append(Check("D23", "Prototype versions load nothing from the web and run no script of their own",
                         bool(versions) and not unsafe, "; ".join(unsafe[:3])))
     bad_frames = [f"{p.name}: {x}" for p in versions for x in frame_problems(read(p))]
-    checks.append(Check("D24", "Prototype versions have a Mobile and a Desktop frame template the shell can draw",
+    checks.append(Check("D24", "Prototype versions have a frame template the shell can draw for each surface",
                         bool(versions) and not bad_frames, "; ".join(bad_frames[:3])))
     unlooked = look_problems(d, versions)
     checks.append(Check("D25", "Prototype versions take their look from the team's design when one was read",

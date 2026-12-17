@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like the team's real product: a user flow of several screens, shown on a phone and in a desktop browser, that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
+Turn the PRD, the PR/FAQ, and the riskiest assumption into a prototype that looks and behaves like the team's real product: a user flow of several screens, shown on each surface the product reaches its customers through (the app on a phone, the website in a desktop browser, a kiosk), that people can click through. It is still one self-contained `index.html` file, so anyone can open it in a browser and share it, with no build and no server.
 
 ## Start from the shell
 
@@ -10,12 +10,11 @@ Every version starts as a copy of `prototype-shell.md`. The shell is the prototy
 
 ## What the file contains
 
-The file opens on a top bar with the product name and up to four views:
+The file opens on a top bar with the product name and its views:
 
-1. **Flow.** A design board: every screen of the core flow side by side in phone frames, in order, each with a step number, a short title, and an arrow to the next. This is the view people look at first and screenshot for the readout.
-2. **Mobile.** One phone frame in the center with the live, clickable prototype. Tapping moves between screens exactly as the flow describes.
-3. **Desktop.** The same product in a browser window frame (address bar, tabs), with a layout designed for a wide screen, not a stretched phone.
-4. **Personas.** Shown once the persona critique has walked the version: pick a persona and replay their walk, step by step or with Play, on the real screens. Each step marks what they tap and says where it leads, or that nothing happens, with what they think and their mood. The shell provides it; the critique fills in the `persona-walkthroughs` block.
+1. **Flow.** A design board: every screen of the core flow side by side in the primary surface's frames, in order, each with a step number, a short title, and an arrow to the next. This is the view people look at first and screenshot for the readout.
+2. **One view per surface,** named by its `label` in the settings, such as App and Website. Each shows the surface's frame with the live, clickable prototype, beside the screen list. Clicking moves between screens exactly as the flow describes, the same flow on every surface.
+3. **Personas.** Shown once the persona critique has walked the version: pick a persona and replay their walk, step by step or with Play, on the real screens of the primary surface. Each step marks what they tap and says where it leads, or that nothing happens, with what they think and their mood. The shell provides it; the critique fills in the `persona-walkthroughs` block.
 
 A **Show test moment** toggle highlights the screen and element where the riskiest assumption is tested, with a one-line note on what the team wants to learn there.
 
@@ -24,14 +23,14 @@ A **Show test moment** toggle highlights the screen and element where the riskie
 - **One screen per step of the core flow,** usually 4 to 8: entry point, the main task in its steps, confirmation, and the main unhappy path (an error, a late or missing state). Every P0 requirement appears on at least one screen.
 - **Real states.** Empty, loading, success, and one failure state for the step the riskiest assumption depends on.
 - **Navigation that works.** Buttons, tabs, and back links move between screens with hash routes (`#/screen-id`), and small state survives navigation, for example a changed quantity or a chosen slot.
-- **Views in the address.** Opening the file with `#/flow`, `#/mobile`, or `#/desktop` shows that view, so `compare.html` can show each version on its Flow view.
+- **Views in the address.** Opening the file with `#/flow` or `#/` and a surface's id, such as `#/app`, shows that view, so `compare.html` can show each version on its Flow view.
 - **Realistic content** from the personas and the signals: real-looking product names, prices, times, and the persona's name. Never placeholder text.
 
-## The look: two frame templates
+## Surfaces and their frame templates
 
-The look of the screens lives in two **frame templates** in the edit region: `<template data-frame="mobile">`, the phone, and `<template data-frame="desktop">`, the browser window. Each holds the frame, the CSS every screen uses in that view, and one element with `data-screen-slot`, where the shell puts each screen. The shell draws each frame in a shadow root of its own: its CSS applies only inside the frame, it never changes the shell's top bar or tabs, and the shell's CSS never reaches it. Every view uses them: the Flow board and the persona replay show the Mobile frame, the Mobile and Desktop views their own.
+The settings list the **surfaces** from the screen plan: each with an `id` (lowercase letters, digits, and hyphens, such as `app` or `web`) and a `label`, its tab's name in the project language. `primarySurface` is the one the Flow board shows and every persona walks; set both in v1, and keep them in later versions. The look of the screens lives in one **frame template** per surface in the edit region: `<template data-frame="app">`, with the surface's id. Each holds the frame, the CSS every screen uses in that view, and one element with `data-screen-slot`, where the shell puts each screen. The shell draws each frame in a shadow root of its own: its CSS applies only inside the frame, it never changes the shell's top bar or tabs, and the shell's CSS never reaches it. Every view uses them: the Flow board shows the primary surface's frame, each surface's view its own, and the persona replay the primary surface's.
 
-When the team gave a design, or the current-product map shows the product's look, write both frame templates from it with `frame-template.md`, even for a phone or a desktop browser, so the prototype looks like the team's product. Otherwise, keep the **Mobile and Desktop presets** the shell comes with. With a preset:
+When the team gave a design, or the current-product map shows the product's look, write every frame template from it with `frame-template.md`, even for a phone or a desktop browser, so the prototype looks like the team's product. Otherwise, use the **Mobile and Desktop presets** the shell comes with, a phone and a desktop browser: set each one's `data-frame` to the id of the surface it draws, and remove a preset no surface uses. A surface on another device, such as a kiosk or a car's screen, gets a frame template written with `frame-template.md`, in the presets' neutral look. With a preset:
 
 - **Change only these:** its `<style data-theme>` block, to adjust the colors and fonts, for example `:host { --accent: #1f5fa8; }`; the time in the phone's status bar; the product name in the browser's site header; and the address in `data-url`. Leave the rest of the preset as it is.
 - **Use its building blocks:** `s-title`, `s-sub`, `card`, `row`, `pill ok|warn|bad`, `btn`, `btn secondary`, `stepper`, `muted`, `small`.
@@ -64,9 +63,9 @@ Every frame template, a preset or not:
 - Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
 - Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in the settings' `state`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
-- A screen that needs a different wide layout gets a second `<template data-desktop="same-id">`.
+- A screen shows on every surface. A surface that needs its own layout of a screen, such as columns in a desktop browser, gets `<template data-surface="web" data-for="same-id">`.
 - **The settings** are JSON, with double-quoted keys and strings and no comments: the comment above the block says what each key holds. Set `lang` to the project language as a language tag, such as `en` or `ja`. A block that is not valid JSON shows a line naming it instead of the prototype.
-- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, Mobile, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into the settings' `strings`, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
+- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into the settings' `strings`, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
 
 ## Flow
 
@@ -80,7 +79,8 @@ Every frame template, a preset or not:
 | Check | Must |
 |-------|:----:|
 | One self-contained file: no remote URL, and no script, `on...=` attribute, or `javascript:` URL in the edit region; the settings and the walkthroughs are valid JSON | Yes |
-| Flow, Mobile, and Desktop views all work, and open from `#/flow`, `#/mobile`, `#/desktop` | Yes |
+| The Flow view and every surface's view work, and open from `#/flow` and `#/` with each surface's id | Yes |
+| Every surface has a frame template | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |
 | Every clickable element has a `data-target` no other element on its screen has | Yes |
@@ -88,6 +88,6 @@ Every frame template, a preset or not:
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
 | The look follows the team's design or its current product, and the team confirmed it, when there is one | Yes |
-| Both frame templates have their size and one `data-screen-slot`, no clicks, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
-| Text contrast of at least 4.5:1 and visible focus, in both views | Yes |
+| Every frame template has its size and one `data-screen-slot`, no clicks, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
+| Text contrast of at least 4.5:1 and visible focus, on every surface | Yes |
 | A preset's own rules (one accent color, 44-pixel tap targets) | With a preset |

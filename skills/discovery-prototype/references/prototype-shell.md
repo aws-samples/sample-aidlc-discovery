@@ -1,13 +1,13 @@
 # Prototype shell
 
-Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the settings, the persona walkthroughs, the two frame templates, and the screen templates. Everything else stays exactly as it is, the shell's script to the character: the page's Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy the shell again. The shell provides the Flow, Mobile, Desktop, and Personas views, the screen list, routing, steppers, the test moment toggle, and the persona replay. The frame templates come with the Mobile and Desktop presets: keep them when the team gave no design, or write them from the team's design with `frame-template.md`.
+Every prototype version starts as an exact copy of the HTML below. Copy the whole code block into `prototype/v[N].html`, then change only the region between the `EDIT BELOW` and `EDIT ABOVE` markers near the end of the file: the settings, the persona walkthroughs, one frame template per surface, and the screen templates. Everything else stays exactly as it is, the shell's script to the character: the page's Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy the shell again. The shell provides the Flow view, one view per surface, the Personas view, the screen list, routing, steppers, the test moment toggle, and the persona replay. The frame templates come with the Mobile and Desktop presets: use them for a phone and a desktop browser when the team gave no design, or write each surface's frame template from the team's design with `frame-template.md`.
 
 ````html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-t7qdyVmpVClQMt9xj6qvInupzCnbbcEfyyRxBTigNRo='; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-L9AHPaWYjR0b4ab232J2NkUGIpPHVKXgQ5irxGHvRyw='; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
@@ -16,10 +16,10 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     1. the settings, as JSON, in the block with id "prototype-settings",
     2. the walkthroughs, as JSON, in the block with id "persona-walkthroughs"
        (empty in a new version; the persona critique fills it in),
-    3. the two frame templates inside the element with id "frames", and
+    3. one frame template per surface inside the element with id "frames", and
     4. the screen templates inside the element with id "screens".
-  Keep everything else as it is. The shell provides the Flow, Mobile, Desktop, and
-  Personas views, the screen list, navigation, steppers, the test moment toggle,
+  Keep everything else as it is. The shell provides the Flow view, one view per
+  surface, the Personas view, the screen list, navigation, steppers, the test moment toggle,
   and the persona replay.
   One self-contained file: no external requests. The Content-Security-Policy above makes
   the browser block every request to another server, and every iframe, object, and embed,
@@ -77,7 +77,19 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   .tm-on .tm-note { display: block; }
 
   /* Persona replay */
-  .rp-stage { display: flex; justify-content: center; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+  /* The personas, the frame, and the panel side by side; in a narrower window the personas go
+     above in one row, with the panel on the left of the frame; the personas and the frame each
+     scroll sideways on their own, so the panel stays in view */
+  .rp-stage { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; grid-template-areas: "people frame side";
+    gap: 32px; align-items: start; }
+  .rp-stage .rp-people { grid-area: people; } .rp-stage .rp-side { grid-area: side; }
+  #rp-frame { grid-area: frame; display: flex; justify-content: safe center; min-width: 0; }
+  @media (max-width: 1100px) {
+    .rp-stage { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "people people" "side frame"; gap: 24px; }
+    .rp-stage .rp-people { flex-direction: row; width: auto; min-width: 0; overflow-x: auto; padding: 2px 2px 8px; }
+    .rp-stage .rp-person { flex: 0 0 220px; }
+    #rp-frame { overflow-x: auto; padding-bottom: 24px; }  /* room for the frame's shadow */
+  }
   .rp-ok { --rp: #2e7d4f; } .rp-warn { --rp: #965a00; } .rp-bad { --rp: #c0392b; }  /* fixed, so moods read the same in every look */
   .rp-people { display: flex; flex-direction: column; gap: 8px; width: 220px; }
   .rp-person { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px;
@@ -110,7 +122,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <header class="topbar">
   <h1 id="product"></h1><span class="meta" id="meta"></span>
   <nav class="tabs" aria-label="Views">
-    <a href="#/flow" data-view="flow">Flow</a><a href="#/mobile" data-view="mobile">Mobile</a><a href="#/desktop" data-view="desktop">Desktop</a><a href="#/replay" data-view="replay" id="tab-replay" hidden>Personas</a>
+    <a href="#/flow" data-view="flow">Flow</a><a href="#/replay" data-view="replay" id="tab-replay" hidden>Personas</a>
   </nav>
   <label class="toggle"><input type="checkbox" id="tm"> <span id="tm-label">Show test moment</span></label>
 </header>
@@ -144,6 +156,10 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     tagline:     one line from the PR/FAQ, shown above the Flow board
     testMoment:  what the team wants to learn on the highlighted screen
     state:       the steppers' starting values, by the key in data-inc, data-dec, and data-bind
+    surfaces:    the surfaces, one view each, in the order of their tabs: an id (lowercase letters,
+                 digits, and hyphens; not flow or replay) and a label, its tab's name in the
+                 project language; each id has a frame template below
+    primarySurface: the surface the Flow board shows and every persona walks
     lang:        the project language, as a language tag, such as "en" or "ja"
     strings:     in a project language other than English, the shell's labels: every key of
                  const STRINGS in the script below, translated; keep each {placeholder}
@@ -155,6 +171,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   "tagline": "One line from the PR/FAQ: who it is for and what it does.",
   "testMoment": "What the team wants to learn on the highlighted screen.",
   "state": { "qty": 2 },
+  "surfaces": [{ "id": "mobile", "label": "Mobile" }, { "id": "desktop", "label": "Desktop" }],
+  "primarySurface": "mobile",
   "lang": "en",
   "strings": {}
 }
@@ -172,13 +190,14 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   look: text on the screen they read or look for; lookTarget instead: the data-target of an
   element they look at, such as an icon with no text. mood: ok, hesitate, stuck, or gave-up.
   finding: the number of the finding in the critique's table. The Personas view replays every
-  step on the real screen, shows where each tap leads, and flags a step that does not fit.
+  step on the real screen of the primary surface, shows where each tap leads, and flags a step
+  that does not fit.
 -->
 <script type="application/json" id="persona-walkthroughs">
 []
 </script>
 <!--
-  Frame templates: one <template data-frame="mobile"> and one <template data-frame="desktop">,
+  Frame templates: one <template data-frame="[surface id]"> per surface in the settings,
   each with data-width and data-height, the frame's full size in pixels. Each holds its own
   <style> (CSS variables on :host, never :root; no html or body rules; no @media on the window's width), the frame
   (the phone, the browser window), and one element with data-screen-slot, where the shell puts
@@ -186,9 +205,11 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   never changes the shell. An element with data-url="app.example.com" shows that address with
   the screen id after it. No scripts, and no data-go, data-inc, or data-dec: clicks go in the
   screens. Never style the class test-moment: the shell highlights it.
-  These are the Mobile and Desktop presets. With no design from the team, keep them, and change
-  only their <style data-theme> blocks, the time in the status bar, the product name in the site
-  header, and the data-url address. With a design, write both from it (frame-template.md).
+  These are the Mobile and Desktop presets, a phone and a desktop browser. With no design from
+  the team, use them for such surfaces: set data-frame to the surface's id, and change only their
+  <style data-theme> blocks, the time in the status bar, the product name in the site header, and
+  the data-url address. Remove a preset no surface uses. With a design, or for another device,
+  write the surface's frame template with frame-template.md.
 -->
 <div id="frames" hidden>
   <template data-frame="mobile" data-width="300" data-height="620">
@@ -267,7 +288,9 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <!--
   Screens: one <template data-screen> per step of the flow, in order, 4 to 8 of them.
   Attributes: id, data-title, data-caption, and data-test-moment on the screen that tests
-  the riskiest assumption. Optional desktop layout: a second <template data-desktop="id">.
+  the riskiest assumption. Every surface shows these screens. A surface that needs its own layout
+  of a screen gets <template data-surface="[surface id]" data-for="[screen id]">: it replaces
+  the screen in that surface's view.
   Navigate with data-go="screen-id". Give every element with data-go, data-inc, or data-dec a
   data-target, a short id that no other element on its screen has, such as data-target="continue":
   the persona replay finds a tap by it, also on a button with no text or with the same text as
@@ -311,10 +334,16 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   const state = Object.assign({}, P.state || {});
   const screens = $$("#screens template[data-screen]").map((t) => ({
     id: t.id, title: t.dataset.title || t.id, caption: t.dataset.caption || "", test: t.hasAttribute("data-test-moment"), tpl: t,
-    desktop: document.querySelector(`#screens template[data-desktop="${t.id}"]`)
+    layouts: Object.fromEntries($$("#screens template[data-for][data-surface]").filter((x) => x.dataset.for === t.id).map((x) => [x.dataset.surface, x]))
   }));
   const byId = Object.fromEntries(screens.map((s) => [s.id, s]));
-  const FRAMES = { mobile: $('#frames template[data-frame="mobile"]'), desktop: $('#frames template[data-frame="desktop"]') };
+  const FRAMES = Object.fromEntries($$("#frames template[data-frame]").map((x) => [x.dataset.frame, x]));
+  // The surfaces, one view each; without the setting, one per frame template.
+  const surfaces = (Array.isArray(P.surfaces) && P.surfaces.length ? P.surfaces : Object.keys(FRAMES).map((id) => ({ id })))
+    .filter((x) => x && x.id && !["flow", "replay"].includes(x.id)).map((x) => ({ id: String(x.id), label: String(x.label || x.id) }));
+  const isSurface = (id) => surfaces.some((x) => x.id === id);
+  const primary = isSurface(P.primarySurface) ? P.primarySurface : surfaces[0] ? surfaces[0].id : "mobile";
+  const labelOf = (id) => (surfaces.find((x) => x.id === id) || { label: id }).label;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const bind = (root) => root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = state[b.dataset.bind]));
 
@@ -325,8 +354,6 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     "meta": "{version} · prototype on fictional data",
     "views": "Views",
     "flowTab": "Flow",
-    "mobileTab": "Mobile",
-    "desktopTab": "Desktop",
     "personasTab": "Personas",
     "showTestMoment": "Show test moment",
     "flowScreens": "{n} screens",
@@ -371,8 +398,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   $("#meta").textContent = t("meta", { version: P.version });
   $(".tabs").setAttribute("aria-label", t("views"));
   $('.tabs a[data-view="flow"]').textContent = t("flowTab");
-  $('.tabs a[data-view="mobile"]').textContent = t("mobileTab");
-  $('.tabs a[data-view="desktop"]').textContent = t("desktopTab");
+  $("#tab-replay").before(...surfaces.map((x) => { const a = el("a", "", x.label); a.href = `#/${x.id}`; a.dataset.view = x.id; return a; }));
   $("#tab-replay").textContent = t("personasTab");
   $("#tm-label").textContent = t("showTestMoment");
   $("#steps-title").textContent = t("screenList");
@@ -404,8 +430,8 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     }
     @keyframes vp-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @keyframes rp-tap { 0%, 100% { transform: scale(.7); opacity: 1; } 60% { transform: scale(1.35); opacity: .25; } }`;
-  const size = (fid) => ({ w: Number(FRAMES[fid] && FRAMES[fid].dataset.width) || (fid === "desktop" ? 1100 : 300),
-    h: Number(FRAMES[fid] && FRAMES[fid].dataset.height) || (fid === "desktop" ? 700 : 620) });
+  const size = (fid) => ({ w: Number(FRAMES[fid] && FRAMES[fid].dataset.width) || 300, h: Number(FRAMES[fid] && FRAMES[fid].dataset.height) || 620 });
+  const layout = (s, fid) => s.layouts[fid] || s.tpl;  // a surface's own layout of a screen, else the shared one
   function scaleHost(host) {
     const { w, h } = size(host.dataset.frame), s = Math.max(0.1, Math.min(1, host.fit ? host.fit(w, h) : 1));
     host.style.width = Math.round(w * s) + "px"; host.style.height = Math.round(h * s) + "px";
@@ -417,8 +443,10 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   const room = (box, below) => window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - below;
   // Fit the window's height, never below half size, so the text stays readable and the page scrolls instead.
   const fitHeight = (box, below) => (w, h) => Math.max(0.5, Math.min(1, room(box, below) / h));
+  // Fit the box's width and the window's height below its top, never below half size: the page scrolls instead.
+  const fitBox = (box) => (w, h) => Math.max(0.5, Math.min(1, box.clientWidth / w, room(box, 24) / h));
   function mount(fid, s, opts) {
-    const { w, h } = size(fid), tpl = FRAMES[fid], screen = fid === "desktop" ? s.desktop || s.tpl : s.tpl;
+    const { w, h } = size(fid), tpl = FRAMES[fid], screen = layout(s, fid);
     const host = el("div", "vhost " + (opts.ring || "")), root = host.attachShadow({ mode: "open" }), box = el("div", "vp-scale");
     box.style.width = w + "px"; box.style.height = h + "px";
     if (tpl) box.append(tpl.content.cloneNode(true));
@@ -441,7 +469,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 
   const flow = $("#flow");
   screens.forEach((s, i) => {
-    const step = el("div", "step"), cap = el("div", "caption"), host = mount("mobile", s, { fit: fitHeight(flow, 96) });
+    const step = el("div", "step"), cap = el("div", "caption"), host = mount(primary, s, { fit: fitHeight(flow, 96) });
     host.caption = cap; cap.style.width = host.style.width;
     cap.append(el("b", "", `${i + 1}. ${s.title}`), el("span", "", s.caption));
     step.append(host, cap); flow.append(step);
@@ -483,7 +511,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   // An element's name in the replay: its aria-label or its text, else its data-target.
   const nameOf = (e) => (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim() || e.dataset.target;
   const targets = (root, id) => [...root.querySelectorAll(`[data-target="${CSS.escape(String(id))}"]`)];
-  const nameIn = (screen, id) => { const e = byId[screen] && targets(byId[screen].tpl.content, id)[0]; return e ? nameOf(e) : id; };
+  const nameIn = (screen, id, fid) => { const e = byId[screen] && targets(layout(byId[screen], fid).content, id)[0]; return e ? nameOf(e) : id; };
   function tapResult(e) {
     const go = e.closest("[data-go]");
     if (go && byId[go.dataset.go]) return { to: go.dataset.go, text: t("goesTo", { screen: title(go.dataset.go) }) };
@@ -510,7 +538,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
         el("span", "small", t("dayOne", { score: x.score != null ? x.score : "–" }) + " · " + (stops ? t("stuckCount", { n: stops }) : t("neverStuck"))));
       return b;
     }));
-    const host = mount("mobile", s, { ring, fit: fitHeight($("#rp-frame"), 24) });
+    const fid = primary, host = mount(fid, s, { ring, fit: fitBox($("#rp-frame")) });
     $("#rp-frame").replaceChildren(host);
     const root = host.shadowRoot, c = root.querySelector("[data-screen-slot]") || root, checks = [];
     const tapAll = st.tapTarget ? targets(c, st.tapTarget) : [], tap = tapAll[0] || null;
@@ -545,12 +573,12 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     if (checks.length) parts.push(el("div", "small rp-check", "Replay check: " + checks.join(" ")));
     $("#rp-bubble").className = "rp-bubble " + ring;
     $("#rp-bubble").replaceChildren(...parts);
-    $("#rp-who").replaceChildren(el("h3", "", w.name), el("p", "small muted", [w.role, w.context].filter(Boolean).join(" · ")));
+    $("#rp-who").replaceChildren(el("h3", "", w.name), el("p", "small muted", [w.role, w.context, labelOf(fid)].filter(Boolean).join(" · ")));
     $("#rp-steps").replaceChildren(...list.map((x, i) => {
       const li = el("li"), b = el("button", mood(x.mood)[1]);
       b.dataset.rpStep = i; if (i === rp.s) b.setAttribute("aria-current", "step");
-      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget) })
-        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
+      b.append(el("span", "rp-dot"), el("span", "", x.tapTarget ? t("stepTaps", { n: i + 1, screen: title(x.screen), label: nameIn(x.screen, x.tapTarget, fid) })
+        : x.lookTarget || x.look ? t("stepLooks", { n: i + 1, screen: title(x.screen), look: x.lookTarget ? nameIn(x.screen, x.lookTarget, fid) : x.look }) : t("stepStops", { n: i + 1, screen: title(x.screen) })));
       li.append(b); return li;
     }));
     $("#rp-prev").disabled = rp.s === 0; $("#rp-next").disabled = rp.s >= list.length - 1;
@@ -581,7 +609,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     } else stopPlay();
     const s = byId[id] || byId[current.id] || screens[0];
     current = { view, id: s.id };
-    const section = view === "mobile" || view === "desktop" ? "device" : view;
+    const section = isSurface(view) ? "device" : view;
     $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + section));
     $$(".tabs a").forEach((a) => a.setAttribute("aria-current", a.dataset.view === view ? "page" : "false"));
     if (section === "device") drawDevice(view, s);
@@ -591,7 +619,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   }
   function fromAddress() {
     const parts = (location.hash || "").split("/");
-    const view = ["flow", "mobile", "desktop", "replay"].includes(parts[1]) ? parts[1] : "flow";
+    const view = parts[1] === "replay" || isSurface(parts[1]) ? parts[1] : "flow";
     return { view, id: view === "replay" ? parts.slice(2).join("/") : parts[2] };
   }
   document.addEventListener("click", (e) => {

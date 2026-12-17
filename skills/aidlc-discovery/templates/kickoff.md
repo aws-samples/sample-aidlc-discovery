@@ -12,7 +12,7 @@
 >
 > Example (a meal-kit delivery service): "Company: a meal-kit delivery service in three cities, about 40,000 active customers." "Product: the ordering app and website, where customers pick weekly recipes, skip weeks, and manage their subscription." "How it looks: screenshots of the app in `discovery/design/`, and our design system at design.example.com."
 >
-> "How it looks" is what the prototype copies, so it looks like your product and not like a generic app. The assistant often cannot open a link that needs a sign-in, so we recommend you also save screenshots of the main screens, a style guide, or exports of the design in `discovery/design/`. Remove customer names and other personal data from screenshots first. With "none", the prototype uses a plain, neutral look.
+> "How it looks" is what the prototype copies, so it looks like your product and not like a generic app. The assistant often cannot open a link that needs a sign-in, so we recommend you also save screenshots of the main screens, a style guide, or exports of the design in `discovery/design/`. Remove customer names and other personal data from screenshots first. Where the app and the website look different, say which is which, such as "the app: screenshots in `discovery/design/app/`; the website: design.example.com". With "none", the prototype uses a plain, neutral look.
 
 - **Company:** [what the company does, and roughly how big it is]
 - **Product:** [the product this Discovery is about, and what people do with it]
@@ -20,6 +20,16 @@
 - **Who pays, if not the users:** [such as "employers" or "the IT department"; or "the users"]
 - **Why now:** [what makes this the moment: a budget, a deadline, a competitor, a target; or "nothing special"]
 - **How it looks:** [where the assistant finds your product's look: screenshots or a style guide in `discovery/design/`, links to Figma, a design system, or a brand guide; or "none"]
+
+**Where customers use it**
+
+> One row for each way the product reaches its customers: the app on a phone, the website on a laptop, a kiosk in a shop, the screen in a car. If the website looks different on a phone and on a laptop, give each its own row. A way with no screen of its own, such as a phone line, an email, or a text message, can have a row too: the prototype then shows it as a screen, such as the email in a mail app. The prototype gets one view for each row that the people testing the idea use. With no rows, the assistant takes them from the personas' devices, or uses a phone and a desktop browser.
+>
+> Example: "The app, on a phone | most customers, on the sofa in the evening". "The website, on a laptop | customers who plan a large order".
+
+| Where customers use it (and on which device) | Who uses it there |
+|----------------------------------------------|-------------------|
+| | |
 
 ## The team
 

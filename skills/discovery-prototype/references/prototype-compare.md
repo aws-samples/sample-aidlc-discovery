@@ -1,13 +1,13 @@
 # Prototype compare page
 
-`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the settings in the marked edit region near the end, as JSON: one entry per version file, oldest first, `chosen` once Validate picks a version, and `lang` and `strings` as in the prototype's settings. In a project language other than English, `strings` translates every key of the page's `STRINGS` list, keeping each `{placeholder}`; write `flowTab`, `mobileTab`, and `desktopTab` as the prototype's `strings` translates them, so the page names the views as the prototype does. Keep the page's script exactly as it is: its Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy it again.
+`prototype/compare.html` starts as an exact copy of the HTML below. Copy the whole code block, then change only the settings in the marked edit region near the end, as JSON: one entry per version file, oldest first, `chosen` once Validate picks a version, `surfaces` as in the prototype's settings, and `lang` and `strings` as in the prototype's settings. In a project language other than English, `strings` translates every key of the page's `STRINGS` list, keeping each `{placeholder}`; write `flowTab` as the prototype's `strings` translates it, so the page names the views as the prototype does; each surface's button shows its `label`. Keep the page's script exactly as it is: its Content-Security-Policy runs it by its hash, so a changed script does not run, and the page shows only a line asking to copy it again.
 
 ````html
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-Z0l0HRQ64Iv/Pn8umIlSdw2boaUxTv8+cxU60w+hAcw='; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-HDL8cB4SI9tdwWklX3e8ZvxVKSvCLMkJ9coYoInh5uQ='; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype versions</title>
 <!--
@@ -44,7 +44,7 @@
 <p class="no-script" id="no-script">The page's script did not run: copy the compare page again.</p>
 <header><h1 id="title"></h1><span class="meta" id="meta"></span>
   <div class="views" role="group" aria-label="View">
-    <button data-view="flow" aria-pressed="true">Flow</button><button data-view="mobile" aria-pressed="false">Mobile</button><button data-view="desktop" aria-pressed="false">Desktop</button>
+    <button data-view="flow" aria-pressed="true">Flow</button>
   </div>
 </header>
 <div class="grid" id="grid"></div>
@@ -55,6 +55,7 @@
     product:   the product name, shown in the title
     chosen:    the version chosen for the handoff, for example "v3"; empty until Validate
     versions:  one entry per version file, oldest first: its version, its file, and what changed
+    surfaces:  the prototype's surfaces, as in its settings: one view button each
     lang:      the project language, as in the prototype's settings
     strings:   in a project language other than English, every key of STRINGS below, translated
 -->
@@ -66,6 +67,7 @@
     { "version": "v1", "file": "v1.html", "change": "First build from the screen plan" },
     { "version": "v2", "file": "v2.html", "change": "What changed, and the finding behind it" }
   ],
+  "surfaces": [{ "id": "mobile", "label": "Mobile" }, { "id": "desktop", "label": "Desktop" }],
   "lang": "en",
   "strings": {}
 }
@@ -90,9 +92,7 @@
     "chosen": "chosen",
     "openAlone": "open alone",
     "views": "View",
-    "flowTab": "Flow",
-    "mobileTab": "Mobile",
-    "desktopTab": "Desktop"
+    "flowTab": "Flow"
   };
   const t = (key, vars) => {
     const own = C.strings && typeof C.strings[key] === "string" ? C.strings[key] : STRINGS[key];
@@ -106,8 +106,9 @@
     .concat(C.chosen ? [t("chosenFor", { version: C.chosen })] : []).join(" · ");
   views.setAttribute("aria-label", t("views"));
   views.querySelector('[data-view="flow"]').textContent = t("flowTab");
-  views.querySelector('[data-view="mobile"]').textContent = t("mobileTab");
-  views.querySelector('[data-view="desktop"]').textContent = t("desktopTab");
+  (Array.isArray(C.surfaces) ? C.surfaces : []).forEach((x) => {
+    const b = el("button", "", String(x.label || x.id)); b.dataset.view = String(x.id); b.setAttribute("aria-pressed", "false"); views.append(b);
+  });
   const frames = C.versions.map((v) => {
     const col = el("section", "col" + (v.version === C.chosen ? " chosen" : "")), head = el("header");
     const h = el("h2", "", v.version + (v.version === C.chosen ? " · " + t("chosen") : "")), link = el("a", "", t("openAlone"));

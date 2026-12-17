@@ -288,13 +288,13 @@ Head of digital: agreed, disruption is the problem we work on. Thanks for the ch
 
 ## 4. Prototype (20 min)
 
-**Watch for:** a screen plan of 4 to 8 screens with a test moment (the cancellation alert, alternative flights, a one-tap confirmation), named against the journey step it is meant to change (alternatives viewed, where most sessions leave for Contact us), then a file that opens on a Flow board of phone frames with Flow, Mobile, and Desktop tabs. Click each tab. The kickoff page points to the style guide in `discovery/design/`, so the screens use its navy and blue, its top bar and flight cards, and the assistant asks once whether the Mobile and Desktop views look like your product.
+**Watch for:** a screen plan of 4 to 8 screens with a test moment (the cancellation alert, alternative flights, a one-tap confirmation), named against the journey step it is meant to change (alternatives viewed, where most sessions leave for Contact us), then a file that opens on a Flow board of phone frames with Flow, App, and Website tabs, the two surfaces the kickoff page lists. Click each tab. The kickoff page points to the style guide in `discovery/design/`, so the screens use its navy and blue, its top bar and flight cards, with the tab bar in the app and the links in the website's top bar, and the assistant asks once whether the views look like your product.
 
 **Watch for, in v1:**
-- One file that opens on the Flow view with every screen side by side, and Mobile and Desktop tabs that switch. Click each tab; if a tab does nothing, see "When things go wrong" in `run-sheet.md`.
+- One file that opens on the Flow view with every screen side by side, and App and Website tabs that switch. Click each tab; if a tab does nothing, see "When things go wrong" in `run-sheet.md`.
 - The assistant's recommendation on the options screen, using the sample outputs from the AI feature block word for word and labelled as sample output from the first-draft prompt, including one negative case.
 - A test moment marked, with a "Show test moment" toggle that highlights it. Here it is the confirmation screen: ticket issued, nothing charged, and "You don't need to call us".
-- Different bookings in different views. A view shows one booking, so it may put one persona's path in Mobile and another's in Desktop, and say which to use.
+- Different bookings in different views. A view shows one booking, so it may put one persona's path in App and another's in Website, and say which to use.
 - Every way it differs from the plan the team confirmed, listed and logged in `versions.md`. For example, a persona without a path of their own, a shortcut on the first screen, or an extra screen for a failure.
 - Claims on screen that nobody has confirmed (a bag that moves with you, "this booking is final", a call-back at any hour) marked Needs evidence for Validate, and promises it removed itself.
 - A note that it checked the file against the build rules but has not seen it render.

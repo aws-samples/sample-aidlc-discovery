@@ -13,7 +13,7 @@ The end of Prototype. Each persona reacts to the first build in its own voice, s
 
 Stay in the persona's role, use its communication style, and ground every reaction in its pain points and quotes. Start each answer with `**[Persona: Name]**`.
 
-1. **Walk through.** Go through the flow on the real screens, as this person, in their usual context (device, time pressure, place), and record every step (see "Record the walkthroughs"). Say where you would hesitate, get stuck, or give up.
+1. **Walk through.** Go through the flow on the real screens of the prototype's primary surface (its `primarySurface` setting), as this person, in their usual context (device, time pressure, place), and record every step (see "Record the walkthroughs"). Say where you would hesitate, get stuck, or give up.
 2. **My pain.** Which of my pain points does this solve? Quote the feedback lines that match. Which does it leave unsolved?
 3. **My workflow.** Where does it not fit how I work today? Be specific about steps that would not work for me.
 4. **Switching.** What would make me drop my current workaround for this? What would stop me?
@@ -26,7 +26,7 @@ The satisfied persona answers one more question: what does this change that alre
 
 The team watches each persona's walk in the prototype's **Personas** view, so record it the way the persona did it, tap by tap, on the screens as they are built:
 
-1. Read the screen templates in the version file. A tap is a button or card the screen shows; record its `data-target`, which no other element on that screen has, so the tap is found even on a button with no text or with the same text as another. It leads where its `data-go` points. If it has no `data-go`, nothing happens: the persona stays on the screen and reacts to that. Never move a persona to a screen the prototype cannot reach from where they are.
+1. Read the screen templates in the version file that the primary surface shows: a screen's template for that surface (`data-surface` and `data-for`) where it has one, else its shared template. A tap is a button or card the screen shows; record its `data-target`, which no other element on that screen has, so the tap is found even on a button with no text or with the same text as another. It leads where its `data-go` points. If it has no `data-go`, nothing happens: the persona stays on the screen and reacts to that. Never move a persona to a screen the prototype cannot reach from where they are.
 2. Start where this persona's path starts. A persona whose flow is an edge case may start at the screen where it branches off.
 3. One step per screen, plus a step for each moment that matters on it: what they look at, what they think, where they hesitate. Record what they look at as text copied from the screen, or as the element's `data-target` when it has no text of its own, such as an icon. End where they finish, stop, or give up.
 4. Give each step a mood: `ok`, `hesitate`, `stuck`, or `gave-up`. Link a step to the finding it shows with the finding's number in the table.
