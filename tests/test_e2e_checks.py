@@ -84,13 +84,14 @@ NODE = shutil.which("node")
 # Runs the shell's state rules on each case. stdin: {"rules": the script between the markers, "cases": [...]}.
 STATE_RUNNER = r"""
 const vm = require("vm"), input = JSON.parse(require("fs").readFileSync(0, "utf8"));
-const api = vm.runInNewContext(input.rules + "\n;({ matches, shown, apart, act })", {});
+const api = vm.runInNewContext(input.rules + "\n;({ matches, shown, apart, act, bindText, stateKeys })", {});
 process.stdout.write(JSON.stringify(input.cases.map(([fn, ...args]) => api[fn](...args))));
 """
 MISSING = object()
 STATE_VALUES = [MISSING, "1", "2", " 1", "", 1, 2, 0, 2.5, True, False, None]
 CONDITIONS = ["a=1", "a=2", "b=1", "a=", "a=true", "a=false", "a=0", "a=2.5", " a = 1 ", "a", "=1", "a=1=2", "b= 1"]
 SHOWN = [(), ("a=1",), ("a=2",), ("b=1",), ("a=1", "b=1"), ("a",), ("a=1", "a=2"), ("a=", "b=2")]
+KEYS = ["a", "b", " a ", "", "  ", "a b", "=a"]
 EFFECTS = [{}, {"set": "a=1"}, {"set": "a=2; b=x"}, {"set": " a = 3 ;; b"}, {"set": "=x"}, {"set": ""},
            {"inc": "a"}, {"dec": "a"}, {"dec": "b"}, {"set": "a=5", "inc": "a"}, {"inc": "c"}, {"set": "a=1", "dec": "b"}]
 
@@ -102,13 +103,16 @@ def state_cases() -> list:
     cases += [["shown", list(c), st] for c in SHOWN for st in states]
     cases += [["apart", list(x), list(y)] for x in SHOWN for y in SHOWN]
     cases += [["act", fx, st] for fx in EFFECTS for st in states]
+    cases += [["bindText", k, st] for k in KEYS for st in states + [{"a": {"x": 1}}, {"a": [1]}]]
+    cases += [["stateKeys", k] for k in KEYS]
     return cases
 
 
 def state_expected(cases: list) -> list:
     """The checks' answers to the same cases, as JSON writes them."""
     rules = {"matches": checks.matches, "shown": lambda c, st: checks.shown(tuple(c), st),
-             "apart": lambda x, y: checks.apart(tuple(x), tuple(y)), "act": checks.act}
+             "apart": lambda x, y: checks.apart(tuple(x), tuple(y)), "act": checks.act,
+             "bindText": checks.bind_text, "stateKeys": checks.state_keys}
     return json.loads(json.dumps([rules[fn](*args) for fn, *args in cases]))
 
 
@@ -476,9 +480,9 @@ class ChecksTests(unittest.TestCase):
         self.assertEqual([], checks.walk_problems(html))
         parser = checks._Screens()
         parser.feed(html)
-        items = {e[2]: e for e in parser.screens["done"] if e[2]}
-        self.assertEqual(("stay", "done"), (items["stay"][0], items["stay"][1]))
-        self.assertEqual("start", items["restart"][1])
+        items = {e.target: e for e in parser.screens["done"] if e.target}
+        self.assertEqual(("stay", "done"), (items["stay"].shown_text({}), items["stay"].go))
+        self.assertEqual("start", items["restart"].go)
 
     def state_version(self, steps: str, continues: str = CONTINUES) -> str:
         """v2 with a flight to pick on the start screen, and a Continue whose screen depends on the pick."""
@@ -512,6 +516,20 @@ class ChecksTests(unittest.TestCase):
                   '<button class="btn" data-target="continue" data-go="start" data-show="flight=1050">Continue</button>')
         self.assertEqual([], checks.walk_problems(self.state_version(", ".join([pick, cont, done]), nested)))
 
+    def test_a_look_reads_the_values_the_screen_binds(self) -> None:
+        # The shell writes a data-bind's value in place of its content, so a look can quote it.
+        html = self.state_version('{"screen": "start", "look": "For 2 people", "mood": "ok"}').replace(
+            '<p class="pill bad" data-show="flight=1050">Full</p>', '<p class="pill bad" data-show="flight=1050">Full</p><p>For <b data-bind="qty">many</b> people</p>')
+        self.assertEqual([], checks.walk_problems(html))
+        # After a tap, the value the tap set.
+        stepped = html.replace('data-target="pick-1046" data-set="flight=1046"', 'data-target="pick-1046" data-set="flight=1046" data-inc="qty"').replace(
+            '{"screen": "start", "look": "For 2 people", "mood": "ok"}',
+            '{"screen": "start", "tapTarget": "pick-1046", "mood": "ok"}, {"screen": "start", "look": "For 3 people", "mood": "ok"}')
+        self.assertEqual([], checks.walk_problems(stepped))
+        # The text written inside the data-bind is never shown.
+        self.assertIn("marco step 1: 'For many people' is not on start",
+                      " ".join(checks.walk_problems(html.replace('"look": "For 2 people"', '"look": "For many people"'))))
+
     def test_the_state_must_be_written_as_the_shell_reads_it(self) -> None:
         v2 = self.d / "prototype" / "v2.html"
         good = self.state_version('{"screen": "start", "mood": "ok"}')
@@ -519,9 +537,11 @@ class ChecksTests(unittest.TestCase):
         cases = {"data-show='!flight=1050' is not key=value": ('data-show="flight=1050">Full', 'data-show="!flight=1050">Full'),
                  "data-show='flight' is not key=value": ('data-show="flight=1050">Full', 'data-show="flight">Full'),
                  "data-set='flight' is not key=value pairs": ('data-set="flight=1046"', 'data-set="flight"'),
-                 "nothing sets 'seat', which a data-show reads": ('data-show="flight=1050">Full', 'data-show="seat=1">Full'),
+                 "nothing sets 'seat', which a data-show or a data-bind reads": ('data-show="flight=1050">Full', 'data-show="seat=1">Full'),
                  "the starting value of 'qty' is not text, a number, or true or false": ('"stateDefaults": { "qty": 2 }', '"stateDefaults": { "qty": null }'),
-                 "stateDefaults is not an object": ('"stateDefaults": { "qty": 2 }', '"stateDefaults": [2]')}
+                 "stateDefaults is not an object": ('"stateDefaults": { "qty": 2 }', '"stateDefaults": [2]'),
+                 "the settings have state, which the shell no longer reads": ('"stateDefaults": { "qty": 2 }', '"state": { "qty": 2 }'),
+                 "nothing sets 'seat', which a data-show or a data-bind reads": ('data-show="flight=1050">Full', 'data-show="flight=1050">Full <b data-bind="seat"></b>')}
         for expected, (old, new) in cases.items():
             with self.subTest(expected=expected):
                 self.assertEqual(1, good.count(old))

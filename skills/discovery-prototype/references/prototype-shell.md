@@ -7,7 +7,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-EsaGoUCoS3fbuW0sFbwjXMDbiu9QoGAXVNfrgUAoUnY='; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-DlQZUuyYXTdnTZ2q+Nrp6ihkzEqQfLe3dLDd4Q23Vo0='; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototype</title>
 <!--
@@ -365,6 +365,10 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   // A condition compares a value as text, so the number 2 matches qty=2; a value never set matches nothing.
   const valueOf = (st, k) => (Object.prototype.hasOwnProperty.call(st, k) ? st[k] : null);
   const matches = (spec, st) => { const p = pair(spec), v = p && valueOf(st, p[0]); return v != null && String(v) === p[1]; };
+  // What data-bind shows: the value as text; nothing for a value never set, an object, or a list.
+  const bindText = (key, st) => { const v = valueOf(st, String(key).trim()); return v == null || typeof v === "object" ? "" : String(v); };
+  // The keys of the state a data-show's key or a data-bind reads.
+  const stateKeys = (name) => { const k = String(name).trim(); return k ? [k] : []; };
   // An element shows when every condition on it and on its ancestors holds.
   const shown = (conds, st) => conds.every((c) => matches(c, st));
   // Two elements never show at once when a condition of one and a condition of the other name one key with two values.
@@ -408,15 +412,16 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
   // Draw a screen in a state: hide what does not match, and fill in the values.
   function paint(root, st) {
     root.querySelectorAll("[data-show]").forEach((b) => b.toggleAttribute("data-shell-hidden", !matches(b.getAttribute("data-show"), st)));
-    root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = st[b.dataset.bind]));
+    root.querySelectorAll("[data-bind]").forEach((b) => (b.textContent = bindText(b.dataset.bind, st)));
   }
-  // The values of the state a data-show reads that nothing gives a start or sets.
+  // The values of the state a data-show or a data-bind reads that nothing gives a start or sets.
   const setKeys = new Set(Object.keys(START).concat(...Object.values(INITIAL).map((x) => (x && typeof x === "object" ? Object.keys(x) : []))));
   const shows = new Set();
-  $$("#screens template").forEach((tp) => tp.content.querySelectorAll("[data-set], [data-inc], [data-dec], [data-show]").forEach((e) => {
+  $$("#screens template").forEach((tp) => tp.content.querySelectorAll("[data-set], [data-inc], [data-dec], [data-show], [data-bind]").forEach((e) => {
     if (e.hasAttribute("data-set")) pairs(e.getAttribute("data-set")).forEach(([k]) => setKeys.add(k));
     ["data-inc", "data-dec"].forEach((a) => e.hasAttribute(a) && setKeys.add(e.getAttribute(a)));
-    if (e.hasAttribute("data-show")) shows.add((pair(e.getAttribute("data-show")) || [e.getAttribute("data-show")])[0]);
+    if (e.hasAttribute("data-show")) { const p = pair(e.getAttribute("data-show")); stateKeys(p ? p[0] : e.getAttribute("data-show")).forEach((k) => shows.add(k)); }
+    if (e.hasAttribute("data-bind")) stateKeys(e.getAttribute("data-bind")).forEach((k) => shows.add(k));
   }));
   const unset = [...shows].filter((k) => !setKeys.has(k));
 
@@ -658,7 +663,7 @@ Every prototype version starts as an exact copy of the HTML below. Copy the whol
     [[st.tapTarget, tapAll], [st.lookTarget, lookAll]].forEach(([id, all]) => {
       if (all.length > 1) checks.push(`The data-target “${id}” is on ${all.length} elements shown on this screen. Give each element its own id, or show them for different values.`);
     });
-    if (unset.length) checks.push(`Nothing sets ${unset.join(", ")}, which a data-show reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set.`);
+    if (unset.length) checks.push(`Nothing sets ${unset.join(", ")}, which a data-show or a data-bind reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set.`);
     if (tap) {
       const r = tapResult(tap);
       parts.push(el("div", "small rp-tap" + (r.dead ? " dead" : ""), t("taps", { label: nameOf(tap), result: r.text })));

@@ -192,6 +192,18 @@ def matches(spec: str, st: dict) -> bool:
     return value is not None and _js_text(value) == p[1]
 
 
+def bind_text(key: str, st: dict) -> str:
+    """What data-bind shows, as the shell's bindText() writes it: the value as text; nothing for a value never set, an object, or a list."""
+    value = st.get(str(key).strip())
+    return "" if value is None or isinstance(value, (dict, list)) else _js_text(value)
+
+
+def state_keys(name: str) -> list[str]:
+    """The keys of the state a data-show's key or a data-bind reads, as the shell's stateKeys() finds them."""
+    key = str(name).strip()
+    return [key] if key else []
+
+
 def shown(conds: tuple, st: dict) -> bool:
     """Every condition on an element and on its ancestors holds."""
     return all(matches(c, st) for c in conds)
@@ -223,21 +235,18 @@ def act(fx: dict, st: dict) -> dict:
 @dataclass
 class Element:
     """An element of a screen template, as the shell and the persona replay see it."""
-    text: str  # all its text
     go: str | None  # the data-go of the element or its nearest ancestor
     target: str | None
     shows: tuple = ()  # the data-show conditions of the element and its ancestors
     fx: dict | None = None  # the data-set, data-inc, and data-dec of the element or its nearest ancestor
-    chunks: tuple = ()  # its text, piece by piece, each with the data-show conditions around it
-    own: dict | None = None  # its own data-show, data-set, data-inc, and data-dec
+    chunks: tuple = ()  # its text, piece by piece, each with the data-show conditions around it; ("bind", key) for a data-bind
+    own: dict | None = None  # its own data-show, data-set, data-inc, data-dec, and data-bind
     test: bool = False  # it has class="test-moment"
 
-    def __getitem__(self, i: int) -> object:  # (text, go, target), as before
-        return (self.text, self.go, self.target)[i]
-
     def shown_text(self, st: dict) -> str:
-        """Its text in a state, less what a data-show hides, as the shell's textIn() reads it."""
-        return _norm("".join(data for data, conds in self.chunks if shown(conds, st)))
+        """Its text in a state, less what a data-show hides, as the shell's textIn() reads it once the screen is drawn:
+        a data-bind shows the state's value in place of its content."""
+        return _norm("".join(bind_text(d[1], st) if isinstance(d, tuple) else d for d, conds in self.chunks if shown(conds, st)))
 
 
 class _Screens(HTMLParser):
@@ -271,8 +280,12 @@ class _Screens(HTMLParser):
                   for k in ("set", "inc", "dec")}
             self.stack.append({"tag": tag, "go": a.get("data-go") or (parent["go"] if parent else None),
                                "target": a.get("data-target"), "text": [], "shows": shows, "fx": fx,
-                               "own": {k: a.get(k) or "" for k in ("data-show", "data-set", "data-inc", "data-dec") if k in a},
-                               "test": "test-moment" in (a.get("class") or "").split()})
+                               "own": {k: a.get(k) or "" for k in ("data-show", "data-set", "data-inc", "data-dec", "data-bind") if k in a},
+                               "test": "test-moment" in (a.get("class") or "").split(), "bind": "data-bind" in a})
+            if "data-bind" in a and not any(e["bind"] for e in self.stack[:-1]):
+                # The shell replaces a data-bind's content with the value: it and its ancestors show the value instead.
+                for e in self.stack:
+                    e["text"].append((("bind", a.get("data-bind") or ""), shows))
 
     def _open(self, tag: str, stop: tuple[str, ...]) -> bool:
         for e in reversed(self.stack):
@@ -286,8 +299,7 @@ class _Screens(HTMLParser):
         """End the innermost open element with this tag, and every element still open inside it."""
         while self.stack:
             e = self.stack.pop()
-            self.screens[self.screen].append(Element(_norm("".join(x for x, _ in e["text"])), e["go"], e["target"],
-                                                     e["shows"], e["fx"], tuple(e["text"]), e["own"], e["test"]))
+            self.screens[self.screen].append(Element(e["go"], e["target"], e["shows"], e["fx"], tuple(e["text"]), e["own"], e["test"]))
             if e["tag"] == tag:
                 return
 
@@ -302,7 +314,9 @@ class _Screens(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         conds = self.stack[-1]["shows"] if self.stack else ()  # the conditions around this text
-        for e in self.stack:
+        bound = next((i for i, e in enumerate(self.stack) if e["bind"]), None)
+        # Text inside a data-bind is replaced by the value: only the elements inside it, which the shell removes, keep it.
+        for e in self.stack[(bound + 1 if bound is not None else 0):]:
             e["text"].append((data, conds))
 
 
@@ -409,13 +423,16 @@ def state_setting(html: str) -> dict:
 
 def state_problems(html: str) -> list[str]:
     """What the shell cannot read in a version's state: a data-show or data-set that is not key=value,
-    a starting value that is not text, a number, or true or false, and a value of the state a data-show reads that nothing gives a start or sets."""
+    a starting value that is not text, a number, or true or false, the state setting the shell no longer reads, and a value
+    of the state a data-show or a data-bind reads that nothing gives a start or sets."""
     parser = _Screens()
     parser.feed(html)
     problems = []
     found, value = setting(html, "stateDefaults")
     if found and not isinstance(value, dict):
         problems.append("stateDefaults is not an object")
+    if setting(html, "state")[0]:
+        problems.append("the settings have state, which the shell no longer reads: give the start values in stateDefaults")
     start = state_setting(html)
     problems += [f"the starting value of {k!r} is not text, a number, or true or false"
                  for k, v in start.items() if not isinstance(v, (str, int, float))]
@@ -435,14 +452,16 @@ def state_problems(html: str) -> list[str]:
             if not p or not STATE_KEY.fullmatch(p[0]):
                 problems.append(f"data-show={e.own['data-show']!r} is not key=value")
             else:
-                reads.add(p[0])
+                reads |= set(state_keys(p[0]))
+        if "data-bind" in e.own:
+            reads |= set(state_keys(e.own["data-bind"]))
         if "data-set" in e.own:
             parts = [x for x in e.own["data-set"].split(";") if x.strip()]
             if not parts or any(not (p := _pair(x)) or not STATE_KEY.fullmatch(p[0]) for x in parts):
                 problems.append(f"data-set={e.own['data-set']!r} is not key=value pairs")
             sets |= {k for k, _ in _pairs(e.own["data-set"])}
         sets |= {e.own[a] for a in ("data-inc", "data-dec") if a in e.own}
-    problems += [f"nothing sets {k!r}, which a data-show reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set" for k in sorted(reads - sets)]
+    problems += [f"nothing sets {k!r}, which a data-show or a data-bind reads: give it a start in stateDefaults or initialScreenStates, or set it with a data-set" for k in sorted(reads - sets)]
     return list(dict.fromkeys(problems))
 
 
