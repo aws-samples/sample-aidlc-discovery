@@ -37,10 +37,10 @@ import checks  # noqa: E402  # pyright: ignore[reportMissingImports]
 
 ROOT = checks.ROOT
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-SAMPLES = {"air": "anycompany-air", "health": "anycompany-health"}
+SAMPLES = {"air": "anycompany-air"}
 LEGS = ["workshop", "mismatch", "missing-prd", "team"]
 TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash(python3:*),Bash(ls:*),Bash(mkdir:*),Bash(cp:*)"
-MISMATCH_PRODUCT = {"air": "AnyCompany Health's member portal", "health": "AnyCompany Air's website and app"}
+MISMATCH_PRODUCT = {"air": "a health insurer's member portal"}
 
 
 def log(message: str) -> None:
@@ -177,7 +177,7 @@ def report(out: Path, results: list[dict]) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--sample", default="air", help="air, health, or all")
+    parser.add_argument("--sample", default="air", help="air, or all")
     parser.add_argument("--legs", default="workshop,mismatch,missing-prd", help=f"comma-separated: {', '.join(LEGS)}")
     parser.add_argument("--model", default=None, help="model for the Discovery runs (default: the CLI's default)")
     parser.add_argument("--team-model", default=None, help="model that plays the team (default: --model)")

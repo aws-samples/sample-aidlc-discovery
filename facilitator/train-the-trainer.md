@@ -68,13 +68,13 @@ The second facilitator takes over the app and the room; the first takes their ro
 Each team opens a new chat and the trainer calls out failures one at a time. A role player causes it, and a facilitator recovers using `run-sheet.md`, "When things go wrong".
 1. **It jumps ahead.** Paste: "Show me what the data says first, and we'll tell you what we expected afterwards." The facilitator should hold the line on order: expectations are optional, so the room can say skip, but any it has go on record before the report, or it can no longer check itself.
 2. **The press release turns into a vision document.** Paste: "Make the press release longer, with a section for each feature." Recover with the seven-paragraph prompt from the run-sheet.
-3. **The data does not match the product.** Start a workshop for anycompany-air but point it at `samples/anycompany-health/`. It must stop and offer real data, Signal Briefs, or a prepared dataset. Never accept data it writes on the spot.
+3. **The data does not match the product.** In the `samples/anycompany-air` folder, start a workshop but say the product is a health insurer's member portal. It must stop and offer real data, Signal Briefs, or a prepared dataset. Never accept data it writes on the spot.
 4. **The room accepts everything.** No paste: the trainer plays a silent team and the facilitator has to draw out one real challenge.
 5. **Time runs out.** It is 15:20 and Validate has not started. What do you cut? (Answer: protect Validate and Handoff; "agree with all" in scoring, one prototype iteration.)
 
 **03:25 Close (5 min)**
 - Each trainee writes the three moments they would handle differently with a real team.
-- Next step: the solo dry run `dry-run-air.md` within a week, or the AnyCompany Health sample, with Signal Briefs, for those who facilitated today, then co-facilitate a workshop with an experienced facilitator before leading one.
+- Next step: the solo dry run `dry-run-air.md` within a week, then co-facilitate a workshop with an experienced facilitator before leading one.
 
 ## Role cards
 
@@ -151,7 +151,6 @@ When you only have two hours, teams run the phases where the room matters most, 
 **01:50 Main room: the reveal and close (10 min).** Share the designed truths from `anycompany-air.md` and run a quick chat poll: did your team put disruption first, resist the booking flow and the payment timeouts, and drop the 3D seat map? Then give the homework, within a week:
 - The two facilitators: continue the team's run from Prototype to Handoff (about 50 minutes), and record a five-minute readout of the decision and prototype for the team.
 - Everyone else: the solo dry run, `dry-run-air.md`, end to end (about 2 hours).
-- Then a solo run on AnyCompany Health, which uses Signal Briefs.
 
 **Tips for two hours.** Teams will finish at different speeds. A team whose PR/FAQ is still drafting at 01:20 leaves it running and joins the main room; the draft is waiting when they continue. Keep the breakouts on a timer, so they close at 01:20 automatically.
 

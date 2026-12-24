@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLES = ["anycompany-air", "anycompany-health"]
+SAMPLES = ["anycompany-air"]
 README_SECTIONS = ["How to run it"]
 TEMPLATE = ROOT / "skills" / "aidlc-discovery" / "templates" / "kickoff.md"
 EXPECTATION_KEYS = ["top_signal", "loud_request", "distractor_fails_gate", "build_first_or_learn", "data_input"]
