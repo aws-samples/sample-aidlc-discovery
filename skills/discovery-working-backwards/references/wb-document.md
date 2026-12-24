@@ -55,10 +55,19 @@ Ask one question per round. Each bullet under a question is one question in that
 ```
 
 **Expected Output:**
-- Solution Overview
+- Solution shapes: up to four different ways to solve the problem, before choosing one (see below)
+- Solution Overview, for the chosen shape
 - Core Capabilities (3-5)
 - Differentiator
 - Build vs. Buy vs. Partner
+
+**Solution shapes.** Before the team settles on a solution, draft the shapes below that fit the problem, each in one line, as recommended answers the team can accept or change. They differ in who decides, not in detail:
+- **AI acts on its own:** a model answers, decides, or changes something for the customer, and nobody checks it first.
+- **AI suggests, a person confirms:** a model recommends, ranks, or drafts, and the customer or an agent makes the choice. It often builds on the shape without AI: the same screen, with a recommendation on top.
+- **No AI:** a screen, a rule, or a self-service flow.
+- **Do less:** the smallest change that might be enough, such as clearer wording, a fixed policy, a process change, or a link to what already exists.
+
+Leave out a shape that does not fit the problem, and say why in one line. Always draft the idea a role on the team brought, labeled with its evidence, even when the evidence is thin. For each shape that uses AI, say what a wrong output costs the customer or the business (a moment of annoyance, a fix by support, or harm: money, health, safety, a legal commitment). Judge every shape on the evidence for the problem: what customers say they cannot do. The team picks one. Record why each other shape lost, in one line, so the build knows why it is not building the obvious alternative. When the chosen shape uses AI where a wrong output causes harm and no person confirms it, label that **Needs evidence** and offer it as a candidate for the riskiest assumption.
 
 ---
 
@@ -160,6 +169,14 @@ Deploy [capability] by [when] to [metric 1] and [metric 2], in order to [ultimat
 ---
 
 ## 3. INVENT: Solution Approaches
+
+### Solution shapes considered
+| Shape | In one line | A wrong output costs | Chosen, or why not |
+|-------|-------------|----------------------|--------------------|
+| [AI acts on its own] | [...] | [annoyance, a fix by support, or harm: what] | [...] |
+| [AI suggests, a person confirms: who] | [...] | [...] | [...] |
+| [No AI] | [...] | - | [...] |
+| [Do less] | [...] | - | [...] |
 
 ### Solution: "[Name]"
 [Description in 2-3 sentences]

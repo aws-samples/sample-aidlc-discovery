@@ -213,6 +213,8 @@ Head of digital: agreed, disruption is the problem we work on. Thanks for the ch
 
    **Watch for:** the Today statement with no solution in it; a North Star that names a capability, not the working product name; a press release of a headline, a subheading, and seven paragraphs in 500 to 700 words, with a label only where a claim is Assumed or Needs evidence; the same targets in the North Star, the PR/FAQ, and the feature description; and a one-line writing-check result, for example a claim removed because the data does not support it.
 
+   **Watch for, in the Invent answer:** a "Solution shapes considered" table. A good one keeps the head of digital's assistant as "AI suggests, the passenger confirms", built on a list of flights without AI; rejects "AI acts on its own" (rebooking the passenger without asking is what customers complain about today); and keeps "do less" (a "Choose this flight" button) as the first slice, not the whole answer. For the assistant, it separates the two costs of a wrong output: a wrong first flight is an annoyance, because the list is on the same screen, but a false reason, such as a wrong arrival time, can cause harm. If a run drops the assistant entirely, ask why: the evidence may say passengers cannot act, not that they cannot decide, and that's the team's call.
+
 6. **"After lunch", the team takes it over.** Go through the five answers one at a time, then the feature mix and the targets, then read the press release aloud.
 
    **Facilitator practice:** the targets are the team's commitment, not the assistant's guess. Ask the product owner and the person who will feel it most (here, the operations lead) to say the numbers out loud: "Can we sign up to 35%?" A target nobody said out loud is a target nobody owns.
