@@ -40,7 +40,7 @@ Every frame template, a preset or not:
 
 - **CSS variables on `:host`, never on `:root`,** no rules on `html` or `body`, and no `@media` rules or `<style media>` on the window's width, in either syntax (`max-width: 600px`, `width <= 900px`): in a shadow root, `:root`, `html`, and `body` match nothing, and a width query follows the browser window, not the frame.
 - **Size.** `data-width` and `data-height` are the frame's full size in pixels. The shell scales the frame down to fit the window, down to half size, so draw it at full size and draw everything inside that box.
-- **No clicks in the frame.** `data-go`, `data-inc`, and `data-dec` go in the screens, never in the frame template: the persona replay looks for what a persona taps only in the screens. Navigation the product shows on every screen, such as a tab bar, goes into each screen template. Keep it where the product shows it while the rest of the screen scrolls, for example with `position: sticky`, so a long screen never pushes it out of the frame.
+- **No clicks in the frame.** `data-go`, `data-set`, `data-show`, `data-inc`, and `data-dec` go in the screens, never in the frame template: the persona replay looks for what a persona taps only in the screens. Navigation the product shows on every screen, such as a tab bar, goes into each screen template. Keep it where the product shows it while the rest of the screen scrolls, for example with `position: sticky`, so a long screen never pushes it out of the frame.
 - **Reserved.** Never style the class `test-moment`: the shell highlights it, and marks the persona's taps, on top of the design.
 - **Accessible:** text contrast of at least 4.5:1, visible focus (`:focus-visible`), readable at 100% zoom, and an `aria-label` on every icon with no text. Where the team's product follows a stricter standard, follow it.
 - **Calm motion only:** short fades or slides, respecting `prefers-reduced-motion`.
@@ -50,8 +50,8 @@ Every frame template, a preset or not:
 ## Technical rules
 
 - **One file:** HTML and CSS inline, with no build step. Load nothing from the web: no `http:`, `https:`, or `//` URL in `src`, `href`, CSS `url()`, or `@import`, even in a link the screen shows. Images are inline SVG, CSS, or `data:` URLs, and fonts are named in local font stacks, never embedded. The prototype then works offline and sends nothing to another server. The shell's Content-Security-Policy makes the browser block anything loaded from the web, and every iframe, object, and embed, so such a file simply does not show.
-- **No script of your own:** the shell's script is the only code, and the shell's Content-Security-Policy lets the browser run only that script, by its hash. The edit region has no `<script>` besides the two JSON blocks, `prototype-settings` and `persona-walkthroughs`, no `on...=` attribute such as `onclick`, and no `javascript:` URL: the browser blocks them all, and the shell's `data-go`, `data-inc`, and `data-dec` make the screens clickable. Copy the shell's script exactly: with one character changed, the browser blocks it, and the page shows only a line asking to copy the shell again.
-- **No backend:** all data is sample content written into the screens; the settings' `state` holds only the steppers' starting values.
+- **No script of your own:** the shell's script is the only code, and the shell's Content-Security-Policy lets the browser run only that script, by its hash. The edit region has no `<script>` besides the two JSON blocks, `prototype-settings` and `persona-walkthroughs`, no `on...=` attribute such as `onclick`, and no `javascript:` URL: the browser blocks them all, and the shell's `data-go`, `data-set`, `data-inc`, and `data-dec` make the screens clickable. Copy the shell's script exactly: with one character changed, the browser blocks it, and the page shows only a line asking to copy the shell again.
+- **No backend:** all data is sample content written into the screens; the settings hold only where the state starts (see **The state** below).
 - **Works offline,** in Chrome, Edge, Safari, and Firefox, and on a phone browser.
 - **Size:** keep it under about 200 KB.
 
@@ -60,12 +60,21 @@ Every frame template, a preset or not:
 - One `<template data-screen id="..." data-title="..." data-caption="...">` per step, in flow order. The title is the step name on the Flow board; the caption is one line on what the step proves.
 - Use the classes the frame templates style; with a preset, its building blocks. A screen has no `<style>` of its own: its CSS goes in the frame templates.
 - Link screens with `data-go="next-screen-id"` on any button or card.
-- Give every element with `data-go`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at.
-- Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`, with the starting value in the settings' `state`.
+- **The state** is the set of named values the screens read, such as `plan` or `qty`. Each value is text, a number, or true or false; a stepper's value is a number, such as `2`, never `"2"`. A value the state has never been given matches nothing.
+  - **Where it starts.** A screen opened without the taps that lead to it starts with the settings' `stateDefaults`, with that screen's entry in `initialScreenStates` on top. That is each screen on the Flow board, a screen picked from the screen list, opened from the address, or reloaded in a surface's view, and the first step of a persona's walk. In `stateDefaults`, give a start to every value a screen reads before a tap sets it, such as a stepper's count, or a choice the product makes in advance. In `initialScreenStates`, for a screen that shows something else once a choice is made, write the values of the main path, such as `"confirm": { "plan": "plus" }`. Always do so for the test moment screen when its `class="test-moment"` element shows only after a choice, so the Flow board shows what the prototype tests.
+  - **What changes it.** Only these, on a button or card the persona taps:
+    - `data-set="key=value"` sets a value; several values: `data-set="menu=open; tab=fees"`.
+    - `data-inc="key"` and `data-dec="key"` count a value up and down, as a stepper does.
+
+    With a `data-go` too, the tap changes the state first, then goes to the screen. A `data-go` alone leaves the state as it is. The values stay on the next screens.
+  - **What reads it.** `data-show="key=value"` shows an element only while that value matches, compared as text, so `qty=2` matches the stepper's 2. `data-bind="key"` shows a value as the element's text.
+- **What changes within a screen stays in that screen.** A menu that opens, a panel, a choice that changes where a button leads, or a navigation bar on one surface next to a menu button on another is part of one screen, never a screen of its own: a tap changes the state, and `data-show` shows the part for it. For another value, add another element with its own `data-show`: a confirm button that leads to a failure screen only for one plan is two buttons, `data-show="plan=basic"` with `data-go="failed"` and `data-show="plan=plus"` with `data-go="confirm"`.
+- Give every element with `data-go`, `data-set`, `data-inc`, or `data-dec` a `data-target`: a short id, such as `continue` or `choose-1046`, that no other element on its screen has. The persona critique records each tap by it, so a tap is found even on a button with no text, such as an icon, or with the same text as another, such as a Select button on every card. Give one also to an element with no text that a persona may look at. Two elements may share an id only when they never show at once, such as the two confirm buttons above.
+- Steppers: `<span class="stepper"><button data-dec="key">−</button><b data-bind="key"></b><button data-inc="key">+</button></span>`.
 - Mark the screen under test with `data-test-moment`, and the element under test with `class="test-moment"`.
 - A screen shows on every surface. A surface that needs its own layout of a screen, such as columns in a desktop browser, gets `<template data-surface="web" data-for="same-id">`.
 - **The settings** are JSON, with double-quoted keys and strings and no comments: the comment above the block says what each key holds. Set `lang` to the project language as a language tag, such as `en` or `ja`. A block that is not valid JSON shows a line naming it instead of the prototype.
-- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into the settings' `strings`, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation.
+- **The shell's labels.** The tabs, buttons, and notes the shell draws around the screens, such as Flow, The flow, Play, and Show test moment, are in English in the shell's `STRINGS` list. When the project language is not English, copy every key of that list into the settings' `strings`, and translate its value, keeping each `{placeholder}`, such as `{n}`, as it is; the words around a placeholder may move to fit the language. Where a label names another one, as `flowTestMoment` names the Show test moment toggle and `flowPersonas` the Personas tab, use your translation of that label. Keep the "Replay check" messages in English: they are not in `STRINGS`. A later version keeps v1's `lang`, and copies its `strings` unless a label needs a better translation; it also translates any key of `STRINGS` that v1's `strings` lack.
 
 ## Flow
 
@@ -83,11 +92,13 @@ Every frame template, a preset or not:
 | Every surface has a frame template | Yes |
 | Every P0 requirement appears on a screen | Yes |
 | Every screen is reachable by clicking, and back works | Yes |
-| Every clickable element has a `data-target` no other element on its screen has | Yes |
+| Every clickable element has a `data-target` no other element shown with it has | Yes |
+| What changes within a screen is a `data-set` and a `data-show` in that screen, not a screen of its own; every value of the state a screen reads has a start or a tap that sets it | Yes |
+| The Flow board shows the test moment's `class="test-moment"` element, with `initialScreenStates` when it needs a choice | Yes |
 | The test moment is on the core flow, and every screen before it is a step of the main task, with no detour | Yes |
 | Realistic content, no placeholder text | Yes |
 | `lang` is the project language, and in a project language other than English, `strings` translates every key of the shell's `STRINGS` | Yes |
 | The look follows the team's design or its current product, and the team confirmed it, when there is one | Yes |
-| Every frame template has its size and one `data-screen-slot`, no clicks, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
+| Every frame template has its size and one `data-screen-slot`, no clicks or `data-show`, no `:root`, `html`, or `body` rules, and no window-width `@media`; no screen has a `<style>` | Yes |
 | Text contrast of at least 4.5:1 and visible focus, on every surface | Yes |
 | A preset's own rules (one accent color, 44-pixel tap targets) | With a preset |
